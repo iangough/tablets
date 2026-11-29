@@ -101,7 +101,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-11-23n',APP_VER='1.8.4',APP_DATE='23 November 2026';
+const BUILD='2026-11-29c',APP_VER='1.9.0',APP_DATE='29 November 2026';
 const KEY='tablets.v1';
 const DAY=864e5;
 
@@ -118,7 +118,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const PKEY='tablets.profiles.v2';
 const stateKey=id=>'tablets.p.'+id;
 const SOS_MODE=!!window.__SOS||location.hash==='#sos';
-const EMPTY=(()=>{const e=JSON.parse(JSON.stringify(SEED));Object.assign(e,{items:[],baselines:{},events:[],trips:[],orders:[],receipts:[],tomb:{},meta:{items:0,settings:0,trips:0,sos:0},baseAt:'NOW'});delete e.profileName;return e})();
+const EMPTY=(()=>{const e=JSON.parse(JSON.stringify(SEED));e.settings=Object.assign({},e.settings,{pharmacies:[]});delete e.calDefault;Object.assign(e,{items:[],baselines:{},events:[],trips:[],orders:[],receipts:[],tomb:{},meta:{items:0,settings:0,trips:0,sos:0},baseAt:'NOW'});delete e.profileName;return e})();
 let PR=(()=>{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}})();
 const states={};
 function psave(){try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}}
@@ -370,6 +370,134 @@ function tipCard(){
   const [a,b]=TIPS[tipIndex()];
   return '<div class="card" style="border-color:var(--acc);display:flex;gap:12px;align-items:flex-start"><div style="flex:none;width:34px;height:34px;border-radius:17px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800">?</div><div style="flex:1"><div class="mute" style="font-size:12px;font-weight:700;letter-spacing:.04em">DID YOU KNOW?</div><b>You can '+esc(a)+'.</b><div class="mute" style="margin-top:2px">'+esc(b)+'</div><div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm sec" style="width:auto;margin:0" onclick="tipNext()">Next tip</button><button class="btn sm sec" style="width:auto;margin:0" onclick="tipHide()">Hide for today</button></div></div></div>';
 }
+
+/* ---- guided ordering: works on every device (iPhone, iPad, Firefox, Android); the laptop/Android can do it automatically later ---- */
+let GO=null;
+const PA_URL='https://app.patientaccess.com/prescriptions/medications';
+function phName(cap){const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);return ph?[ph.name,ph.town].filter(Boolean).join(', '):(cap?'The pharmacy':'your pharmacy')}
+function paName(it){return it.name.replace(/ \(.*/,'')}
+function orderCandidates(){
+  const now=new Date(),T=thr();
+  return st.items.filter(it=>it.src==='pa').map(it=>{const r=sim(it,now);const open=st.orders.find(o=>o.item===it.id&&isOpen(o));
+    const due=(r.out||(r.daysLeft!==null&&r.daysLeft<=T))&&!open&&!it.onlyAsk&&!(skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10)));
+    return {it,r,open,due,early:it.next&&it.next>ymd(addD(now,7))}}).sort((a,b)=>(b.due-a.due)||((a.r.daysLeft??9999)-(b.r.daysLeft??9999)));
+}
+function orderStart(){helperCheck().then(()=>{if(GO&&GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
+function orderTick(id,v){GO.tick[id]=v;}
+function orderNames(){return st.items.filter(it=>GO.tick[it.id]).map(paName)}
+function orderCopy(){const txt=orderNames().join('\n');try{navigator.clipboard.writeText(txt).then(()=>banner('List copied'),()=>banner('Could not copy: write them down instead',true))}catch(e){banner('Could not copy',true)}}
+function orderOpenPA(){GO.step=2;orderDraw();try{if(window.AndroidApp&&AndroidApp.openUrl)AndroidApp.openUrl(PA_URL);else window.open(PA_URL,'_blank')}catch(e){location.href=PA_URL}}
+function orderDone(){
+  const d=new Date(),batch='G'+Date.now(),ids=st.items.filter(it=>GO.tick[it.id]).map(it=>it.id);
+  if(!ids.length)return banner('Nothing is ticked',true);
+  const collect=ymd(addD(d,st.settings.lead||5)),T=thr();
+  let next=null,names=[];
+  for(const c of orderCandidates()){if(ids.includes(c.it.id)||c.open||c.it.onlyAsk||c.r.daysLeft===null)continue;const dd=Math.max(0,c.r.daysLeft-T);if(next===null||dd<next){next=dd;names=[paName(c.it)]}else if(dd===next)names.push(paName(c.it))}
+  for(const id of ids){const it=st.items.find(i=>i.id===id);st.orders.push({id:uid(),item:id,date:ymd(d),expected:collect,qty:it.issue||0,status:'requested',batch,collectBy:collect,nextOn:next===null?'':ymd(addD(d,next)),nextNames:names.join(', '),from:'guided'})}
+  save();GO={step:3,ids,collect,next,names,batch};orderDraw();render(true);
+}
+function icsFor(){
+  const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(', '):'';
+  const f=d=>d.replace(/-/g,''),ev=(day,hh,title,desc)=>'BEGIN:VEVENT\r\nUID:'+uid()+'@tablets\r\nDTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z\r\nDTSTART:'+f(day)+'T'+hh+'00\r\nDURATION:PT30M\r\nSUMMARY:'+title+'\r\nLOCATION:'+loc+'\r\nDESCRIPTION:'+desc+'\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:'+title+'\r\nEND:VALARM\r\nEND:VEVENT\r\n';
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Tablets//EN\r\n'+ev(GO.collect,'1000','Collect tablets'+(loc?': '+loc:''),'Ordered: '+GO.ids.map(id=>paName(st.items.find(i=>i.id===id))).join(', '));
+  if(GO.next!==null)s+=ev(ymd(addD(new Date(),GO.next)),'0930','Order tablets (Patient Access)','Next to order: '+GO.names.join(', '));
+  return s+'END:VCALENDAR\r\n';
+}
+function orderCalendar(){try{const b=new Blob([icsFor()],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='tablets-reminders.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);banner('Calendar file made: open it to add the reminders')}catch(e){banner('Could not make the calendar file',true)}}
+function orderDraw(){
+  let h='<div class="row"><h2 style="margin:0">Order tablets</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>';
+  if(GO.step===1){
+    const cs=orderCandidates();
+    h+='<div class="mute">Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.</div>';
+    for(const c of cs){const id=c.it.id;h+='<label class="card" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:24px;height:24px;margin:2px 0 0" '+(GO.tick[id]?'checked':'')+' onchange="orderTick(\''+id+'\',this.checked)"><span style="flex:1"><b>'+esc(paName(c.it))+'</b><span class="mute" style="display:block">'+(c.open?'Already ordered '+niceS(pd(c.open.date)):c.r.out?'You have run out':c.r.daysLeft!==null?c.r.daysLeft+' days left':'plenty')+(whyShort(c.it)?' · '+esc(whyShort(c.it)):'')+'</span>'+(c.early?'<span style="display:block;color:var(--warn);font-weight:600">Too early? Next issue '+niceS(pd(c.it.next))+'</span>':'')+'</span></label>'}
+    const ANDR=!!(window.AndroidApp&&AndroidApp.paOrder);
+    h+=ANDR?'<button class="btn" onclick="GO.step=\'andr\';orderDraw()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':(HELPER?'<button class="btn" onclick="autoStart()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':'<button class="btn sec" onclick="orderCopy()">Copy the list</button><button class="btn" onclick="orderOpenPA()">Open Patient Access to order them</button>');
+  }else if(GO.step==='andr'){const n=orderNames();
+    h+='<div class="card"><b>Order '+n.length+' in Patient Access</b><ul>'+n.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="mute">Patient Access opens inside Tablets. Sign in if asked (tick "Remember me" and "Trust this device"). The app ticks these for you; check the basket, then press the green "Send the order now" at the top.</div></div>'
+     +'<label>Note for the surgery (optional)</label><textarea id="go_note" rows="3" placeholder="Leave empty for a normal order" style="width:100%">'+esc(GO.note||'')+'</textarea><div class="mute">Only medical information, e.g. "My doctor asked me to take 2 a day". No thank-yous.</div>'
+     +'<button class="btn" onclick="GO.note=$(\'go_note\').value;GO.step=\'andrwait\';orderDraw();AndroidApp.paOrder(JSON.stringify(orderNames()),GO.note||\'\')">Open Patient Access in Tablets</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
+  }else if(GO.step==='andrwait'){h+='<div class="card"><b>Waiting for Patient Access</b><div class="mute">Finish in the Patient Access screen. This page carries on by itself when you come back.</div></div><button class="btn sec" onclick="pollPa()">I am back: check</button>';
+  }else if(GO.step==='a1'){h+='<div class="card">Checking your Patient Access sign-in...</div>';
+  }else if(GO.step==='login'){h+='<div class="card"><b>Sign in to Patient Access</b><div class="mute">Patient Access signs you out after about 30 minutes. Press the button: an Edge window opens. Sign in there (tick "Remember me" and "Trust this device"). It closes by itself when you are in.</div></div><button class="btn" onclick="autoLogin()">Sign in to Patient Access</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
+  }else if(GO.step==='login2'){h+='<div class="card"><b>Waiting for you to sign in</b><div class="mute">Sign in in the Edge window (with your 6-digit code if asked). This screen carries on by itself.</div></div>';
+  }else if(GO.step==='a2'){const p=GO.prep||{};const miss=st.items.filter(it=>GO.tick[it.id]).map(paName).filter(n=>!(p.found||[]).some(f=>f.toLowerCase().includes(n.split(' ')[0].toLowerCase())));
+    h+='<div class="card" style="border-color:var(--warn)"><b>Ready to send: '+(p.found||[]).length+'</b> <span class="pill p-warn">Not sent yet</span><ul>'+(p.found||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(miss.length?'<div style="color:var(--bad);font-weight:600">Not found on your repeat list: '+esc(miss.join(', '))+'</div>':'')+'</div>'
+     +'<label>Note for the surgery (optional)</label><textarea id="go_note" rows="3" placeholder="Leave empty for a normal order" style="width:100%">'+esc(GO.note||'')+'</textarea><div class="mute">Only medical information, e.g. "My doctor asked me to take 2 a day". No thank-yous: they slow the order down.</div>'
+     +((p.found||[]).length?'<button class="btn" style="background:var(--ok)" onclick="GO.note=$(\'go_note\').value;autoSend()">Send the order now</button>':'')+'<button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>'
+     +(p.shot?'<div class="mute" style="margin-top:12px">What Patient Access shows right now:</div><img src="'+p.shot+'" style="width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px">':'');
+  }else if(GO.step==='fail'){h+='<div class="card" style="border-color:var(--bad)"><b style="color:var(--bad)">NOT sent: nothing has gone to the surgery</b><div class="mute">'+esc(GO.fail||'')+'</div></div><button class="btn" onclick="GO.step=1;orderDraw()">Back</button>';
+  }else if(GO.step===2){
+    const n=orderNames();
+    h+='<div class="card"><b>In Patient Access:</b> tick these, press Order, then Confirm.<ul>'+n.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
+     +'<div class="card"><b>Did you order these?</b><div class="mute">Untick anything you did not order.</div>'
+     +st.items.filter(it=>GO.tick[it.id]).map(it=>'<label style="display:flex;gap:10px;margin-top:8px;font-weight:600"><input type="checkbox" style="width:22px;height:22px" checked onchange="orderTick(\''+it.id+'\',this.checked)">'+esc(paName(it))+'</label>').join('')+'</div>'
+     +'<button class="btn" onclick="orderDone()">Yes, ordered</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access again</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
+  }else{
+    const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);
+    h+='<div class="card" style="border-color:var(--ok)"><b>✔ You ordered:</b><ul>'+GO.ids.map(id=>'<li>'+esc(paName(st.items.find(i=>i.id===id)))+'</li>').join('')+'</ul></div>'
+     +'<div class="card"><b>Collect from '+esc(ph?ph.name:'your pharmacy')+'</b><div class="mute">Around '+niceS(pd(GO.collect))+' (about '+(st.settings.lead||5)+' days). The surgery checks it first, usually 2 to 3 working days.</div></div>'
+     +(GO.next!==null?'<div class="card"><b>No need to come back for '+GO.next+(GO.next===1?' day':' days')+'</b><div class="mute">'+niceS(addD(new Date(),GO.next))+': next to order then: '+esc(GO.names.join(', '))+'</div></div>':'<div class="card"><b>Nothing else needs ordering soon</b></div>')
+     +(window.AndroidApp?'<div class="mute">Calendar entries are added by the phone if "After I order" is on in Settings.</div>':'<button class="btn sec" onclick="orderCalendar()">Add to calendar</button>')
+     +'<div class="mute" style="margin-top:8px">If the surgery rejects one, open Orders and mark it "Rejected".</div><button class="btn" onclick="closeSheet();go(\'orders\')">Done</button>';
+  }
+  $('sheetBody').innerHTML=h;$('sheet').className='sheet show';
+}
+
+/* ---- automatic ordering: the laptop's Tablets Helper (127.0.0.1:8752); the Android app later ---- */
+const HELPER_URL=(location.port==='8752'&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?'':'http://127.0.0.1:8752';
+let HELPER=null;
+async function helperCheck(){if(HELPER!==null)return HELPER;try{const c=new AbortController();setTimeout(()=>c.abort(),900);const r=await fetch(HELPER_URL+'/ping',{signal:c.signal});HELPER=r.ok}catch(e){HELPER=false}return HELPER}
+async function hcall(path,body,ms){const c=new AbortController();const tm=setTimeout(()=>c.abort(),ms||200000);try{const r=await fetch(HELPER_URL+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});return await r.json()}finally{clearTimeout(tm)}}
+async function autoStart(){
+  GO.step='a1';orderDraw();waitOn('Checking your Patient Access sign-in...');
+  try{const s=await hcall('/signed');waitOff();if(!s.signed_in){GO.step='login';orderDraw();return}await autoPrepare()}catch(e){waitOff();banner('The laptop helper did not answer: '+errTxt(e),true);GO.step=1;orderDraw()}
+}
+async function autoLogin(){
+  GO.step='login2';orderDraw();
+  try{const s=await hcall('/login',{},960000);if(s.signed_in){banner('Signed in to Patient Access');await autoPrepare()}else{banner('Sign-in did not finish. Try again.',true);GO.step='login';orderDraw()}}catch(e){banner('Sign-in problem: '+errTxt(e),true);GO.step='login';orderDraw()}
+}
+async function autoPrepare(){
+  const names=st.items.filter(it=>GO.tick[it.id]).map(paName);if(!names.length){banner('Nothing is ticked',true);GO.step=1;orderDraw();return}
+  waitOn('Adding '+names.length+' to your order on Patient Access...');
+  try{const r=await hcall('/prepare',{names});waitOff();if(r.signed_in===false){GO.step='login';orderDraw();return}GO.prep=r;GO.step='a2';orderDraw()}catch(e){waitOff();banner('Could not prepare the order: '+errTxt(e),true);GO.step=1;orderDraw()}
+}
+async function autoSend(){
+  const names=st.items.filter(it=>GO.tick[it.id]).map(paName),note=(($('go_note')||{}).value||'').trim();
+  waitOn('Sending your order to the surgery...');
+  try{const r=await hcall('/send',{names,note});waitOff();
+    if(r.sent){banner('Sent: Patient Access shows your order of today');orderDone()}
+    else{GO.fail=r.why||'The order could not be confirmed.';GO.step='fail';orderDraw()}
+  }catch(e){waitOff();GO.fail='No answer from the laptop helper ('+errTxt(e)+'). Check Patient Access before trying again, so it is not sent twice.';GO.step='fail';orderDraw()}
+}
+function pollPa(){if(!(window.AndroidApp&&AndroidApp.takePaResult))return;let r=null;try{const s=AndroidApp.takePaResult();r=s?JSON.parse(s):null}catch(e){}
+  if(!r||!GO)return;if(r.sent){banner('Sent: Patient Access shows your order of today');orderDone()}else{GO.fail=r.why||'Nothing was sent.';GO.step='fail';orderDraw()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pollPa,300)});
+/* read Patient Access statuses (approved / rejected) into this list when the laptop helper is there */
+async function helperStatuses(){
+  if(!(await helperCheck()))return;
+  try{const r=await hcall('/orders',null,150000);const o=r.orders;if(!o)return;let ch=false;
+    for(const oo of (o.recent||[o])){const m=/(\d+) (\w+) (\d{4})/.exec(oo.date||'');if(!m)continue;const d=ymd(new Date(m[1]+' '+m[2]+' '+m[3]));
+      for(const mm of oo.meds||[]){const it=st.items.find(i=>paName(i).split(' ')[0].toLowerCase()===mm.name.split(' ')[0].toLowerCase()||(i.name.toLowerCase().includes('traj'+'enta')&&/linagliptin/i.test(mm.name)));if(!it)continue;
+        const s=/reject/i.test(mm.status)?'rejected':/approv/i.test(mm.status)?'approved':'';if(!s)continue;
+        const open=st.orders.filter(x=>x.item===it.id&&isOpen(x)&&(x.date||'')<=d).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
+        if(open&&open.status!==s){if(s==='rejected'||open.status==='requested'){open.status=s;ch=true}}
+        else if(!open&&s==='rejected'&&!st.orders.some(x=>x.item===it.id&&x.status==='rejected'&&x.date===d)){st.orders.push({id:uid(),item:it.id,date:d,qty:it.issue||0,status:'rejected',from:'patient-access'});ch=true}}}
+    if(ch){save();render(true)}}catch(e){}
+}
+
+/* ---- first-time setup for a new person ---- */
+let SU=null;
+function setupStart(){SU={step:1};setupDraw()}
+function setupDraw(){
+  const ph=(st.settings.pharmacies||[])[0]||{};let h='<div class="row"><h2 style="margin:0">Set up ('+SU.step+' of 4)</h2><button class="btn sm sec" onclick="closeSheet()">Later</button></div>';
+  if(SU.step===1)h+='<p>Which pharmacy collects your prescriptions?</p><label>Pharmacy name</label><input id="su_pn" value="'+esc(ph.name||'')+'" placeholder="e.g. Boots"><label>Town</label><input id="su_pt" value="'+esc(ph.town||'')+'"><label>Name their texts come from (optional)</label><input id="su_ps" value="'+esc(ph.sender||'')+'" placeholder="e.g. Boots"><button class="btn" onclick="setupPharm()">Next</button>';
+  else if(SU.step===2)h+='<p>Now your tablets. Add them one by one, or import a list (CSV) if you have one.</p><button class="btn" onclick="closeSheet();editItem(null)">Add a tablet</button><button class="btn sec" onclick="closeSheet();go(\'set\')">Import a list</button><button class="btn sec" onclick="SU.step=3;setupDraw()">Next</button>';
+  else if(SU.step===3)h+='<p>Show what each tablet is for (for example "Heart")? Handy if a family member orders for you.</p><button class="btn" onclick="setOpt(\'showWhy\',true);SU.step=4;setupDraw()">Yes, show it</button><button class="btn sec" onclick="setOpt(\'showWhy\',false);SU.step=4;setupDraw()">No</button>';
+  else h+='<p>Emergency information (Tablets SOS): allergies, conditions and who to call. Optional, takes 2 minutes.</p><button class="btn" onclick="closeSheet();swStart()">Fill it in now</button><button class="btn sec" onclick="closeSheet();banner(\'All set. You can change any of this in Settings.\')">Later</button>'
+    +'<div class="mute" style="margin-top:10px">On an Android phone or the laptop, Tablets can also order from Patient Access for you: you sign into your own Patient Access once (tick "Trust this device").</div>';
+  $('sheetBody').innerHTML=h;$('sheet').className='sheet show';
+}
+function setupPharm(){const n=$('su_pn').value.trim();if(n){st.settings.pharmacies=[{name:n,town:$('su_pt').value.trim(),phone:'',sender:$('su_ps').value.trim(),use:true}];save()}SU.step=2;setupDraw()}
 const skipped=it=>!!(it.skipUntil&&it.skipUntil>ymd(new Date()));
 const SKIP_DAYS=[7,14,30,60,90];
 const ao=()=>Object.assign({show:true,calCollect:true,calNext:true},(st.settings&&st.settings.afterOrder)||{});
@@ -429,14 +557,14 @@ function computeAlerts(now){
       const r=sim(it,to);
       if(r.out||(r.runOut&&Math.floor((r.runOut-to)/DAY)<=S.lead+S.margin))bad.push(it.name.replace(/ \(.*/,''));
     }
-    if(bad.length)A.push({lvl:days<=5?'bad':'warn',t:'Before you leave for 24B ('+niceS(from)+')',m:'These would be low or empty when you get back on '+niceS(to)+': '+bad.join(', ')+'. Order and collect them at Day Lewis before you go.',sort:days-1000,cal:{kind:'trip',day:ymd(addD(from,-3)),key:'trip:'+t.from+':'+bad.join(',').length,names:bad}});
+    if(bad.length)A.push({lvl:days<=5?'bad':'warn',t:'Before you leave for 24B ('+niceS(from)+')',m:'These would be low or empty when you get back on '+niceS(to)+': '+bad.join(', ')+'. Order and collect them at '+phName()+' before you go.',sort:days-1000,cal:{kind:'trip',day:ymd(addD(from,-3)),key:'trip:'+t.from+':'+bad.join(',').length,names:bad}});
   }
   for(const o of st.orders){
     const it=st.items.find(i=>i.id===o.item);if(!it)continue;
     /* rejected orders: see rejectAlerts() (can be dismissed) */
-    if(o.status==='part'){const owed=o.qty-(o.recv||0);A.push({lvl:'warn',t:'Still owed: '+it.name,m:'Day Lewis gave '+qtyTxt(it,o.recv||0)+' of '+qtyTxt(it,o.qty)+'. '+qtyTxt(it,owed)+' still owed from the order of '+niceS(pd(o.date))+'.',item:o.item,sort:40});continue}
+    if(o.status==='part'){const owed=o.qty-(o.recv||0);A.push({lvl:'warn',t:'Still owed: '+it.name,m:phName(true)+' gave '+qtyTxt(it,o.recv||0)+' of '+qtyTxt(it,o.qty)+'. '+qtyTxt(it,owed)+' still owed from the order of '+niceS(pd(o.date))+'.',item:o.item,sort:40});continue}
     if(o.status==='ready'){A.push({lvl:'warn',t:'Ready to collect: '+it.name,m:'The pharmacy says it is ready ('+(o.readyAt?niceS(new Date(o.readyAt)):'today')+'). Collect it, then tap Receive.',item:o.item,sort:30});continue}
-    if(o.status==='approved'||o.status==='requested')A.push({lvl:'info',t:(o.status==='approved'?'Approved: ':'Requested: ')+it.name,m:'Expected about '+niceS(pd(o.expected))+' (collect at Day Lewis, Andover).',item:o.item,sort:50});
+    if(o.status==='approved'||o.status==='requested')A.push({lvl:'info',t:(o.status==='approved'?'Approved: ':'Requested: ')+it.name,m:'Expected about '+niceS(pd(o.expected))+' (collect at '+phName()+').',item:o.item,sort:50});
   }
   A.sort((a,b)=>a.sort-b.sort);
   return {A,R};
@@ -534,7 +662,7 @@ function delEv(id){st.events=st.events.filter(e=>e.id!==id);save();banner('Remov
 function vOrders(A,R,now){
   const T=thr();
   const need=st.items.filter(i=>i.src==='pa'&&R[i.id].daysLeft!==null&&R[i.id].daysLeft<=T+14&&!st.orders.find(o=>o.item===i.id&&isOpen(o)));
-  let h='<button class="btn" style="margin-top:12px" onclick="go(\'recv\')">⬇ Bulk receipt: bags from the pharmacy</button><h2>To order (Patient Access → Day Lewis, Andover)</h2>';
+  let h='<button class="btn" style="margin-top:12px" onclick="orderStart()">✚ Order tablets</button><button class="btn sec" onclick="go(\'recv\')">⬇ Bulk receipt: bags from the pharmacy</button><h2>To order (Patient Access → '+phName()+')</h2>';
   h+=need.length?need.map(i=>'<div class="card"><div class="row"><span class="name">'+i.name+'</span><span class="mute">'+R[i.id].daysLeft+' days</span></div><div class="mute">Issue '+i.issue+' · allowed from '+(i.next?niceS(pd(i.next)):'now')+'</div><button class="btn sm" style="margin-top:8px" onclick="markOrdered(\''+i.id+'\')">I ordered it</button></div>').join(''):'<div class="card mute">Nothing due yet.</div>';
   const open=st.orders.filter(o=>o.status!=='collected'&&o.status!=='cancelled');
   h+='<h2>Open orders</h2>';
@@ -894,7 +1022,7 @@ async function welcomeCreate(){
   try{
     PR.list.push(p);PR.active=id;psave();st=loadState(id);
     if(pin){waitOn('Creating and backing up your list...');await makeShared(p,pin);waitOff()}
-    banner(pin?'Created and backed up. Remember your PIN.':'Created on this device only. Add a PIN in Settings to back it up.');tab='stock';render();
+    banner(pin?'Created and backed up. Remember your PIN.':'Created on this device only. Add a PIN in Settings to back it up.');tab='stock';render();if(!st.items.length)setTimeout(setupStart,400);
   }catch(e){
     waitOff();PR.list=PR.list.filter(x=>x.id!==id);PR.active=PR.list[0]?PR.list[0].id:null;psave();st=PR.active?loadState(PR.active):fix(JSON.parse(JSON.stringify(EMPTY)));
     banner(PINERR[e.code]||('Could not create: '+errTxt(e)),true);render();
@@ -978,7 +1106,7 @@ window.addEventListener('online',()=>syncAll());
 window.addEventListener('offline',()=>{PR.list.forEach(p=>{if(p.space)p.state='offline'});paintSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
 setInterval(()=>{if(!document.hidden)syncAll()},60000);
-setTimeout(()=>{paintSync();syncAll();pushSenders();pollSms();calSync()},600);
+setTimeout(()=>{paintSync();syncAll();pushSenders();pollSms();calSync();setTimeout(helperStatuses,4000)},600);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollSms();calSync()}});
 
 /* ---------- people: header chips, welcome, alerts for everyone, settings cards ---------- */
@@ -1014,7 +1142,7 @@ function allAlerts(now,mine){
 function vAlerts(A){
   const rd=(PR.ready||[]).map((r,i)=>'<div class="alert"><b>Pharmacy text received</b>'+esc(r.sender)+' texted on '+esc(niceS(new Date(r.t)))+'. '+(r.named&&r.named.length?'Ready: '+esc(r.named.join(', '))+'. ':'')+'<div style="margin-top:8px"><button class="btn sm sec" onclick="PR.ready.splice('+i+',1);psave();render(true)">Dismiss</button></div></div>').join('');
   if(!A.length)return rd+'<div class="card">All good. Nothing needs doing.</div>';
-  return rd+A.map(a=>'<div class="alert '+a.lvl+'"><b>'+(a.who?'<span class="pill p-acc">'+esc(a.who)+'</span> ':'')+a.t+'</b>'+a.m+(a.diab?'<div style="margin-top:8px">'+diabLinks(a.diab)+'</div>':'')+(a.ack&&!a.who?'<div style="margin-top:8px"><button class="btn sm sec" onclick="ackOrder(\''+a.ack+'\')">OK, got it</button></div>':'')+'</div>').join('');
+  return rd+A.map(a=>'<div class="alert '+a.lvl+'"><b>'+(a.who?'<span class="pill p-acc">'+esc(a.who)+'</span> ':'')+a.t+'</b>'+a.m+(a.diab?'<div style="margin-top:8px">'+diabLinks(a.diab)+'</div>':'')+(a.cal&&a.cal.kind==='order'&&!a.who?'<div style="margin-top:8px"><button class="btn sm" style="width:auto" onclick="orderStart()">Order now</button></div>':'')+(a.ack&&!a.who?'<div style="margin-top:8px"><button class="btn sm sec" onclick="ackOrder(\''+a.ack+'\')">OK, got it</button></div>':'')+'</div>').join('');
 }
 function render(keepScroll){
   const now=new Date();
