@@ -101,7 +101,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-11-29c',APP_VER='1.9.0',APP_DATE='29 November 2026';
+const BUILD='2026-11-29d',APP_VER='1.9.1',APP_DATE='29 November 2026';
 const KEY='tablets.v1';
 const DAY=864e5;
 
@@ -188,7 +188,7 @@ function banner(msg,err){const b=document.getElementById('banner');b.textContent
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const lts=d=>ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
-const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const pd=s=>{if(!s)return new Date(NaN);const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const sod=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const nice=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -564,7 +564,7 @@ function computeAlerts(now){
     /* rejected orders: see rejectAlerts() (can be dismissed) */
     if(o.status==='part'){const owed=o.qty-(o.recv||0);A.push({lvl:'warn',t:'Still owed: '+it.name,m:phName(true)+' gave '+qtyTxt(it,o.recv||0)+' of '+qtyTxt(it,o.qty)+'. '+qtyTxt(it,owed)+' still owed from the order of '+niceS(pd(o.date))+'.',item:o.item,sort:40});continue}
     if(o.status==='ready'){A.push({lvl:'warn',t:'Ready to collect: '+it.name,m:'The pharmacy says it is ready ('+(o.readyAt?niceS(new Date(o.readyAt)):'today')+'). Collect it, then tap Receive.',item:o.item,sort:30});continue}
-    if(o.status==='approved'||o.status==='requested')A.push({lvl:'info',t:(o.status==='approved'?'Approved: ':'Requested: ')+it.name,m:'Expected about '+niceS(pd(o.expected))+' (collect at '+phName()+').',item:o.item,sort:50});
+    if(o.status==='approved'||o.status==='requested')A.push({lvl:'info',t:(o.status==='approved'?'Approved: ':'Requested: ')+it.name,m:'Expected about '+(o.expected?niceS(pd(o.expected)):'not known')+' (collect at '+phName()+').',item:o.item,sort:50});
   }
   A.sort((a,b)=>a.sort-b.sort);
   return {A,R};
@@ -666,7 +666,7 @@ function vOrders(A,R,now){
   h+=need.length?need.map(i=>'<div class="card"><div class="row"><span class="name">'+i.name+'</span><span class="mute">'+R[i.id].daysLeft+' days</span></div><div class="mute">Issue '+i.issue+' · allowed from '+(i.next?niceS(pd(i.next)):'now')+'</div><button class="btn sm" style="margin-top:8px" onclick="markOrdered(\''+i.id+'\')">I ordered it</button></div>').join(''):'<div class="card mute">Nothing due yet.</div>';
   const open=st.orders.filter(o=>o.status!=='collected'&&o.status!=='cancelled');
   h+='<h2>Open orders</h2>';
-  h+=open.length?open.map(o=>{const it=st.items.find(i=>i.id===o.item);return '<div class="card"><div class="row"><span class="name">'+it.name+'</span><span class="pill p-'+(o.status==='rejected'?'bad':'warn')+'">'+o.status+'</span></div><div class="mute">Ordered '+niceS(pd(o.date))+' · expected '+niceS(pd(o.expected))+' · ordered '+qtyTxt(it,o.qty)+(o.recv?' · received '+qtyTxt(it,o.recv)+' · OWED '+qtyTxt(it,Math.max(0,o.qty-o.recv)):'')+'</div><div class="grid2" style="margin-top:8px"><button class="btn sm sec" onclick="setOrder('+o.id+',\'approved\')">Approved</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'rejected\')">Rejected</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'ready\')">Ready to collect</button><button class="btn sm" onclick="recvItem(\''+o.item+'\')">Receive</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'cancelled\')">Cancel</button></div></div>'}).join(''):'<div class="card mute">No open orders.</div>';
+  h+=open.length?open.map(o=>{const it=st.items.find(i=>i.id===o.item);if(!it)return '';return '<div class="card"><div class="row"><span class="name">'+it.name+'</span><span class="pill p-'+(o.status==='rejected'?'bad':'warn')+'">'+o.status+'</span></div><div class="mute">Ordered '+niceS(pd(o.date))+' · expected '+(o.expected?niceS(pd(o.expected)):'not known')+' · ordered '+qtyTxt(it,o.qty)+(o.recv?' · received '+qtyTxt(it,o.recv)+' · OWED '+qtyTxt(it,Math.max(0,o.qty-o.recv)):'')+'</div><div class="grid2" style="margin-top:8px"><button class="btn sm sec" onclick="setOrder('+o.id+',\'approved\')">Approved</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'rejected\')">Rejected</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'ready\')">Ready to collect</button><button class="btn sm" onclick="recvItem(\''+o.item+'\')">Receive</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'cancelled\')">Cancel</button></div></div>'}).join(''):'<div class="card mute">No open orders.</div>';
   return h;
 }
 function markOrdered(id){const it=st.items.find(i=>i.id===id);const d=new Date();st.orders.push({id:uid(),item:id,date:ymd(d),expected:ymd(addD(d,st.settings.lead)),qty:it.issue,status:'requested'});save();banner('Order noted: '+it.name);render()}
