@@ -101,7 +101,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>
 'use strict';
-const BUILD='2026-12-03a',APP_VER='2.0.0',APP_DATE='3 December 2026';
+const BUILD='2026-12-03b',APP_VER='2.0.0',APP_DATE='3 December 2026';
 const KEY='tablets.v1';
 const DAY=864e5;
 
@@ -540,7 +540,7 @@ function missedSave(off,slot){const d=ymd(addD(new Date(),off));st.events.push({
 function vHome(A,R,now){
   const u=pbUntil(),today=ymd(now),pbl=u?Math.round((pd(u)-pd(today))/864e5):null;
   const ord=A.filter(a=>a.cal&&a.cal.kind==='order'),ready=st.orders.filter(o=>o.status==='ready'),waiting=st.orders.filter(o=>o.status==='requested'||o.status==='approved');
-  const big=(ic,title,sub,fn,tone)=>'<button class="card" onclick="'+fn+'" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;'+(tone?'border-color:'+tone:'')+'"><span style="font-size:30px;width:40px;text-align:center">'+ic+'</span><span style="flex:1"><b style="font-size:17px">'+title+'</b><span class="mute" style="display:block;font-size:14px;margin-top:2px">'+sub+'</span></span><span style="font-size:22px;color:var(--mute)">›</span></button>';
+  const big=(ic,title,sub,fn,tone)=>'<button class="card" onclick="'+fn+'" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;white-space:normal;'+(tone?'border-color:'+tone:'')+'"><span style="font-size:30px;width:40px;text-align:center">'+ic+'</span><span style="flex:1"><b style="font-size:17px">'+title+'</b><span class="mute" style="display:block;font-size:14px;margin-top:2px">'+sub+'</span></span><span style="font-size:22px;color:var(--mute)">›</span></button>';
   let h=tipCard();
   h+='<div class="card"><b>Today</b><div class="mute" style="margin-top:4px">'
    +(u?(pbl<0?'Pillboxes: empty since '+niceS(pd(u)):'Pillboxes: filled up to '+niceS(pd(u))+' ('+(pbl===0?'last day today':pbl+' day'+(pbl===1?'':'s')+' left')+')'):'Pillboxes: not recorded yet')+'<br>'
