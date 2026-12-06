@@ -93,7 +93,7 @@ a.lnk{color:var(--acc);font-weight:600}
 </head>
 <body>
 <div id="banner"></div>
-<header><h1 style="display:flex;align-items:center;gap:8px"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-35 40 40)"><rect x="4" y="22" width="72" height="36" rx="18" fill="#e4573d"/><path d="M40 22h18a18 18 0 0 1 0 36H40z" fill="#2a6fdb"/></g><circle cx="40" cy="40" r="14" fill="#fff"/><path d="M32 40l6 6 10-12" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tablets</h1><div class="sub" id="sub"></div><div id="chips"></div><div id="syncbar" hidden></div></header><div id="lock" hidden></div>
+<header><h1 style="display:flex;align-items:center;gap:8px"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-35 40 40)"><rect x="4" y="22" width="72" height="36" rx="18" fill="#e4573d"/><path d="M40 22h18a18 18 0 0 1 0 36H40z" fill="#2a6fdb"/></g><circle cx="40" cy="40" r="14" fill="#fff"/><path d="M32 40l6 6 10-12" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tablets<span id="appver" style="font-size:13px;font-weight:500;color:var(--mute);align-self:flex-end;margin-bottom:4px"></span></h1><div class="sub" id="sub"></div><div id="chips"></div><div id="syncbar" hidden></div></header><div id="lock" hidden></div>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="wait" hidden><canvas id="wcv" width="800" height="600" style="width:240px;height:180px"></canvas><div id="wtxt"></div><div id="wsec"></div></div>
@@ -101,7 +101,8 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>
 'use strict';
-const BUILD='2026-12-03b',APP_VER='2.0.0',APP_DATE='3 December 2026';
+const BUILD='2026-12-06a',APP_VER='2.0.0',APP_DATE='3 December 2026';
+document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
 
@@ -1153,7 +1154,7 @@ async function setLock(on){
 function needLock(){return !!PR.lock&&!SOS_MODE&&!!PR.list.find(p=>p.ph)&&!sessionStorage.getItem('tablets.unlocked')}
 function showLock(){
   const L=document.getElementById('lock');L.hidden=false;
-  L.innerHTML='<div class="lockbox"><h2>Tablets</h2><p class="mute">Type your PIN</p><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn" onclick="tryUnlock()">Open</button></div>';
+  L.innerHTML='<div class="lockbox"><h2>Tablets <span style="font-size:13px;font-weight:500;color:var(--mute)">v'+APP_VER+'</span></h2><p class="mute">Type your PIN</p><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn" onclick="tryUnlock()">Open</button></div>';
   setTimeout(()=>{const i=document.getElementById('lp');if(i)i.focus()},100);
 }
 async function tryUnlock(){
