@@ -101,7 +101,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-06a',APP_VER='2.0.0',APP_DATE='3 December 2026';
+const BUILD='2026-12-06c',APP_VER='2.1.0',APP_DATE='6 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -221,13 +221,13 @@ function sim(it,now){
   }
   for(const p of pts){} // (sorted below with doses)
   let snap=null,runOut=null,short=false,shortNow=false;
-  const take=(loc,amt)=>{ // returns true if fully covered
-    const other=loc==='uk'?'fv':'uk';
+  const take=(loc,amt)=>{ // returns true if fully covered. The stash ('fv') is never used unless switched on; when it runs dry the main supply takes over
     let need=amt;
     const a=Math.min(pools[loc],need);pools[loc]-=a;need-=a;
-    if(need>1e-9){const b=Math.min(pools[other],need);pools[other]-=b;need-=b}
+    if(need>1e-9&&loc==='fv'){const b=Math.min(pools.uk,need);pools.uk-=b;need-=b}
     return need<=1e-9;
   };
+  const sw=st.events.filter(e=>(e.type==='stash'||e.type==='stashoff')&&e.at).map(e=>({t:new Date(e.at),on:e.type==='stash'})).sort((a,b)=>a.t-b.t);let si=0,son=false;
   const end=addD(now,900);
   for(let day=sod(t0);day<=end&&!runOut;day=addD(day,1)){
     const ds=ymd(day);
@@ -245,11 +245,12 @@ function sim(it,now){
         const e=el.e;
         if(e.type==='recount'){pools[e.loc||'uk']=e.qty;if(pools.uk+pools.fv>1e-9)short=false}
         else if(e.type==='delivery'){pools[e.loc||'uk']+=e.qty;if(pools.uk+pools.fv>1e-9)short=false}
-        else if(e.type==='extra'){take(inFV(day,'am')?'fv':'uk',e.qty)}
+        else if(e.type==='extra'){take(e.loc||'uk',e.qty)}
         else if(e.type==='move'){const from=e.from||'uk',to=from==='uk'?'fv':'uk';const q=Math.min(e.qty,pools[from]);pools[from]-=q;pools[to]+=q}
       }else{
         if(isPaused(it,ds)||isMissed(it,ds,el.slot))continue;
-        const ok=take(inFV(day,el.slot)?'fv':'uk',el.amt);
+        while(si<sw.length&&sw[si].t<=el.t){son=sw[si].on;si++}
+        const ok=take(son?'fv':'uk',el.amt);
         if(!ok){if(el.t<=now){short=true;continue}runOut=el.t;break}
       }
     }
@@ -304,9 +305,9 @@ let SC=null;
 const stockEvery=()=>{const v=(st.settings||{}).stockEvery;return v===undefined?3:v};
 function stockDueDate(){const last=(st.settings||{}).lastStockCheck;if(!last)return null;const d=pd(last);d.setMonth(d.getMonth()+stockEvery());return d}
 function stockDue(){if(!stockEvery())return false;const d=stockDueDate();return !d||d<=new Date()}
-function scLoc(){const today=ymd(new Date());return (st.trips||[]).some(x=>x.from<=today&&today<=x.to)?'fv':'uk'}
-function scStart(){
-  const now=new Date(),loc=scLoc();SC={loc,rows:{}};
+function scLoc(){return 'uk'}
+function scStart(where){
+  const now=new Date(),loc=where||scLoc();SC={loc,rows:{}};
   for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);SC.rows[it.id]={exp,cnt:exp,ok:false}}
 }
 function scBump(id,d){const x=SC.rows[id];x.cnt=Math.max(0,Math.round((x.cnt+d)*10)/10);x.ok=true;render(true)}
@@ -316,14 +317,14 @@ function scSave(){
   const at=lts(new Date()),diffs=[];
   for(const it of st.items){const x=SC.rows[it.id];if(!x||!x.ok)continue;
     if(Math.abs(x.cnt-x.exp)>0.001){st.events.push({id:uid(),type:'recount',item:it.id,loc:SC.loc,qty:x.cnt,at});diffs.push(it.name.replace(/ \(.*/,'')+' '+(x.cnt>x.exp?'+':'')+(Math.round((x.cnt-x.exp)*10)/10))}}
-  st.settings.lastStockCheck=ymd(new Date());save();
+  if(SC.loc==='fv')st.settings.lastStashCheck=ymd(new Date());else st.settings.lastStockCheck=ymd(new Date());save();
   const n=Object.values(SC.rows).filter(x=>x.ok).length;SC=null;
   banner(diffs.length?('Stock check saved. Different: '+diffs.join(', ')):'Stock check saved: '+n+' checked, all as expected');render();
 }
 function vCheck(){
   if(!SC)scStart();
   const last=(st.settings||{}).lastStockCheck,dd=stockDueDate();
-  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute">Count what you have '+(SC.loc==='fv'?'at 24B':'at home (UK)')+'. Tap ✓ if it matches, or use − and + to correct it. '
+  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Tap ✓ if it matches, or use − and + to correct it. '
    +(last?'Last check: '+niceS(pd(last))+'.':'Never checked yet.')+(stockEvery()?' Next one due: '+(dd?niceS(dd):'now')+'.':' Reminders are off (Settings).')+'</div>'
    +'<button class="btn sec" onclick="scAll()">Everything matches</button></div>';
   const items=[...st.items].sort((a,b)=>(SC.rows[a.id].ok-SC.rows[b.id].ok)||a.name.localeCompare(b.name));
@@ -500,6 +501,113 @@ function setupDraw(){
 }
 function setupPharm(){const n=$('su_pn').value.trim();if(n){st.settings.pharmacies=[{name:n,town:$('su_pt').value.trim(),phone:'',sender:$('su_ps').value.trim(),use:true}];save()}SU.step=2;setupDraw()}
 
+
+
+/* ---- 24B emergency stash ---- */
+const stashOnNow=()=>{let on=false,b=null;for(const e of st.events)if((e.type==='stash'||e.type==='stashoff')&&e.at&&e.at<=lts(new Date())&&(!b||e.at>b.at))b=e;return !!b&&b.type==='stash'};
+function stashSince(){let b=null;for(const e of st.events)if(e.type==='stash'&&(!b||e.at>b.at))b=e;return b?b.at:''}
+function stashStart(){if(stashOnNow())return;st.events.push({id:uid(),type:'stash',at:lts(new Date())});save();banner('Saved: your doses now come out of the 24B emergency stash');render()}
+function stashStop(){if(!stashOnNow())return;st.events.push({id:uid(),type:'stashoff',at:lts(new Date())});save();banner('Saved: back on your normal supply');render()}
+let SQ=null;
+function stashSheet(mode){SQ={mode};const now=new Date();
+  const rows=st.items.map(it=>{const r=sim(it,now);return '<div class="row" style="margin:6px 0;gap:8px"><span style="flex:1">'+esc(paName(it))+'<span class="mute" style="display:block;font-size:12px">in the stash: '+qtyTxt(it,r.fv)+'</span></span><input type="number" step="any" min="0" inputmode="decimal" data-id="'+it.id+'" class="sq" placeholder="0" style="width:90px;margin:0"></div>'}).join('');
+  $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">'+(mode==='add'?'I added tablets to the stash':'I took tablets from the stash')+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
+   +'<div class="mute">'+(mode==='add'?'Type how many of each you put into the 24B stash (boxes for box items).':'Type how many of each you took out of the 24B stash. They count as part of your normal supply from now on (for example taken instead of your pillbox, or put into it).')+'</div>'
+   +(mode==='add'?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sq_move" style="width:auto"> They came out of my normal supply (move them)</label>':'')
+   +rows+'<button class="btn" onclick="stashSave()">Save</button>';
+  $('sheet').className='sheet show';
+}
+function stashSave(){const now=new Date(),at=lts(now),mv=SQ.mode==='add'&&$('sq_move')&&$('sq_move').checked;let n=0,names=[];
+  for(const el of document.querySelectorAll('.sq')){const q=parseFloat(el.value);if(!(q>0))continue;const it=st.items.find(i=>i.id===el.dataset.id);if(!it)continue;
+    if(SQ.mode==='add'){if(mv)st.events.push({id:uid(),type:'move',item:it.id,from:'uk',qty:q,at,date:ymd(now)});else st.events.push({id:uid(),type:'delivery',item:it.id,loc:'fv',qty:q,at,date:ymd(now)})}
+    else st.events.push({id:uid(),type:'move',item:it.id,from:'fv',qty:q,at,date:ymd(now)});
+    n++;names.push(paName(it)+' '+q)}
+  if(!n)return banner('Type a number next to at least one tablet',true);
+  save();closeSheet();banner('Saved: '+(SQ.mode==='add'?'added to':'taken from')+' the 24B stash: '+names.join(', '));render()}
+function stashAlerts(now){if(!stashOnNow())return [];const out=[{lvl:'warn',t:'You are using the 24B emergency stash',m:'Your doses come out of the stash. When your normal tablets are back, open Home, 24B emergency stash, "Back on my normal supply".',sort:3}];
+  for(const it of st.items){const r=sim(it,now),pdy=(it.am||0)+(it.pm||0);if(pdy>0&&r.fv>0.001&&r.fv<pdy*3)out.push({lvl:'bad',t:'Stash nearly empty: '+paName(it),m:'Only '+qtyTxt(it,r.fv)+' left in the 24B stash. After that it comes out of your normal supply.',item:it.id,sort:4})}
+  return out}
+function vStash(A,R,now){const on=stashOnNow(),big=(ic,title,sub,fn,tone)=>'<button class="card" onclick="'+fn+'" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;white-space:normal;'+(tone?'border-color:'+tone:'')+'"><span style="font-size:30px;width:40px;text-align:center">'+ic+'</span><span style="flex:1"><b style="font-size:17px">'+title+'</b><span class="mute" style="display:block;font-size:14px;margin-top:2px">'+sub+'</span></span><span style="font-size:22px;color:var(--mute)">›</span></button>';
+  let h='<button class="btn sm sec" style="width:auto" onclick="go(\'home\')">‹ Home</button>';
+  h+='<div class="card"><h2 style="margin-top:0">24B emergency stash</h2><div class="mute">Tablets kept at 24B (Fuerteventura) for emergencies, for example when a flight delay means your normal tablets run out. The stash does not count down by itself. Only what you tell the app here comes out of it.</div></div>';
+  h+=on?'<div class="card" style="border:2px solid var(--bad)"><b>You are using the stash</b><div class="mute">Since '+niceS(new Date(stashSince()))+'. Each dose comes out of the stash (then your normal supply if it runs dry).</div><button class="btn" onclick="stashStop()">Back on my normal supply</button></div>'
+       :'<button class="btn" style="background:var(--bad)" onclick="if(confirm(\'Switch to the 24B emergency stash? From now on each dose comes out of the stash until you switch back.\'))stashStart()">I have switched to my emergency stash</button>';
+  const rows=st.items.map(it=>{const r=sim(it,now),pdy=(it.am||0)+(it.pm||0);return {it,q:r.fv,d:pdy>0?Math.floor(r.fv/pdy+1e-9):null}}).filter(x=>x.q>0.001);
+  h+='<div class="card"><b>In the stash now</b>'+(rows.length?rows.map(x=>'<div class="row" style="margin:4px 0"><span>'+esc(paName(x.it))+'</span><span class="'+(x.d!==null&&x.d<7?'pill p-warn':'mute')+'">'+qtyTxt(x.it,x.q)+(x.d!==null?' · '+x.d+' day'+(x.d===1?'':'s'):'')+'</span></div>').join(''):'<div class="mute" style="margin-top:4px">Nothing recorded yet. Use "Count the stash" to put in what is there.</div>')
+   +((st.settings||{}).lastStashCheck?'<div class="mute" style="margin-top:6px">Last counted: '+niceS(pd(st.settings.lastStashCheck))+'</div>':'')+'</div>';
+  h+='<h2>What happened?</h2>';
+  h+=big('💊','I filled pillboxes from the stash','Say how many 7-day boxes. The tablets come out of the stash.',"pbStart('fv')",'');
+  h+=big('✋','I took some tablets from the stash','A few tablets, for example a day or two until your normal ones arrive.',"stashSheet('take')",'');
+  h+=big('✚','I added tablets to the stash','New tablets, or some moved over from your normal supply.',"stashSheet('add')",'');
+  h+=big('✓','Count the stash','Check the real numbers. Only needed now and then: it hardly changes.',"SC=null;scStart('fv');go('check')",'');
+  return h;
+}
+/* ---- collection machine: locker code, 4 working days, daily reminders until collected ---- */
+const BANK_HOL=['2026-01-01','2026-04-03','2026-04-06','2026-05-04','2026-05-25','2026-08-31','2026-12-25','2026-12-28',
+  '2027-01-01','2027-03-26','2027-03-29','2027-05-03','2027-05-31','2027-08-30','2027-12-27','2027-12-28',
+  '2028-01-03','2028-04-14','2028-04-17','2028-05-01','2028-05-29','2028-08-28','2028-12-25','2028-12-26'];
+const isWork=d=>{const w=d.getDay();return w!==0&&w!==6&&!BANK_HOL.includes(ymd(d))};
+const COL_DAYS=()=>(st.settings||{}).collectDays||4;
+/* last day in the machine: the Nth working day, counting the day of the text if it is a working day */
+function wdUntil(from,n){let d=pd(from),k=0;for(let i=0;i<40;i++){if(isWork(d)){k++;if(k>=n)return ymd(d)}d=addD(d,1)}return ymd(d)}
+function wdLeft(until){const today=ymd(new Date());if(today>until)return -1;let d=pd(today),n=0;while(ymd(d)<=until){if(isWork(d))n++;d=addD(d,1)}return n}
+function wdList(until){const out=[];let d=pd(ymd(new Date()));while(ymd(d)<=until){if(isWork(d))out.push(ymd(d));d=addD(d,1)}return out}
+function findCode(s){s=String(s||'');let m=s.match(/(?:code|pin)\s*(?:is|:|-|=)?\s*([A-Z0-9]{4,10})\b/i);if(m)return m[1].toUpperCase();
+  const re=/(?<![0-9])([0-9]{4,10})(?![0-9])/g;while((m=re.exec(s))){if(!/^0[0-9]{9,10}$/.test(m[1]))return m[1]}return ''}
+const colGet=()=>(st.settings||{}).collect||null;
+const colTime=()=>(st.settings||{}).collectTime||'09:00';
+function colLabel(){const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);return ph?ph.name:'the pharmacy'}
+function colPush(){if(!(window.AndroidApp&&AndroidApp.setCollect))return;const c=colGet();
+  AndroidApp.setCollect(c?JSON.stringify({code:c.code||'',until:c.until,label:colLabel(),time:colTime()}):'')}
+/* calendar: one short entry each machine day + one for the first day inside the shop; guests (Helene) are invited */
+function colCal(){const c=colGet();if(!c||!window.AndroidApp||!PR.cal||!PR.cal.on)return;
+  const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(', '):'',who=PR.list.length>1&&activeP()?' ('+activeP().name+')':'';
+  const days=wdList(c.until);
+  days.forEach((d,i)=>calAdd('col:'+c.readyAt+':'+d,'Collect tablets'+who+(c.code?': code '+c.code:'')+(i===days.length-1?' (LAST day in the machine)':''),d,colTime(),15,loc,
+    'Waiting in the collection machine at the shop front until '+niceS(pd(c.until))+'. Type the code into the machine.'+(c.names?' Ready: '+c.names:'')));
+  let s=addD(pd(c.until),1);while(!isWork(s))s=addD(s,1);
+  calAdd('col:'+c.readyAt+':shop','Tablets now INSIDE '+colLabel()+who+': ask at the counter',ymd(s),colTime(),15,loc,'The collection machine has handed them back. They keep them inside the shop.')}
+function colCalClear(c){if(!c||!window.AndroidApp||!AndroidApp.deleteEvent)return;PR.calIds=PR.calIds||{};
+  for(const k of Object.keys(PR.calIds))if(k.startsWith('col:'+c.readyAt+':')){try{AndroidApp.deleteEvent(String(PR.calIds[k]))}catch(e){}delete PR.calIds[k]}psave()}
+/* a ready text (read by the phone, or pasted) starts the collection */
+function colStart(o,S){S=S||st;const keep=st;st=S;try{
+  const named=[];for(const x of st.orders)if(['requested','approved','part','ready'].includes(x.status)){if(x.status!=='ready'){x.status='ready';x.readyAt=o.readyAt}const it=st.items.find(i=>i.id===x.item);if(it)named.push(paName(it))}
+  st.settings.collect={code:o.code||'',readyAt:o.readyAt,until:o.until||wdUntil(ymd(new Date(o.readyAt)),COL_DAYS()),names:named.join(', '),src:o.src||'text'};
+  stamp(st);
+  if(S===keep){save();colPush();colCal()}
+}finally{st=keep}}
+function colDone(silent){const c=colGet();if(!c)return;delete st.settings.collect;save();colPush();colCalClear(c);
+  if(!silent)banner('Marked as collected. Now tick what was in the bag.');go('recv')}
+function pollCollected(){if(!(window.AndroidApp&&AndroidApp.takeCollected))return;const t=AndroidApp.takeCollected();
+  const c=colGet();if(t&&c){delete st.settings.collect;save();colCalClear(c);banner('Collected (from the notification). Now tick what was in the bag.');go('recv')}}
+function colCopy(){const c=colGet();if(!c||!c.code)return;try{navigator.clipboard.writeText(c.code).then(()=>banner('Code copied: '+c.code),()=>banner('Could not copy. The code is '+c.code,true))}catch(e){banner('The code is '+c.code,true)}}
+function colTimeSet(v){if(!/^\d\d:\d\d$/.test(v))return;st.settings.collectTime=v;save();colPush();banner('Saved: daily reminder at '+v)}
+function colCard(){const c=colGet();if(!c)return '';const left=wdLeft(c.until);
+  const tone=left<0?'var(--warn)':left<=1?'var(--bad)':'var(--ok)';
+  const msg=left<0?'<b>Now inside the shop.</b> The machine has handed them back. Go into '+esc(colLabel())+' and ask at the counter: they keep them there.'
+    :left<=1?'<b style="color:var(--bad)">LAST DAY in the collection machine</b> ('+niceS(pd(c.until))+'). After today you have to go inside the shop.'
+    :'In the collection machine at the shop front until <b>'+niceS(pd(c.until))+'</b> ('+left+' working days left).';
+  return '<div class="card" style="border:2px solid '+tone+'"><b style="font-size:18px">Ready to collect</b>'
+   +(c.code&&left>=0?'<div style="text-align:center;margin:10px 0"><div class="mute">Code for the machine</div><div style="font-size:42px;font-weight:800;letter-spacing:6px">'+esc(c.code)+'</div><button class="btn sm sec" onclick="colCopy()">Copy code</button></div>':(c.code?'<div class="mute" style="margin:6px 0">Old machine code: '+esc(c.code)+'</div>':'<div class="mute" style="margin:6px 0">No code was found in the text.</div>'))
+   +'<div style="margin:6px 0">'+msg+'</div>'+(c.names?'<div class="mute">Ordered: '+esc(c.names)+'</div>':'')
+   +'<button class="btn" style="background:var(--ok)" onclick="colDone()">I have collected them</button>'
+   +'<div class="mute" style="margin-top:6px">'+(window.AndroidApp?'A reminder shows every day at ':'Daily reminder time (phone app and calendar): ')+'<input type="time" value="'+colTime()+'" style="width:auto;display:inline-block;padding:2px 6px" onchange="colTimeSet(this.value)"> until someone taps "collected".</div></div>'}
+function colAlert(){const c=colGet();if(!c)return [];const left=wdLeft(c.until);
+  return [{lvl:left<=1?'bad':'warn',t:left<0?'Tablets are inside the shop: ask at the counter':'Collect your tablets'+(c.code?' (code '+c.code+')':''),m:left<0?'The collection machine handed them back after '+niceS(pd(c.until))+'.':'In the machine until '+niceS(pd(c.until))+(left<=1?' (last day)':'')+'. Tap Home, then "I have collected them".',sort:2,col:1}]}
+/* paste or type the text (Helene's phone, or a text the phone missed) */
+function pasteSheet(){
+  $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">Ready to collect text</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
+   +'<div class="mute">Paste the pharmacy\'s text here (press and hold, Paste). The app picks out the code for the collection machine and reminds you every day until it is collected.</div>'
+   +'<textarea id="pt_txt" rows="5" style="width:100%" placeholder="Your prescription is ready to collect..." oninput="$(\'pt_code\').value=findCode(this.value)"></textarea>'
+   +'<label>Code for the machine</label><input id="pt_code" placeholder="e.g. 123456" style="font-size:22px;letter-spacing:3px">'
+   +'<label>Day the text came</label><input type="date" id="pt_day" value="'+ymd(new Date())+'">'
+   +'<button class="btn" onclick="pasteSave()">Save: ready to collect</button>';
+  $('sheet').className='sheet show';
+}
+function pasteSave(){const code=($('pt_code').value||'').trim().toUpperCase(),day=$('pt_day').value||ymd(new Date());
+  const old=colGet();if(old)colCalClear(old);
+  colStart({code,readyAt:pd(day).getTime()+12*36e5,until:wdUntil(day,COL_DAYS()),src:'paste'});closeSheet();
+  banner('Saved: ready to collect'+(code?', code '+code:'')+'. In the machine until '+niceS(pd(colGet().until)));render()}
 /* ---- pillboxes (7-day, morning + evening): filling them moves tablets from the bottles into the boxes ---- */
 function pbUntil(){let u=null;for(const e of st.events)if(e.type==='pillbox'&&(!u||e.to>u))u=e.to;return u}
 function pbDosesLeft(it,now){
@@ -511,21 +619,23 @@ function pbDosesLeft(it,now){
   return Math.max(0,Math.min(n,(sim(it,now).total)||0));
 }
 let PB=null;
-function pbStart(){const u=pbUntil(),today=ymd(new Date());PB={n:2,from:(u&&u>=today)?ymd(addD(pd(u),1)):today};pbDraw()}
+function pbStart(src){const u=pbUntil(),today=ymd(new Date());PB={n:2,src:src||'uk',from:(u&&u>=today)?ymd(addD(pd(u),1)):today};pbDraw()}
 function pbBump(d){PB.n=Math.max(1,Math.min(8,PB.n+d));pbDraw()}
 function pbDraw(){
   const to=ymd(addD(pd(PB.from),PB.n*7-1)),days=PB.n*7,now=new Date();
-  const rows=st.items.filter(it=>it.unit!=='box'&&((it.am||0)+(it.pm||0))>0).map(it=>{const need=days*((it.am||0)+(it.pm||0)),r=sim(it,now),bottles=Math.max(0,(r.total||0)-pbDosesLeft(it,now));
+  const rows=st.items.filter(it=>it.unit!=='box'&&((it.am||0)+(it.pm||0))>0).map(it=>{const need=days*((it.am||0)+(it.pm||0)),r=sim(it,now),bottles=Math.max(0,((PB&&PB.src==='fv')?r.fv:r.uk)-(PB&&PB.src==='fv'?0:pbDosesLeft(it,now)));
     return '<div class="row" style="margin:4px 0"><span>'+esc(paName(it))+'</span><span class="'+(need>bottles?'pill p-bad':'mute')+'">'+qtyTxt(it,need)+(need>bottles?' (only '+qtyTxt(it,bottles)+' left!)':'')+'</span></div>'}).join('');
-  $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">I filled my pillboxes</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
-   +'<div class="mute">Each pillbox is 7 days, morning and evening. Tell the app how many you have just filled: it takes those tablets out of your bottles, so the bottle count stays right. Your total does not change: the tablets have only moved.</div>'
+  $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">'+(PB.src==='fv'?'Pillboxes from the 24B stash':'I filled my pillboxes')+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
+   +(PB.src==='fv'?'<div class="mute" style="color:var(--warn)">These tablets come out of your EMERGENCY STASH at 24B and become part of your normal supply.</div>':'')+'<div class="mute">Each pillbox is 7 days, morning and evening. Tell the app how many you have just filled: it takes those tablets out of your bottles, so the bottle count stays right. Your total does not change: the tablets have only moved.</div>'
    +'<label>How many pillboxes did you fill?</label><div style="display:flex;align-items:center;gap:12px"><button class="btn sec" style="width:64px;margin:0;font-size:24px" onclick="pbBump(-1)">−</button><div style="flex:1;text-align:center;font-size:30px;font-weight:800">'+PB.n+'</div><button class="btn sec" style="width:64px;margin:0;font-size:24px" onclick="pbBump(1)">+</button></div>'
-   +'<div class="card"><b>'+days+' days: '+niceS(pd(PB.from))+' to '+niceS(pd(to))+'</b><div class="mute" style="margin:4px 0 8px">Taken out of your bottles:</div>'+rows+'</div>'
+   +'<div class="card"><b>'+days+' days: '+niceS(pd(PB.from))+' to '+niceS(pd(to))+'</b><div class="mute" style="margin:4px 0 8px">Taken out of your '+(PB.src==='fv'?'24B stash':'bottles')+':</div>'+rows+'</div>'
    +'<label>First day in these boxes</label><input type="date" value="'+PB.from+'" onchange="PB.from=this.value;pbDraw()">'
    +'<button class="btn" onclick="pbSave()">Save: I filled '+PB.n+' pillbox'+(PB.n===1?'':'es')+'</button>';
   $('sheet').className='sheet show';
 }
-function pbSave(){const to=ymd(addD(pd(PB.from),PB.n*7-1));st.events.push({id:uid(),type:'pillbox',from:PB.from,to,boxes:PB.n,at:lts(new Date())});save();closeSheet();banner('Saved: '+PB.n+' pillbox'+(PB.n===1?'':'es')+' filled, up to '+niceS(pd(to)));render()}
+function pbSave(){const to=ymd(addD(pd(PB.from),PB.n*7-1));
+  if(PB.src==='fv'){const now=new Date(),at=lts(now),days=PB.n*7;for(const it of st.items){if(it.unit==='box')continue;const need=days*((it.am||0)+(it.pm||0)),r=sim(it,now),q=Math.min(need,Math.max(0,r.fv));if(q>0)st.events.push({id:uid(),type:'move',item:it.id,from:'fv',qty:q,at,date:ymd(now)})}}
+  st.events.push({id:uid(),type:'pillbox',from:PB.from,to,boxes:PB.n,at:lts(new Date())});save();closeSheet();banner('Saved: '+PB.n+' pillbox'+(PB.n===1?'':'es')+' filled, up to '+niceS(pd(to)));render()}
 function pbAlert(){const u=pbUntil();if(!u)return [];const left=Math.round((pd(u)-pd(ymd(new Date())))/864e5);if(left>1)return [];
   return [{lvl:'warn',t:left<0?'Your pillboxes are empty':'Fill your pillboxes '+(left===0?'today':'tomorrow'),m:'They were filled up to '+niceS(pd(u))+'. When you fill them, tap Home, then "I filled my pillboxes".',sort:5,pb:1}]}
 /* ---- missed a dose: one tap ---- */
@@ -542,7 +652,7 @@ function vHome(A,R,now){
   const u=pbUntil(),today=ymd(now),pbl=u?Math.round((pd(u)-pd(today))/864e5):null;
   const ord=A.filter(a=>a.cal&&a.cal.kind==='order'),ready=st.orders.filter(o=>o.status==='ready'),waiting=st.orders.filter(o=>o.status==='requested'||o.status==='approved');
   const big=(ic,title,sub,fn,tone)=>'<button class="card" onclick="'+fn+'" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;white-space:normal;'+(tone?'border-color:'+tone:'')+'"><span style="font-size:30px;width:40px;text-align:center">'+ic+'</span><span style="flex:1"><b style="font-size:17px">'+title+'</b><span class="mute" style="display:block;font-size:14px;margin-top:2px">'+sub+'</span></span><span style="font-size:22px;color:var(--mute)">›</span></button>';
-  let h=tipCard();
+  let h=colCard()+tipCard();
   h+='<div class="card"><b>Today</b><div class="mute" style="margin-top:4px">'
    +(u?(pbl<0?'Pillboxes: empty since '+niceS(pd(u)):'Pillboxes: filled up to '+niceS(pd(u))+' ('+(pbl===0?'last day today':pbl+' day'+(pbl===1?'':'s')+' left')+')'):'Pillboxes: not recorded yet')+'<br>'
    +(ord.length?'To order: '+ord.map(a=>esc(a.cal.name)).join(', '):'Nothing needs ordering now')+'<br>'
@@ -550,9 +660,11 @@ function vHome(A,R,now){
    +'</div></div>';
   h+='<h2>What just happened?</h2>';
   h+=big('🏥','I picked up tablets from the pharmacy','Tick what was in the bag against what you ordered. Anything missing is remembered as "still owed".',"go('recv')",ready.length?'var(--ok)':'');
+  if(!colGet())h+=big('✉','I got a "ready to collect" text','Paste or type it: the app picks out the code for the machine and reminds you every day until it is collected.','pasteSheet()','');
   h+=big('💊','I filled my pillboxes','Say how many 7-day boxes you filled. The tablets come out of your bottles.','pbStart()',pbl!==null&&pbl<=1?'var(--warn)':'');
   h+=big('⏭','I missed a dose','Forgot this morning or last night? One tap puts them back in the count.','missedSheet()','');
   h+=big('✚','Order tablets','The app lists what is running low and helps you send it to the surgery.','orderStart()',ord.length?'var(--bad)':'');
+  {const on=stashOnNow();h+=big('🏝','24B emergency stash',on?'IN USE NOW: your doses come out of the stash. Tap to switch back.':'Tablets kept at 24B for emergencies. Switch to it, fill pillboxes from it, or count it.',"go('stash')",on?'var(--bad)':'')}
   h+=big('✓','Count my tablets (stock check)','Every few months: check the real numbers match the app.',"go('check')",stockDue()?'var(--warn)':'');
   if(window.AndroidApp&&!PR.sms)h+=big('✉','Let the app read the pharmacy\'s texts','Then "ready to collect" texts show here and you get a notification. Tap to switch it on (the phone asks for permission).','setSms(true)','var(--acc)');
   h+='<div class="mute" style="margin:10px 4px">Everything else (your full list, alerts, orders, settings) is in the tabs at the bottom.</div>';
@@ -623,6 +735,7 @@ function computeAlerts(now){
     const it=st.items.find(i=>i.id===o.item);if(!it)continue;
     /* rejected orders: see rejectAlerts() (can be dismissed) */
     if(o.status==='part'){const owed=o.qty-(o.recv||0);A.push({lvl:'warn',t:'Still owed: '+it.name,m:phName(true)+' gave '+qtyTxt(it,o.recv||0)+' of '+qtyTxt(it,o.qty)+'. '+qtyTxt(it,owed)+' still owed from the order of '+niceS(pd(o.date))+'.',item:o.item,sort:40});continue}
+    if(o.status==='ready'&&colGet())continue;
     if(o.status==='ready'){A.push({lvl:'warn',t:'Ready to collect: '+it.name,m:'The pharmacy says it is ready ('+(o.readyAt?niceS(new Date(o.readyAt)):'today')+'). Collect it, then tap Receive.',item:o.item,sort:30});continue}
     if(o.status==='approved'||o.status==='requested')A.push({lvl:'info',t:(o.status==='approved'?'Approved: ':'Requested: ')+it.name,m:'Expected about '+(o.expected?niceS(pd(o.expected)):'not known')+' (collect at '+phName()+').',item:o.item,sort:50});
   }
@@ -655,8 +768,8 @@ function vStock(A,R,now){
     const lo=lastOrderDate(it,r);
     h+='<div class="card" onclick="openItem(\''+it.id+'\')"><div class="row"><span class="name">'+it.name+'</span><span class="pill p-'+cls+'">'+(r.out?'OUT':dl===null?'plenty':dl+' days')+'</span></div>'
      +'<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>'+(whyShow(it)?'<div class="mute" style="font-size:13px;margin:-2px 0 4px">'+esc(whyShow(it))+'</div>':'')
-     +'<div class="row"><span class="big">'+qtyTxt(it,r.total)+(pbDosesLeft(it,now)>0?' <span class="mute" style="font-size:13px;font-weight:500">('+qtyTxt(it,Math.max(0,r.total-pbDosesLeft(it,now)))+' in bottles, '+qtyTxt(it,pbDosesLeft(it,now))+' in pillboxes)</span>':'')+'</span><span class="mute">'+(r.runOut?'runs out '+niceS(r.runOut):'')+'</span></div>'
-     +'<div class="mute">'+(it.onlyAsk?'only when I ask · ':'')+(skipped(it)?'skipped until '+niceS(pd(it.skipUntil))+' · ':'')+(it.src==='pa'&&lo?'order by '+niceS(lo)+' · ':'')+(r.fv>0.001?'UK '+qtyTxt(it,r.uk)+' · 24B '+qtyTxt(it,r.fv):'')+'</div></div>';
+     +'<div class="row"><span class="big">'+qtyTxt(it,r.total)+(pbDosesLeft(it,now)>0?' <span class="mute" style="font-size:13px;font-weight:500">('+qtyTxt(it,Math.max(0,r.uk-pbDosesLeft(it,now)))+' in bottles, '+qtyTxt(it,pbDosesLeft(it,now))+' in pillboxes)</span>':'')+'</span><span class="mute">'+(r.runOut?'runs out '+niceS(r.runOut):'')+'</span></div>'
+     +'<div class="mute">'+(it.onlyAsk?'only when I ask · ':'')+(skipped(it)?'skipped until '+niceS(pd(it.skipUntil))+' · ':'')+(it.src==='pa'&&lo?'order by '+niceS(lo)+' · ':'')+(r.fv>0.001?'normal '+qtyTxt(it,r.uk)+' · 24B stash '+qtyTxt(it,r.fv):'')+'</div></div>';
   }
   return h+'<button class="btn sec" onclick="editItem(null)">＋ Add a tablet</button>';
 }
@@ -681,12 +794,14 @@ function evText(e){
   const it=e.item==='all'?'All':(st.items.find(i=>i.id===e.item)||{name:e.item}).name;
   const d=e.date?niceS(pd(e.date)):'';
   if(e.type==='pillbox')return (e.at||'').slice(0,10)+' · filled '+e.boxes+' pillbox'+(e.boxes===1?'':'es')+' ('+e.from+' to '+e.to+')';
+  if(e.type==='stash')return (e.at||'').slice(0,10)+' · switched to the 24B emergency stash';
+  if(e.type==='stashoff')return (e.at||'').slice(0,10)+' · back on the normal supply';
   if(e.type==='missed')return d+' · missed '+({am:'morning',pm:'evening',both:'both doses'})[e.slot]+' · '+it;
-  if(e.type==='delivery')return d+' · received '+e.qty+' · '+it;
-  if(e.type==='recount')return niceS(new Date(e.at))+' · recount '+e.qty+' ('+(e.loc==='fv'?'24B':'UK')+') · '+it;
+  if(e.type==='delivery')return d+' · '+(e.loc==='fv'?'added to the 24B stash ':'received ')+e.qty+' · '+it;
+  if(e.type==='recount')return niceS(new Date(e.at))+' · recount '+e.qty+' ('+(e.loc==='fv'?'24B stash':'normal')+') · '+it;
   if(e.type==='extra')return d+' · took extra '+e.qty+' · '+it;
   if(e.type==='pause')return niceS(pd(e.from))+' to '+niceS(pd(e.to))+' · paused · '+it;
-  if(e.type==='move')return d+' · moved '+e.qty+' '+(e.from==='fv'?'24B → UK':'UK → 24B')+' · '+it;
+  if(e.type==='move')return d+' · moved '+e.qty+' '+(e.from==='fv'?'24B stash → normal':'normal → 24B stash')+' · '+it;
   return JSON.stringify(e);
 }
 function logType(){
@@ -1167,8 +1282,8 @@ window.addEventListener('online',()=>syncAll());
 window.addEventListener('offline',()=>{PR.list.forEach(p=>{if(p.space)p.state='offline'});paintSync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
 setInterval(()=>{if(!document.hidden)syncAll()},60000);
-setTimeout(()=>{paintSync();syncAll();pushSenders();pollSms();calSync();setTimeout(helperStatuses,4000)},600);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollSms();calSync()}});
+setTimeout(()=>{paintSync();syncAll();pushSenders();pollSms();pollCollected();colPush();calSync();setTimeout(helperStatuses,4000)},600);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollSms();pollCollected();calSync()}});
 
 /* ---------- people: header chips, welcome, alerts for everyone, settings cards ---------- */
 function chips(){
@@ -1189,7 +1304,7 @@ function ackOrder(id){const o=st.orders.find(x=>x.id===id);if(o){o.ack=Date.now(
 function stockAlert(){return stockDue()?[{lvl:'warn',t:'Stock check due',m:'Count your tablets in the Check tab, so the numbers stay right.',sort:900}]:[]}
 function allAlerts(now,mine){
   const multi=PR.list.length>1,me=activeP();
-  let out=mine.concat(pbAlert(),rejectAlerts(),stockAlert()).map(a=>({...a,who:multi&&me?me.name:''}));
+  let out=mine.concat(stashAlerts(new Date()),colAlert(),pbAlert(),rejectAlerts(),stockAlert()).map(a=>({...a,who:multi&&me?me.name:''}));
   if(PR.showOthers!==false){
     for(const p of PR.list){
       if(p.id===PR.active)continue;
@@ -1215,7 +1330,7 @@ function render(keepScroll){
   const nBad=ALL.filter(a=>a.lvl==='bad').length;
   const tabs=[['home','⌂','Home'],['stock','▤','Stock'],['alerts','⚠','Alerts'+(nBad?'<span class="dot">'+nBad+'</span>':'')],['recv','⬇','Receive'],['log','✎','Log'],['orders','✚','Orders'],['check','✓','Check'+(stockDue()?'<span class="dot">!</span>':'')],['set','⚙','Settings']];
   $('nav').innerHTML=tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');
-  $('main').innerHTML=({stock:vStock,alerts:()=>vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet,home:vHome})[tab](A,R,now);
+  $('main').innerHTML=({stock:vStock,alerts:()=>vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet,home:vHome,stash:vStash})[tab](A,R,now);
   if(tab==='log')logType();
   if(keepScroll!==true)window.scrollTo(0,0);
 }
@@ -1307,8 +1422,8 @@ function pollSms(){
       const ph=(S.settings.pharmacies||[]).find(x=>x.use&&x.name);if(ph&&!pharm)pharm=[ph.name,ph.town].filter(Boolean).join(', ');
       if(ch){stamp(S);p.dirty=true;persistState(S,p.id)}
     }
-    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named}]).slice(-5);
-    calAdd('ready:'+e.t,'Collect tablets: '+(pharm||e.sender),ymd(new Date()),'ready',30,pharm,named.length?('Ready: '+named.join(', ')):'The pharmacy sent a ready text.');
+    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named,code:e.code||findCode(e.body)}]).slice(-5);
+    {const old=colGet();if(old)colCalClear(old);const code=e.code||findCode(e.body);colStart({code,readyAt:e.t,until:wdUntil(ymd(new Date(e.t)),COL_DAYS()),src:'text'})}
   }
   psave();syncSoon();render(true);
 }
@@ -1319,7 +1434,7 @@ function calAdd(key,title,day,time,dur,loc,desc){
   let hm=time;
   if(time==='ready'||time==='slot'){const s=AndroidApp.findSlot(day,dur,7);if(s){day=s.slice(0,10);hm=s.slice(11)}else hm='09:00'}
   const r=AndroidApp.addEvent(title,day,hm,dur,loc||'',desc||'',PR.cal.invite||'',PR.cal.account||'');
-  if(String(r).startsWith('ok')){PR.calDone[key]=Date.now();psave()}
+  if(String(r).startsWith('ok')){PR.calDone[key]=Date.now();PR.calIds=PR.calIds||{};PR.calIds[key]=String(r).slice(3);psave()}
   else if(!calAdd.warned){calAdd.warned=1;banner('Calendar: '+r,true)}
 }
 function calSync(){
