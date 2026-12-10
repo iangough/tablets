@@ -101,7 +101,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-06c',APP_VER='2.1.0',APP_DATE='6 December 2026';
+const BUILD='2026-12-10a',APP_VER='2.2.0',APP_DATE='10 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -1394,7 +1394,7 @@ function vAbout(){
   let h='<div class="card"><h2 style="margin-top:0">About Tablets</h2>'+row('Version',(a.versionName||APP_VER)+(a.versionCode?' (release '+a.versionCode+')':''))+row('Released',APP_DATE)+row('Build',BUILD);
   if(a.model){h+=row('Phone',a.maker+' '+a.model)+row('Android',a.android+' (API '+a.sdk+')')+row('Installed',a.installed)+row('Last updated',a.updated)}
   else{const ios=/iPhone|iPad|iPod/.test(ua),m=ua.match(/(?:OS|Android) ([\d_.]+)/);h+=row('Device',ios?'iPhone / iPad (web app)':/Android/.test(ua)?'Android (web)':'Computer (web)')+(m?row('System version',m[1].replace(/_/g,'.')):'')}
-  return h+row('Server',API.replace('https://',''))+'<div class="mute" style="margin-top:8px">Quote these when you ask for help.</div></div>';
+  return h+row('Server',API.replace('https://',''))+(window.AndroidApp&&AndroidApp.checkUpdates?'<button class="btn sec" style="margin-top:10px" onclick="AndroidApp.checkUpdates()">Check for updates</button>':'')+'<div class="mute" style="margin-top:8px">Quote these when you ask for help.</div></div>';
 }
 function vPhoneOnly(){
   const ps=permState(),A=IS_ANDROID;
