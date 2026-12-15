@@ -84,7 +84,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
 
   <h2>Adding and changing tablets</h2>
   <p><b>Where things are:</b> Home, Stock, Alerts, Receive and Orders are in the bar at the bottom. Check my stock, Log and Settings are behind the <b>menu button ☰</b> at the top right. An orange dot on it means a stock check is due.</p>
-  <p><b>A private name:</b> in the add or edit page, type a nickname in <b>Show as</b>. Only the nickname then shows in lists, alerts, reminders and on other devices. The real name is behind "Show real name" on that page and is used to find it in Patient Access, whose own pages still show it.</p>
+  <p><b>A private name:</b> in the add or edit page, type a nickname in <b>Show as</b>. Only the nickname then shows in lists, alerts, reminders and on other devices. The amount then says "items", so it does not give away what it is. The real name and type are behind "Show real name and type" on that page; the name and is used to find it in Patient Access, whose own pages still show it.</p>
   <p><b>No daily dose?</b> For an injection or similar, type how often to order it (for example every 28 days). The app then reminds you when the next issue is allowed.</p>
   <p>On the Stock tab tap <b>＋ Add a medicine</b>. Fill in the name, tap the type (tablet, capsule, liquid, boxes), the morning and evening dose, the box size, where it comes from (prescription, bought in the UK, bought abroad) and how many you have now. Tap any tablet, then <b>Edit this tablet</b>, to change it or delete it. You can also import a CSV (see below).</p>
 
@@ -107,7 +107,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
   <div class="note"><b>Part deliveries:</b> if the pharmacy gives 45 of 60 and owes 15, save as normal. The order stays open as "owed". When the rest arrives, receive it the same way and the order closes. <b>Undo</b> on the last page reverses a receipt.</div>
 
   <h2>Ordering</h2>
-  <p>The <b>Orders</b> tab lists what is due. After you order in Patient Access, tap <b>I ordered it</b>. Mark Approved or Rejected when you hear. A rejection is flagged on the Alerts tab.</p>
+  <p>The <b>Orders</b> tab lists what is due. After you order in Patient Access, tap <b>I ordered it</b> (on the phone the app notices by itself, or asks). To see if the surgery has approved it, tap <b>Check status</b> on the Orders tab: on the phone it opens your Patient Access orders, reads them without changing anything and comes back by itself. In Patient Access, <b>Back to Tablets</b> at the top always brings you back. A rejection is flagged on the Alerts tab. Old rejected orders disappear by themselves after 3 months; tap <b>Remove</b> to clear one sooner (<b>Undo</b> brings it back). Patient Access itself is not changed.</p>
 
   <h2>Trips to 24B</h2>
   <p>Add your dates in <b>Settings → trips</b>. Before you fly out, Alerts shows what would run low while you are away, so you can order and collect first. Three or four days before you leave, it reminds you to buy anything you can only get abroad.</p>
@@ -318,7 +318,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 &lt;script&gt;window.__DEMO=1;
 &#x27;use strict&#x27;;
-const BUILD=&#x27;2026-12-15c&#x27;,APP_VER=&#x27;2.4.1&#x27;,APP_DATE=&#x27;15 December 2026&#x27;;
+const BUILD=&#x27;2026-12-15d&#x27;,APP_VER=&#x27;2.5.0&#x27;,APP_DATE=&#x27;15 December 2026&#x27;;
 document.getElementById(&#x27;appver&#x27;).textContent=&#x27;v&#x27;+APP_VER;
 const KEY=&#x27;tablets.v1&#x27;;
 const DAY=864e5;
@@ -626,7 +626,8 @@ function orderCandidates(){
    red = run out, or not enough left to cover a normal delivery (lead + margin); orange = inside the reorder limit thr(); green = fine;
    grey = nothing to order (already ordered, skipped, &quot;only when I ask&quot;) or no daily dose. A full line = one normal supply (it.issue). */
 function orderHave(r){return stashOnNow()?r.total:r.uk}
-function unitTxt(it,q){const n=Math.round(q*10)/10,u=it.unit||&#x27;tablet&#x27;;return n+&#x27; &#x27;+(u===&#x27;ml&#x27;||n===1?u:u===&#x27;box&#x27;?&#x27;boxes&#x27;:u+&#x27;s&#x27;)}
+/* a nicknamed item says &quot;items&quot;: its kind (capsule, ml...) would give it away */
+function unitTxt(it,q){const n=Math.round(q*10)/10;if(it.real)return n+(n===1?&#x27; item&#x27;:&#x27; items&#x27;);const u=it.unit||&#x27;tablet&#x27;;return n+&#x27; &#x27;+(u===&#x27;ml&#x27;||n===1?u:u===&#x27;box&#x27;?&#x27;boxes&#x27;:u+&#x27;s&#x27;)}
 function orderLine(c){
   if(byDate(c.it)){const it=c.it,q=orderHave(c.r),f=it.issue||it.pack||1;if(!cntSet(it))return {cls:&#x27;none&#x27;,txt:&#x27;Count not set · &#x27;+nextTxt(it),pct:0};
     const none=q&lt;=1e-9;return {cls:none?&#x27;out&#x27;:c.open||it.onlyAsk||skipped(it)?&#x27;grey&#x27;:dateDue(it)?&#x27;warn&#x27;:&#x27;ok&#x27;,txt:(none?&#x27;You have run out&#x27;:unitTxt(it,q)+&#x27; left&#x27;)+&#x27; · &#x27;+nextTxt(it),pct:none?0:Math.max(6,Math.min(100,q/f*100))}}
@@ -640,14 +641,14 @@ function orderLine(c){
 function toneOf(it,r){const l=orderLine({it,r,open:st.orders.find(o=&gt;o.item===it.id&amp;&amp;isOpen(o))});return l.cls===&#x27;out&#x27;?&#x27;bad&#x27;:l.cls===&#x27;none&#x27;?(dateDue(it)&amp;&amp;!it.onlyAsk&amp;&amp;!skipped(it)&amp;&amp;!st.orders.some(o=&gt;o.item===it.id&amp;&amp;isOpen(o))?&#x27;warn&#x27;:&#x27;grey&#x27;):l.cls}
 const toneVar=c=&gt;&#x27;var(--&#x27;+(c===&#x27;grey&#x27;?&#x27;mute&#x27;:c)+&#x27;)&#x27;;
 const daysTone=d=&gt;d&lt;=st.settings.lead+st.settings.margin?&#x27;bad&#x27;:d&lt;=thr()?&#x27;warn&#x27;:&#x27;ok&#x27;;
-const kindOf=it=&gt;it.unit===&#x27;ml&#x27;?&#x27;liquid&#x27;:it.unit===&#x27;box&#x27;?&#x27;supplement&#x27;:it.unit||&#x27;tablet&#x27;;
+const kindOf=it=&gt;it.real||it.nick?&#x27;item&#x27;:it.unit===&#x27;ml&#x27;?&#x27;liquid&#x27;:it.unit===&#x27;box&#x27;?&#x27;supplement&#x27;:it.unit||&#x27;tablet&#x27;;
 function orderLineBar(l){return l.cls===&#x27;none&#x27;?&#x27;&#x27;:l.cls===&#x27;out&#x27;?&#x27;&lt;span class=&quot;oline out&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oline&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:&#x27;+l.pct.toFixed(1)+&#x27;%;background:var(--&#x27;+(l.cls===&#x27;grey&#x27;?&#x27;mute&#x27;:l.cls)+&#x27;)&quot;&gt;&lt;/i&gt;&lt;/span&gt;&#x27;}
 function orderStart(){helperCheck().then(()=&gt;{if(GO&amp;&amp;GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
 function orderTick(id,v){GO.tick[id]=v;}
 function orderNames(){return st.items.filter(it=&gt;GO.tick[it.id]).map(paName)}
 function orderReal(){return st.items.filter(it=&gt;GO.tick[it.id]).map(paReal)}
 function orderCopy(){const txt=orderNames().join(&#x27;\n&#x27;);try{navigator.clipboard.writeText(txt).then(()=&gt;banner(&#x27;List copied&#x27;),()=&gt;banner(&#x27;Could not copy: write them down instead&#x27;,true))}catch(e){banner(&#x27;Could not copy&#x27;,true)}}
-function orderOpenPA(){GO.step=2;orderDraw();try{if(window.AndroidApp&amp;&amp;AndroidApp.openUrl)AndroidApp.openUrl(PA_URL);else window.open(PA_URL,&#x27;_blank&#x27;)}catch(e){location.href=PA_URL}}
+function orderOpenPA(){if(paIn()){GO.step=&#x27;andrwait&#x27;;orderDraw();AndroidApp.paOpen(&#x27;self&#x27;,JSON.stringify(orderReal()),&#x27;&#x27;,PR.active||&#x27;&#x27;);return}GO.step=2;orderDraw();try{window.open(PA_URL,&#x27;_blank&#x27;)}catch(e){location.href=PA_URL}}
 function orderDone(){
   const d=new Date(),batch=&#x27;G&#x27;+Date.now(),ids=st.items.filter(it=&gt;GO.tick[it.id]).map(it=&gt;it.id);
   if(!ids.length)return banner(&#x27;Nothing is ticked&#x27;,true);
@@ -671,13 +672,13 @@ function orderDraw(){
     const cs=orderCandidates();
     h+=&#x27;&lt;div class=&quot;mute&quot;&gt;Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.&lt;/div&gt;&lt;div class=&quot;mute&quot; style=&quot;margin-top:4px&quot;&gt;The line shows what you have left: green = fine, orange = getting close, red = order immediately, grey = nothing to order.&lt;/div&gt;&#x27;;
     for(const c of cs){const id=c.it.id,l=orderLine(c);h+=&#x27;&lt;label class=&quot;card&quot; style=&quot;position:relative;overflow:hidden;padding-bottom:17px;display:flex;gap:12px;align-items:flex-start;margin:8px 0&quot;&gt;&lt;input type=&quot;checkbox&quot; style=&quot;width:24px;height:24px;margin:2px 0 0&quot; &#x27;+(GO.tick[id]?&#x27;checked&#x27;:&#x27;&#x27;)+&#x27; onchange=&quot;orderTick(\&#x27;&#x27;+id+&#x27;\&#x27;,this.checked)&quot;&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;b&gt;&#x27;+esc(paName(c.it))+&#x27;&lt;/b&gt;&lt;span class=&quot;mute&quot; style=&quot;display:block&quot;&gt;&#x27;+(c.open?&#x27;Already ordered &#x27;+niceS(pd(c.open.date))+&#x27; · &#x27;:&#x27;&#x27;)+l.txt+(c.it.onlyAsk?&#x27; · only when I ask&#x27;:&#x27;&#x27;)+(whyShort(c.it)?&#x27; · &#x27;+esc(whyShort(c.it)):&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+(c.early?&#x27;&lt;span style=&quot;display:block;color:var(--warn);font-weight:600&quot;&gt;Too early? Next issue &#x27;+niceS(pd(nextOk(c.it)))+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+(byDate(c.it)?cntBtns(c.it,orderHave(c.r)):&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+orderLineBar(l)+&#x27;&lt;/label&gt;&#x27;}
-    const ANDR=!!(window.AndroidApp&amp;&amp;AndroidApp.paOrder);
+    const ANDR=paIn();
     h+=ANDR?&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;GO.step=\&#x27;andr\&#x27;;orderDraw()&quot;&gt;Order automatically&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access myself&lt;/button&gt;&#x27;:(HELPER?&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;autoStart()&quot;&gt;Order automatically&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access myself&lt;/button&gt;&#x27;:&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderCopy()&quot;&gt;Copy the list&lt;/button&gt;&lt;button class=&quot;btn&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access to order them&lt;/button&gt;&#x27;);
   }else if(GO.step===&#x27;andr&#x27;){const n=orderNames();
     h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Order &#x27;+n.length+&#x27; in Patient Access&lt;/b&gt;&lt;ul&gt;&#x27;+n.map(x=&gt;&#x27;&lt;li&gt;&#x27;+esc(x)+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&lt;div class=&quot;mute&quot;&gt;Patient Access opens inside Tablets. Sign in if asked (tick &quot;Remember me&quot; and &quot;Trust this device&quot;). The app ticks these for you; check the basket, then press the green &quot;Send the order now&quot; at the top.&lt;/div&gt;&lt;/div&gt;&#x27;
      +&#x27;&lt;label&gt;Note for the surgery (optional)&lt;/label&gt;&lt;textarea id=&quot;go_note&quot; rows=&quot;3&quot; placeholder=&quot;Leave empty for a normal order&quot; style=&quot;width:100%&quot;&gt;&#x27;+esc(GO.note||&#x27;&#x27;)+&#x27;&lt;/textarea&gt;&lt;div class=&quot;mute&quot;&gt;Only medical information, e.g. &quot;My doctor asked me to take 2 a day&quot;. No thank-yous.&lt;/div&gt;&#x27;
-     +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;GO.step=\&#x27;andrwait\&#x27;;orderDraw();AndroidApp.paOrder(JSON.stringify(orderReal()),GO.note||\&#x27;\&#x27;)&quot;&gt;Open Patient Access in Tablets&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
-  }else if(GO.step===&#x27;andrwait&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Waiting for Patient Access&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Finish in the Patient Access screen. This page carries on by itself when you come back.&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;pollPa()&quot;&gt;I am back: check&lt;/button&gt;&#x27;;
+     +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;GO.step=\&#x27;andrwait\&#x27;;orderDraw();AndroidApp.paOpen(\&#x27;order\&#x27;,JSON.stringify(orderReal()),GO.note||\&#x27;\&#x27;,PR.active||\&#x27;\&#x27;)&quot;&gt;Open Patient Access in Tablets&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else if(GO.step===&#x27;andrwait&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Waiting for Patient Access&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Finish in the Patient Access screen, then press &quot;Back to Tablets&quot; at the top. This page carries on by itself.&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;paAsk({state:\&#x27;unsure\&#x27;,today:[]})&quot;&gt;I am back&lt;/button&gt;&#x27;;
   }else if(GO.step===&#x27;a1&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;Checking your Patient Access sign-in...&lt;/div&gt;&#x27;;
   }else if(GO.step===&#x27;login&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Sign in to Patient Access&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Patient Access signs you out after about 30 minutes. Press the button: an Edge window opens. Sign in there (tick &quot;Remember me&quot; and &quot;Trust this device&quot;). It closes by itself when you are in.&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;autoLogin()&quot;&gt;Sign in to Patient Access&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
   }else if(GO.step===&#x27;login2&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Waiting for you to sign in&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Sign in in the Edge window (with your 6-digit code if asked). This screen carries on by itself.&lt;/div&gt;&lt;/div&gt;&#x27;;
@@ -687,6 +688,10 @@ function orderDraw(){
      +((p.found||[]).length?&#x27;&lt;button class=&quot;btn&quot; style=&quot;background:var(--ok)&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;autoSend()&quot;&gt;Send the order now&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;
      +(p.shot&amp;&amp;priv&amp;&amp;!GO.seeShot?&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;GO.seeShot=1;orderDraw()&quot;&gt;Show the Patient Access picture (it shows real names)&lt;/button&gt;&#x27;:p.shot?&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:12px&quot;&gt;What Patient Access shows right now:&lt;/div&gt;&lt;img src=&quot;&#x27;+p.shot+&#x27;&quot; style=&quot;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px&quot;&gt;&#x27;:&#x27;&#x27;);
   }else if(GO.step===&#x27;fail&#x27;){h+=&#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--bad)&quot;&gt;&lt;b style=&quot;color:var(--bad)&quot;&gt;NOT sent: nothing has gone to the surgery&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;&#x27;+esc(GO.fail||&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else if(GO.step===&#x27;ask&#x27;){
+    h+=&#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--warn)&quot;&gt;&lt;b&gt;Did you order these?&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;&#x27;+esc(GO.askWhy||&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+     +GO.askIds.map(id=&gt;{const it=st.items.find(i=&gt;i.id===id);return &#x27;&lt;label style=&quot;display:flex;gap:10px;margin-top:10px;font-weight:600&quot;&gt;&lt;input type=&quot;checkbox&quot; style=&quot;width:24px;height:24px&quot; &#x27;+(GO.tick[id]?&#x27;checked&#x27;:&#x27;&#x27;)+&#x27; onchange=&quot;orderTick(\&#x27;&#x27;+id+&#x27;\&#x27;,this.checked)&quot;&gt;&#x27;+esc(paName(it))+&#x27;&lt;/label&gt;&#x27;}).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+     +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;orderDone()&quot;&gt;Yes, I ordered the ticked ones&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;closeSheet();GO=null;banner(\&#x27;OK, no order noted\&#x27;)&quot;&gt;No, I did not order&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;paCheck()&quot;&gt;Not sure: check Patient Access&lt;/button&gt;&#x27;;
   }else if(GO.step===2){
     const n=orderNames();
     h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;In Patient Access:&lt;/b&gt; tick these, press Order, then Confirm.&lt;ul&gt;&#x27;+n.map(x=&gt;&#x27;&lt;li&gt;&#x27;+esc(x)+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&lt;/div&gt;&#x27;
@@ -699,7 +704,7 @@ function orderDraw(){
      +&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Collect from &#x27;+esc(ph?ph.name:&#x27;your pharmacy&#x27;)+&#x27;&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Around &#x27;+niceS(pd(GO.collect))+&#x27; (about &#x27;+(st.settings.lead||5)+&#x27; days). The surgery checks it first, usually 2 to 3 working days.&lt;/div&gt;&lt;/div&gt;&#x27;
      +(GO.next!==null?&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;No need to come back for &#x27;+GO.next+(GO.next===1?&#x27; day&#x27;:&#x27; days&#x27;)+&#x27;&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;&#x27;+niceS(addD(new Date(),GO.next))+&#x27;: next to order then: &#x27;+esc(GO.names.join(&#x27;, &#x27;))+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Nothing else needs ordering soon&lt;/b&gt;&lt;/div&gt;&#x27;)
      +(window.AndroidApp?&#x27;&lt;div class=&quot;mute&quot;&gt;Calendar entries are added by the phone if &quot;After I order&quot; is on in Settings.&lt;/div&gt;&#x27;:&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderCalendar()&quot;&gt;Add to calendar&lt;/button&gt;&#x27;)
-     +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;If the surgery rejects one, open Orders and mark it &quot;Rejected&quot;.&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;closeSheet();go(\&#x27;orders\&#x27;)&quot;&gt;Done&lt;/button&gt;&#x27;;
+     +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;&#x27;+(paIn()||HELPER?&#x27;To see if the surgery has approved it: Orders, then Check status.&#x27;:&#x27;If the surgery rejects one, open Orders and mark it &quot;Rejected&quot;.&#x27;)+&#x27;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;closeSheet();go(\&#x27;orders\&#x27;)&quot;&gt;Done&lt;/button&gt;&#x27;;
   }
   $(&#x27;sheetBody&#x27;).innerHTML=h;$(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
 }
@@ -730,20 +735,87 @@ async function autoSend(){
     else{GO.fail=r.why||&#x27;The order could not be confirmed.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}
   }catch(e){waitOff();GO.fail=&#x27;No answer from the laptop helper (&#x27;+errTxt(e)+&#x27;). Check Patient Access before trying again, so it is not sent twice.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}
 }
-function pollPa(){if(!(window.AndroidApp&amp;&amp;AndroidApp.takePaResult))return;let r=null;try{const s=AndroidApp.takePaResult();r=s?JSON.parse(s):null}catch(e){}
-  if(!r||!GO)return;if(r.sent){banner(&#x27;Sent: Patient Access shows your order of today&#x27;);orderDone()}else{GO.fail=r.why||&#x27;Nothing was sent.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}}
+/* ---- Patient Access inside the phone app (PaActivity.java): order for me / order by hand / check status ---- */
+function paIn(){return !!(window.AndroidApp&amp;&amp;AndroidApp.paOpen)}
+const paItem=n=&gt;{const k=w=&gt;{w=word1(w);return w===&#x27;traj&#x27;+&#x27;enta&#x27;?&#x27;linagliptin&#x27;:w};return st.items.find(i=&gt;k(paReal(i))===k(n))};
+const gapDays=(a,b)=&gt;Math.abs(Math.round((pd(a)-pd(b))/DAY));
+function paCheck(){if(paIn()){closeSheet();GO=null;AndroidApp.paOpen(&#x27;status&#x27;,&#x27;[]&#x27;,&#x27;&#x27;,PR.active||&#x27;&#x27;);return}if(HELPER){waitOn(&#x27;Reading your orders on Patient Access...&#x27;);helperStatuses(true).finally(waitOff);return}window.open(PA_URL.replace(&#x27;/medications&#x27;,&#x27;&#x27;),&#x27;_blank&#x27;)}
+function paAsk(r){
+  if(!GO)GO={tick:{}};const now=ymd(new Date()),found=(r.today||[]).map(paItem).filter(Boolean).map(i=&gt;i.id),had=id=&gt;st.orders.some(o=&gt;o.item===id&amp;&amp;o.date===now&amp;&amp;o.status!==&#x27;cancelled&#x27;);
+  const want=st.items.filter(i=&gt;GO.tick[i.id]).map(i=&gt;i.id).concat((r.names||[]).map(paItem).filter(Boolean).map(i=&gt;i.id));
+  let ids=[...new Set(want.concat(found))].filter(id=&gt;!had(id));
+  if(!ids.length&amp;&amp;!want.length&amp;&amp;!found.length)ids=st.items.filter(i=&gt;i.src===&#x27;pa&#x27;&amp;&amp;!had(i.id)).map(i=&gt;i.id);
+  if(!ids.length){closeSheet();GO=null;go(&#x27;orders&#x27;);banner(&#x27;Already noted as ordered today&#x27;);return}
+  GO.tick={};for(const id of ids)GO.tick[id]=found.length?found.includes(id):want.includes(id)&amp;&amp;!(r.state===&#x27;left&#x27;&amp;&amp;!r.confirmSeen);
+  GO.askIds=ids;GO.askWhy=found.length?&#x27;Patient Access shows an order of today. Ticked = seen on its list. Change the ticks if needed.&#x27;:r.state===&#x27;left&#x27;&amp;&amp;!r.confirmSeen?&#x27;You came back before the confirm screen. Tick only what you did order.&#x27;:&#x27;I could not see for certain whether an order went through. Tick what you ordered.&#x27;;
+  GO.step=&#x27;ask&#x27;;orderDraw();
+}
+function pollPa(){
+  if(!(window.AndroidApp&amp;&amp;AndroidApp.takePaResult))return;let r=null;try{const x=AndroidApp.takePaResult();r=x?JSON.parse(x):null}catch(e){}
+  if(!r)return;
+  if(r.tag&amp;&amp;r.tag!==PR.active&amp;&amp;profile(r.tag)){PR.active=r.tag;psave();st=loadState(r.tag);GO=null}
+  if(r.state===&#x27;status&#x27;){paDone(applyPa(r.blocks||[]));return}
+  if(r.state===&#x27;statusleft&#x27;){go(&#x27;orders&#x27;);banner(&#x27;Status not read. Nothing was changed.&#x27;,true);return}
+  if(r.state===&#x27;failed&#x27;){if(!GO)GO={step:1,tick:{}};GO.fail=r.why;GO.step=&#x27;fail&#x27;;orderDraw();return}
+  if(r.state===&#x27;sent&#x27;){
+    const now=ymd(new Date()),blk=(r.blocks||[]).filter(b=&gt;b.date===now).flatMap(b=&gt;b.meds.map(m=&gt;m.name)),seen=[...new Set((r.today||[]).concat(blk).map(paItem).filter(Boolean).map(i=&gt;i.id))];
+    const want=(r.names||[]).map(paItem).filter(Boolean).map(i=&gt;i.id),ids=seen.filter(id=&gt;!st.orders.some(o=&gt;o.item===id&amp;&amp;o.date===now&amp;&amp;o.status!==&#x27;cancelled&#x27;));
+    if(want.every(id=&gt;seen.includes(id))){
+      if(!ids.length){closeSheet();GO=null;go(&#x27;orders&#x27;);banner(&#x27;Already noted as ordered today&#x27;);return}
+      GO=GO||{};GO.tick={};ids.forEach(id=&gt;GO.tick[id]=true);orderDone();banner(&#x27;Ordered: Patient Access shows your order of today&#x27;);return}
+    r.today=(r.today||[]).concat(blk)}
+  paAsk(r)}
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden)setTimeout(pollPa,300)});
-/* read Patient Access statuses (approved / rejected) into this list when the laptop helper is there */
-async function helperStatuses(){
+/* Patient Access orders [{date:&#x27;2026-12-15&#x27;,meds:[{name,status}],more}] -&gt; statuses of the open orders here. Never adds an order by itself, except an old rejection (as before). */
+function applyPa(blocks){
+  const ch=[],miss=[],cur=[],extra=[],old=ymd(addD(new Date(),-45)),L=[];let hidden=0;
+  for(const b of blocks){if(!b.date)continue;if(b.date&gt;=old)hidden+=b.more||0;for(const m of b.meds||[]){const it=paItem(m.name);if(it)L.push({it,d:b.date,s:/reject|declin/i.test(m.status)?&#x27;rejected&#x27;:/cancel/i.test(m.status)?&#x27;cancelled&#x27;:/approv|issued/i.test(m.status)?&#x27;approved&#x27;:/request|await/i.test(m.status)?&#x27;requested&#x27;:&#x27;&#x27;})}}
+  const used=new Set();
+  for(const o of st.orders.filter(isOpen).sort((a,b)=&gt;(b.date||&#x27;&#x27;).localeCompare(a.date||&#x27;&#x27;))){
+    const c=L.filter(x=&gt;x.it.id===o.item&amp;&amp;!used.has(x)&amp;&amp;(x.d&gt;=(o.date||&#x27;&#x27;)||(gapDays(x.d,o.date)&lt;=1&amp;&amp;x.s!==&#x27;rejected&#x27;&amp;&amp;x.s!==&#x27;cancelled&#x27;))).sort((a,b)=&gt;gapDays(a.d,o.date||a.d)-gapDays(b.d,o.date||b.d))[0];
+    const it=st.items.find(i=&gt;i.id===o.item);if(!it||it.src!==&#x27;pa&#x27;)continue;
+    if(!c){if(o.status!==&#x27;ready&#x27;&amp;&amp;o.status!==&#x27;part&#x27;)miss.push(paName(it));continue}
+    used.add(c);
+    if(c.s&amp;&amp;c.s!==o.status&amp;&amp;((c.s===&#x27;rejected&#x27;)||(o.status===&#x27;requested&#x27;&amp;&amp;(c.s===&#x27;approved&#x27;||c.s===&#x27;cancelled&#x27;)))){o.status=c.s;ch.push(paName(it)+&#x27;: &#x27;+stWord(c.s))}cur.push({n:paName(it),s:o.status,id:o.id})}
+  for(const x of L){if(used.has(x)||x.d&lt;old)continue;
+    if(x.s===&#x27;rejected&#x27;){if(!st.orders.some(o=&gt;o.item===x.it.id&amp;&amp;o.status===&#x27;rejected&#x27;&amp;&amp;gapDays(o.date,x.d)&lt;=2)&amp;&amp;!st.orders.some(o=&gt;o.item===x.it.id&amp;&amp;isOpen(o))){const id=uid();st.orders.push({id,item:x.it.id,date:x.d,qty:x.it.issue||0,status:&#x27;rejected&#x27;,from:&#x27;patient-access&#x27;});ch.push(paName(x.it)+&#x27;: &#x27;+stWord(&#x27;rejected&#x27;)+&#x27; (&#x27;+niceS(pd(x.d))+&#x27;)&#x27;);cur.push({n:paName(x.it),s:&#x27;rejected&#x27;,id})}}
+    else if((x.s===&#x27;requested&#x27;||x.s===&#x27;approved&#x27;)&amp;&amp;x.d&gt;=ymd(addD(new Date(),-14))&amp;&amp;!st.orders.some(o=&gt;o.item===x.it.id&amp;&amp;(o.date||&#x27;&#x27;)&gt;=ymd(addD(pd(x.d),-3))))extra.push({id:x.it.id,d:x.d,s:x.s})}
+  if(ch.length)save();
+  return {ch,miss,now:cur,extra,hidden,n:L.length}}
+function paDone(res,quiet){
+  PR.paChk=PR.paChk||{};PR.paChk[PR.active||&#x27;&#x27;]={t:Date.now(),...res};psave();
+  if(quiet){if(res.ch.length)render(true);else if(tab===&#x27;orders&#x27;&amp;&amp;!$(&#x27;sheet&#x27;).className.includes(&#x27;show&#x27;))render(true);return}
+  closeSheet();go(&#x27;orders&#x27;);scrollTo(0,0);banner(res.ch.length?&#x27;Changed: &#x27;+res.ch.join(&#x27;, &#x27;):&#x27;Checked just now: &#x27;+(res.now.some(x=&gt;x.s===&#x27;requested&#x27;)?&#x27;still waiting for the surgery&#x27;:&#x27;nothing has changed&#x27;))}
+/* rejected orders: hidden once removed by hand, or when the order date is more than 3 months ago. Only hidden with a mark, so nothing can add them again. */
+let RMV=null;
+const rejLimit=()=&gt;{const d=new Date(),n=d.getDate();d.setDate(1);d.setMonth(d.getMonth()-3);d.setDate(Math.min(n,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)};
+const rejGone=o=&gt;o.status===&#x27;rejected&#x27;&amp;&amp;(!!o.gone||(!!o.date&amp;&amp;o.date&lt;rejLimit())||st.orders.some(x=&gt;x!==o&amp;&amp;x.gone&amp;&amp;x.status===&#x27;rejected&#x27;&amp;&amp;x.item===o.item&amp;&amp;x.date===o.date));
+function removeRej(id){const o=st.orders.find(x=&gt;x.id===id);if(!o||o.status!==&#x27;rejected&#x27;)return;o.gone=Date.now();RMV={id,tag:PR.active};save();banner(&#x27;Rejected order removed&#x27;);render(true)}
+function undoRej(){const o=RMV&amp;&amp;RMV.tag===PR.active&amp;&amp;st.orders.find(x=&gt;x.id===RMV.id);RMV=null;if(o){for(const x of st.orders)if(x.item===o.item&amp;&amp;x.date===o.date&amp;&amp;x.status===&#x27;rejected&#x27;)delete x.gone;save();banner(&#x27;Put back&#x27;)}render(true)}
+function rmvCard(){const o=RMV&amp;&amp;RMV.tag===PR.active&amp;&amp;st.orders.find(x=&gt;x.id===RMV.id&amp;&amp;x.gone),it=o&amp;&amp;st.items.find(i=&gt;i.id===o.item);return it?&#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span&gt;Removed: &#x27;+esc(paName(it))+&#x27; (rejected &#x27;+niceS(pd(o.date))+&#x27;)&lt;/span&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;undoRej()&quot;&gt;Undo&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;}
+/* the words shown for an order */
+const stWord=x=&gt;({requested:&#x27;Waiting&#x27;,approved:&#x27;Approved&#x27;,rejected:&#x27;Rejected&#x27;,ready:&#x27;Ready to collect&#x27;,part:&#x27;Part received&#x27;,collected:&#x27;Collected&#x27;,cancelled:&#x27;Cancelled&#x27;})[x]||x;
+const stTone=x=&gt;x===&#x27;rejected&#x27;?&#x27;bad&#x27;:x===&#x27;approved&#x27;||x===&#x27;ready&#x27;?&#x27;ok&#x27;:&#x27;warn&#x27;;
+function paAdd(k){const c=(PR.paChk||{})[PR.active||&#x27;&#x27;],x=c&amp;&amp;c.extra[k];if(!x)return;const it=st.items.find(i=&gt;i.id===x.id);if(it&amp;&amp;!st.orders.some(o=&gt;o.item===x.id&amp;&amp;o.date===x.d))st.orders.push({id:uid(),item:x.id,date:x.d,expected:ymd(addD(pd(x.d),st.settings.lead||5)),qty:it.issue||0,status:x.s,from:&#x27;patient-access&#x27;});c.extra.splice(k,1);psave();save();banner(&#x27;Order noted: &#x27;+(it?paName(it):&#x27;&#x27;));render(true)}
+function paCard(){
+  const c=(PR.paChk||{})[PR.active||&#x27;&#x27;],d=c?new Date(c.t):null,auto=paIn()||HELPER;
+  let h=&#x27;&lt;div class=&quot;card&quot; style=&quot;margin-top:12px&quot;&gt;&lt;button class=&quot;btn&quot; style=&quot;margin-top:0&quot; onclick=&quot;paCheck()&quot;&gt;↻ &#x27;+(auto?&#x27;Check status&#x27;:&#x27;Open Patient Access to see the status&#x27;)+&#x27;&lt;/button&gt;&#x27;;
+  if(auto)h+=&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;&#x27;+(c?&#x27;Last checked &#x27;+(ymd(d)===ymd(new Date())?&#x27;today&#x27;:niceS(d))+&#x27; at &#x27;+String(d.getHours()).padStart(2,&#x27;0&#x27;)+&#x27;:&#x27;+String(d.getMinutes()).padStart(2,&#x27;0&#x27;):&#x27;Looks on Patient Access if the surgery has approved your orders. It only reads, and comes back by itself.&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  if(auto&amp;&amp;c){
+    const at=w=&gt;(c.now||[]).filter(x=&gt;x.s===w&amp;&amp;!st.orders.some(o=&gt;o.id===x.id&amp;&amp;rejGone(o))).map(x=&gt;x.n),ln=(w,t,col)=&gt;at(w).length?&#x27;&lt;div style=&quot;margin-top:4px;font-weight:600;color:var(--&#x27;+col+&#x27;)&quot;&gt;&#x27;+t+&#x27;: &#x27;+esc(at(w).join(&#x27;, &#x27;))+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;;
+    h+=ln(&#x27;rejected&#x27;,&#x27;Rejected&#x27;,&#x27;bad&#x27;)+ln(&#x27;approved&#x27;,&#x27;Approved&#x27;,&#x27;ok&#x27;)+ln(&#x27;requested&#x27;,&#x27;Still waiting for the surgery&#x27;,&#x27;warn&#x27;)+ln(&#x27;ready&#x27;,&#x27;Ready to collect&#x27;,&#x27;ok&#x27;)+ln(&#x27;part&#x27;,&#x27;Part received&#x27;,&#x27;warn&#x27;)+ln(&#x27;cancelled&#x27;,&#x27;Cancelled&#x27;,&#x27;mute&#x27;);
+    h+=&#x27;&lt;div class=&quot;mute&quot;&gt;&#x27;+(c.ch.length?&#x27;Changed since the last time: &#x27;+esc(c.ch.join(&#x27;, &#x27;)):&#x27;Nothing has changed since the last time.&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+    if(c.miss.length)h+=&#x27;&lt;div class=&quot;mute&quot;&gt;Not seen on Patient Access: &#x27;+esc(c.miss.join(&#x27;, &#x27;))+&#x27;&lt;/div&gt;&#x27;;
+    if(c.hidden)h+=&#x27;&lt;div class=&quot;mute&quot;&gt;&#x27;+c.hidden+&#x27; more on Patient Access could not be read.&lt;/div&gt;&#x27;;
+    h+=(c.extra||[]).map((x,k)=&gt;{const it=st.items.find(i=&gt;i.id===x.id);return it?&#x27;&lt;div class=&quot;row&quot; style=&quot;margin-top:8px&quot;&gt;&lt;span&gt;&#x27;+esc(paName(it))+&#x27;: ordered &#x27;+niceS(pd(x.d))+&#x27; on Patient Access, not noted here&lt;/span&gt;&lt;button class=&quot;btn sm&quot; onclick=&quot;paAdd(&#x27;+k+&#x27;)&quot;&gt;Add&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;}).join(&#x27;&#x27;)}
+  return h+&#x27;&lt;/div&gt;&#x27;}
+/* the laptop helper reads the same list by itself when it is there */
+async function helperStatuses(loud){
   if(!(await helperCheck()))return;
-  try{const r=await hcall(&#x27;/orders&#x27;,null,150000);const o=r.orders;if(!o)return;let ch=false;
-    for(const oo of (o.recent||[o])){const m=/(\d+) (\w+) (\d{4})/.exec(oo.date||&#x27;&#x27;);if(!m)continue;const d=ymd(new Date(m[1]+&#x27; &#x27;+m[2]+&#x27; &#x27;+m[3]));
-      for(const mm of oo.meds||[]){const it=st.items.find(i=&gt;word1(paReal(i))===word1(mm.name)||(i.name.toLowerCase().includes(&#x27;traj&#x27;+&#x27;enta&#x27;)&amp;&amp;/linagliptin/i.test(mm.name)));if(!it)continue;
-        const s=/reject/i.test(mm.status)?&#x27;rejected&#x27;:/approv/i.test(mm.status)?&#x27;approved&#x27;:&#x27;&#x27;;if(!s)continue;
-        const open=st.orders.filter(x=&gt;x.item===it.id&amp;&amp;isOpen(x)&amp;&amp;(x.date||&#x27;&#x27;)&lt;=d).sort((a,b)=&gt;(b.date||&#x27;&#x27;).localeCompare(a.date||&#x27;&#x27;))[0];
-        if(open&amp;&amp;open.status!==s){if(s===&#x27;rejected&#x27;||open.status===&#x27;requested&#x27;){open.status=s;ch=true}}
-        else if(!open&amp;&amp;s===&#x27;rejected&#x27;&amp;&amp;!st.orders.some(x=&gt;x.item===it.id&amp;&amp;x.status===&#x27;rejected&#x27;&amp;&amp;x.date===d)){st.orders.push({id:uid(),item:it.id,date:d,qty:it.issue||0,status:&#x27;rejected&#x27;,from:&#x27;patient-access&#x27;});ch=true}}}
-    if(ch){save();render(true)}}catch(e){}
+  try{const r=await hcall(&#x27;/orders&#x27;,null,150000);const o=r.orders;if(!o){if(loud)banner(&#x27;Patient Access did not answer. Nothing was changed.&#x27;,true);return}
+    const bl=(o.recent||[o]).map(b=&gt;{const m=/(\d+) (\w+) (\d{4})/.exec(b.date||&#x27;&#x27;);return {date:m?ymd(new Date(m[1]+&#x27; &#x27;+m[2]+&#x27; &#x27;+m[3])):&#x27;&#x27;,meds:b.meds||[],more:b.more||0}});
+    if(o.recent&amp;&amp;o.recent[0]&amp;&amp;o.meds&amp;&amp;o.meds.length&gt;=(bl[0].meds||[]).length)bl[0]={date:bl[0].date,meds:o.meds,more:o.more||0};
+    paDone(applyPa(bl),!loud)}catch(e){if(loud)banner(&#x27;Patient Access could not be read: &#x27;+errTxt(e),true)}
 }
 
 /* ---- first-time setup for a new person ---- */
@@ -1008,7 +1080,7 @@ function computeAlerts(now){
 let tab=&#x27;home&#x27;;
 const $=id=&gt;document.getElementById(id);
 function qtyTxt(it,q){
-  if(it.unit===&#x27;box&#x27;){return unitTxt(it,q)+&#x27; (&#x27;+Math.round(q*30)+&#x27; days)&#x27;}
+  if(it.unit===&#x27;box&#x27;&amp;&amp;!it.real){return unitTxt(it,q)+&#x27; (&#x27;+Math.round(q*30)+&#x27; days)&#x27;}
   return unitTxt(it,q);
 }
 
@@ -1108,18 +1180,19 @@ function delEv(id){st.events=st.events.filter(e=&gt;e.id!==id);save();banner(&#x
 function vOrders(A,R,now){
   const T=thr();
   const need=st.items.filter(i=&gt;i.src===&#x27;pa&#x27;&amp;&amp;(byDate(i)?dateDue(i)&amp;&amp;!i.onlyAsk&amp;&amp;!skipped(i):R[i.id].daysLeft!==null&amp;&amp;R[i.id].daysLeft&lt;=T+14)&amp;&amp;!st.orders.find(o=&gt;o.item===i.id&amp;&amp;isOpen(o)));
-  let h=&#x27;&lt;button class=&quot;btn&quot; style=&quot;margin-top:12px&quot; onclick=&quot;orderStart()&quot;&gt;✚ Order tablets&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;go(\&#x27;recv\&#x27;)&quot;&gt;⬇ Bulk receipt: bags from the pharmacy&lt;/button&gt;&lt;h2&gt;To order (Patient Access → &#x27;+phName()+&#x27;)&lt;/h2&gt;&#x27;;
+  let h=&#x27;&lt;button class=&quot;btn&quot; style=&quot;margin-top:12px&quot; onclick=&quot;orderStart()&quot;&gt;✚ Order tablets&lt;/button&gt;&#x27;+paCard()+&#x27;&#x27;;
+  const open=st.orders.filter(o=&gt;o.status!==&#x27;collected&#x27;&amp;&amp;o.status!==&#x27;cancelled&#x27;&amp;&amp;!rejGone(o));
+  h+=&#x27;&lt;h2&gt;Open orders&lt;/h2&gt;&#x27;+rmvCard();
+  h+=open.length?open.map(o=&gt;{const it=st.items.find(i=&gt;i.id===o.item);if(!it)return &#x27;&#x27;;return &#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+it.name+&#x27;&lt;/span&gt;&lt;span class=&quot;pill p-&#x27;+stTone(o.status)+&#x27;&quot;&gt;&#x27;+stWord(o.status)+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Ordered &#x27;+niceS(pd(o.date))+&#x27; · expected &#x27;+(o.expected?niceS(pd(o.expected)):&#x27;not known&#x27;)+&#x27; · ordered &#x27;+qtyTxt(it,o.qty)+(o.recv?&#x27; · received &#x27;+qtyTxt(it,o.recv)+&#x27; · OWED &#x27;+qtyTxt(it,Math.max(0,o.qty-o.recv)):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;grid2&quot; style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;approved\&#x27;)&quot;&gt;Approved&lt;/button&gt;&#x27;+(o.status===&#x27;rejected&#x27;?&#x27;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;removeRej(&#x27;+(typeof o.id===&#x27;string&#x27;?&quot;&#x27;&quot;+esc(o.id)+&quot;&#x27;&quot;:o.id)+&#x27;)&quot;&gt;Remove&lt;/button&gt;&#x27;:&#x27;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;rejected\&#x27;)&quot;&gt;Rejected&lt;/button&gt;&#x27;)+&#x27;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;ready\&#x27;)&quot;&gt;Ready to collect&lt;/button&gt;&lt;button class=&quot;btn sm&quot; onclick=&quot;recvItem(\&#x27;&#x27;+o.item+&#x27;\&#x27;)&quot;&gt;Receive&lt;/button&gt;&#x27;+(o.status===&#x27;rejected&#x27;?&#x27;&#x27;:&#x27;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;cancelled\&#x27;)&quot;&gt;Cancel&lt;/button&gt;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;No open orders.&lt;/div&gt;&#x27;;
+  h+=&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;go(\&#x27;recv\&#x27;)&quot;&gt;⬇ Bulk receipt: bags from the pharmacy&lt;/button&gt;&lt;h2&gt;To order (Patient Access → &#x27;+phName()+&#x27;)&lt;/h2&gt;&#x27;;
   h+=need.length?need.map(i=&gt;&#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+i.name+&#x27;&lt;/span&gt;&lt;span class=&quot;mute&quot;&gt;&#x27;+(byDate(i)?&#x27;order now&#x27;:R[i.id].daysLeft+&#x27; days&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Issue &#x27;+i.issue+&#x27; · allowed from &#x27;+(nextOk(i)?niceS(pd(nextOk(i))):&#x27;now&#x27;)+&#x27;&lt;/div&gt;&lt;button class=&quot;btn sm&quot; style=&quot;margin-top:8px&quot; onclick=&quot;markOrdered(\&#x27;&#x27;+i.id+&#x27;\&#x27;)&quot;&gt;I ordered it&lt;/button&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;Nothing due yet.&lt;/div&gt;&#x27;;
-  const open=st.orders.filter(o=&gt;o.status!==&#x27;collected&#x27;&amp;&amp;o.status!==&#x27;cancelled&#x27;);
-  h+=&#x27;&lt;h2&gt;Open orders&lt;/h2&gt;&#x27;;
-  h+=open.length?open.map(o=&gt;{const it=st.items.find(i=&gt;i.id===o.item);if(!it)return &#x27;&#x27;;return &#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+it.name+&#x27;&lt;/span&gt;&lt;span class=&quot;pill p-&#x27;+(o.status===&#x27;rejected&#x27;?&#x27;bad&#x27;:&#x27;warn&#x27;)+&#x27;&quot;&gt;&#x27;+o.status+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Ordered &#x27;+niceS(pd(o.date))+&#x27; · expected &#x27;+(o.expected?niceS(pd(o.expected)):&#x27;not known&#x27;)+&#x27; · ordered &#x27;+qtyTxt(it,o.qty)+(o.recv?&#x27; · received &#x27;+qtyTxt(it,o.recv)+&#x27; · OWED &#x27;+qtyTxt(it,Math.max(0,o.qty-o.recv)):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;grid2&quot; style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;approved\&#x27;)&quot;&gt;Approved&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;rejected\&#x27;)&quot;&gt;Rejected&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;ready\&#x27;)&quot;&gt;Ready to collect&lt;/button&gt;&lt;button class=&quot;btn sm&quot; onclick=&quot;recvItem(\&#x27;&#x27;+o.item+&#x27;\&#x27;)&quot;&gt;Receive&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;cancelled\&#x27;)&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;No open orders.&lt;/div&gt;&#x27;;
   return h;
 }
 function markOrdered(id){const it=st.items.find(i=&gt;i.id===id);const d=new Date();st.orders.push({id:uid(),item:id,date:ymd(d),expected:ymd(addD(d,st.settings.lead)),qty:it.issue,status:&#x27;requested&#x27;});save();banner(&#x27;Order noted: &#x27;+it.name);render()}
 function setOrder(id,s){
   const o=st.orders.find(x=&gt;x.id===id);if(!o)return;o.status=s;if(s===&#x27;ready&#x27;)o.readyAt=Date.now();
   if(s===&#x27;cancelled&#x27;&amp;&amp;o.recv&gt;0)o.status=&#x27;part&#x27;;
-  banner(&#x27;Order &#x27;+s);
+  banner(&#x27;Order: &#x27;+stWord(s));
   save();render();
 }
 function vTrips(){
@@ -1191,9 +1264,9 @@ function efDraw(){
   const E=EF,seg=(k,opts)=&gt;&#x27;&lt;div class=&quot;seg&quot;&gt;&#x27;+opts.map(o=&gt;&#x27;&lt;button class=&quot;&#x27;+(E[k]===o[0]?&#x27;on&#x27;:&#x27;&#x27;)+&#x27;&quot; onclick=&quot;efSet(\&#x27;&#x27;+k+&#x27;\&#x27;,\&#x27;&#x27;+o[0]+&#x27;\&#x27;)&quot;&gt;&#x27;+o[1]+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
   const inp=(id,l,v,ph,type)=&gt;&#x27;&lt;label&gt;&#x27;+l+&#x27;&lt;/label&gt;&lt;input id=&quot;&#x27;+id+&#x27;&quot; type=&quot;&#x27;+(type||&#x27;text&#x27;)+&#x27;&quot; &#x27;+(type===&#x27;number&#x27;?&#x27;step=&quot;any&quot; inputmode=&quot;decimal&quot; &#x27;:&#x27;&#x27;)+&#x27;value=&quot;&#x27;+esc(v)+&#x27;&quot; placeholder=&quot;&#x27;+(ph||&#x27;&#x27;)+&#x27;&quot;&gt;&#x27;;
   let h=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;&#x27;+(E.id?&#x27;Edit &#x27;+kindOf(E):&#x27;Add a medicine&#x27;)+&#x27;&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;
-   +(E.hid?&#x27;&lt;label&gt;Real name&lt;/label&gt;&lt;button class=&quot;btn sec&quot; style=&quot;margin-top:0&quot; onclick=&quot;efRead();EF.hid=false;efDraw()&quot;&gt;Show real name&lt;/button&gt;&#x27;:inp(&#x27;ef_name&#x27;,&#x27;Name and strength (as in Patient Access)&#x27;,E.name,&#x27;tablet name and strength&#x27;))
+   +(E.hid?&#x27;&lt;label&gt;Real name&lt;/label&gt;&lt;button class=&quot;btn sec&quot; style=&quot;margin-top:0&quot; onclick=&quot;efRead();EF.hid=false;efDraw()&quot;&gt;Show real name and type&lt;/button&gt;&#x27;:inp(&#x27;ef_name&#x27;,&#x27;Name and strength (as in Patient Access)&#x27;,E.name,&#x27;tablet name and strength&#x27;))
    +inp(&#x27;ef_nick&#x27;,&#x27;Show as (nickname, optional)&#x27;,E.nick,&#x27;e.g. Evening one&#x27;)+&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:4px&quot;&gt;With a nickname, only the nickname shows in this app, its reminders and calendar entries, and on your other devices. The real name is kept to find it in Patient Access, whose own pages still show it.&lt;/div&gt;&#x27;
-   +&#x27;&lt;label&gt;Type&lt;/label&gt;&#x27;+seg(&#x27;unit&#x27;,[[&#x27;tablet&#x27;,&#x27;Tablet&#x27;],[&#x27;capsule&#x27;,&#x27;Capsule&#x27;],[&#x27;ml&#x27;,&#x27;Liquid (ml)&#x27;],[&#x27;injection&#x27;,&#x27;Injection&#x27;],[&#x27;box&#x27;,&#x27;Boxes&#x27;]])
+   +(E.hid?&#x27;&#x27;:&#x27;&lt;label&gt;Type&lt;/label&gt;&#x27;+seg(&#x27;unit&#x27;,[[&#x27;tablet&#x27;,&#x27;Tablet&#x27;],[&#x27;capsule&#x27;,&#x27;Capsule&#x27;],[&#x27;ml&#x27;,&#x27;Liquid (ml)&#x27;],[&#x27;injection&#x27;,&#x27;Injection&#x27;],[&#x27;box&#x27;,&#x27;Boxes&#x27;]]))
    +(E.unit===&#x27;box&#x27;?inp(&#x27;ef_days&#x27;,&#x27;Days one box lasts&#x27;,E.days,&#x27;30&#x27;,&#x27;number&#x27;):&#x27;&lt;div class=&quot;grid2&quot;&gt;&lt;div&gt;&#x27;+inp(&#x27;ef_am&#x27;,&#x27;Morning dose (how many)&#x27;,E.am,&#x27;0&#x27;,&#x27;number&#x27;)+&#x27;&lt;/div&gt;&lt;div&gt;&#x27;+inp(&#x27;ef_pm&#x27;,&#x27;Evening dose (how many)&#x27;,E.pm,&#x27;0&#x27;,&#x27;number&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;)
    +inp(&#x27;ef_pack&#x27;,E.unit===&#x27;box&#x27;?&#x27;One box (leave 1)&#x27;:&#x27;Box or bottle size (what + 1 box adds)&#x27;,E.pack,&#x27;28&#x27;,&#x27;number&#x27;)
    +&#x27;&lt;label&gt;Where does it come from?&lt;/label&gt;&#x27;+seg(&#x27;src&#x27;,[[&#x27;pa&#x27;,&#x27;Prescription&#x27;],[&#x27;diab&#x27;,&#x27;Bought in the UK&#x27;],[&#x27;fv&#x27;,&#x27;Bought abroad&#x27;]])
@@ -1274,7 +1347,7 @@ function vRecv(){
    +status
    +&#x27;&lt;div class=&quot;mute&quot; style=&quot;text-align:center;margin-top:6px&quot;&gt;Received now (tap − or + for one at a time, hold to go faster)&lt;/div&gt;&#x27;
    +&#x27;&lt;div class=&quot;stepper&quot;&gt;&lt;button class=&quot;stp&quot; aria-label=&quot;one less&quot; onpointerdown=&quot;rcHold(event,\&#x27;&#x27;+it.id+&#x27;\&#x27;,-1)&quot; onpointerup=&quot;rcStop()&quot; onpointerleave=&quot;rcStop()&quot; onpointercancel=&quot;rcStop()&quot;&gt;−&lt;/button&gt;&lt;div class=&quot;stv&quot; id=&quot;stv&quot;&gt;&#x27;+(Math.round(got*10)/10)+&#x27;&lt;/div&gt;&lt;button class=&quot;stp&quot; aria-label=&quot;one more&quot; onpointerdown=&quot;rcHold(event,\&#x27;&#x27;+it.id+&#x27;\&#x27;,1)&quot; onpointerup=&quot;rcStop()&quot; onpointerleave=&quot;rcStop()&quot; onpointercancel=&quot;rcStop()&quot;&gt;+&lt;/button&gt;&lt;/div&gt;&#x27;
-   +&#x27;&lt;div class=&quot;mute&quot; style=&quot;text-align:center&quot;&gt;&#x27;+(it.unit===&#x27;ml&#x27;?&#x27;ml&#x27;:it.unit===&#x27;box&#x27;?&#x27;boxes&#x27;:&#x27;&#x27;)+&#x27; &#x27;+(box&gt;0?&#x27;· &#x27;+(Math.round(got/box*100)/100)+&#x27; boxes&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot; style=&quot;text-align:center&quot;&gt;&#x27;+(it.real?&#x27;&#x27;:it.unit===&#x27;ml&#x27;?&#x27;ml&#x27;:it.unit===&#x27;box&#x27;?&#x27;boxes&#x27;:&#x27;&#x27;)+&#x27; &#x27;+(box&gt;0?&#x27;· &#x27;+(Math.round(got/box*100)/100)+&#x27; boxes&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
    +&#x27;&lt;div class=&quot;grid2&quot; style=&quot;margin-top:10px&quot;&gt;&lt;button class=&quot;btn&quot; onclick=&quot;rcAdd(\&#x27;&#x27;+it.id+&#x27;\&#x27;,&#x27;+box+&#x27;)&quot;&gt;+ 1 box (&#x27;+box+&#x27;)&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;rcAdd(\&#x27;&#x27;+it.id+&#x27;\&#x27;,&#x27;+(box/2)+&#x27;)&quot;&gt;+ ½ box&lt;/button&gt;&lt;/div&gt;&#x27;
    +&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;rcAdd(\&#x27;&#x27;+it.id+&#x27;\&#x27;,&#x27;+(-box)+&#x27;)&quot;&gt;− 1 box&lt;/button&gt;&#x27;
    +&#x27;&lt;label&gt;Or type the exact number&lt;/label&gt;&lt;input type=&quot;number&quot; step=&quot;any&quot; inputmode=&quot;decimal&quot; value=&quot;&#x27;+(got||&#x27;&#x27;)+&#x27;&quot; onchange=&quot;rcSet(\&#x27;&#x27;+it.id+&#x27;\&#x27;,this.value)&quot; placeholder=&quot;e.g. 15&quot;&gt;&#x27;
@@ -1337,7 +1410,7 @@ function importCSV(text){
     const srcTxt=g(&#x27;source&#x27;).toLowerCase();if(srcTxt&amp;&amp;!SRC[srcTxt]){bad.push(name+&#x27; (source)&#x27;);continue}
     let it=st.items.find(i=&gt;normName(i.name)===normName(name)||i.id===slug(name));
     if(!it){it={id:slug(name),name,unit:g(&#x27;unit&#x27;)||&#x27;tablet&#x27;,am:0,pm:0,pack:1,src:&#x27;pa&#x27;,issue:0,next:&#x27;&#x27;,why:&#x27;&#x27;};st.items.push(it);st.baselines[it.id]=0;add++}else upd++;
-    if(g(&#x27;unit&#x27;))it.unit=g(&#x27;unit&#x27;);
+    if(g(&#x27;unit&#x27;)&amp;&amp;g(&#x27;unit&#x27;)!==&#x27;item&#x27;)it.unit=g(&#x27;unit&#x27;);
     if(srcTxt)it.src=SRC[srcTxt];
     if(vals.box_size!==null)it.pack=vals.box_size;
     if(it.unit===&#x27;box&#x27;&amp;&amp;vals.days_per_box){it.am=it.pm=1/(2*vals.days_per_box)}
@@ -1361,7 +1434,7 @@ function exportCSV(){
   for(const it of st.items){
     const r=sim(it,now);const box=it.unit===&#x27;box&#x27;;
     const rd=x=&gt;Math.round(x*100)/100;
-    lines.push([it.name,it.unit,box?&#x27;&#x27;:it.am,box?&#x27;&#x27;:it.pm,it.pack,SRCR[it.src]||&#x27;prescription&#x27;,rd(r.uk),rd(r.fv),it.issue,it.next,box?rd(1/((it.am||0)+(it.pm||0))):&#x27;&#x27;,it.why,it.every||&#x27;&#x27;].map(v=&gt;q(String(v))).join(&#x27;,&#x27;));
+    lines.push([it.name,it.real?&#x27;item&#x27;:it.unit,box?&#x27;&#x27;:it.am,box?&#x27;&#x27;:it.pm,it.pack,SRCR[it.src]||&#x27;prescription&#x27;,rd(r.uk),rd(r.fv),it.issue,it.next,box?rd(1/((it.am||0)+(it.pm||0))):&#x27;&#x27;,it.why,it.every||&#x27;&#x27;].map(v=&gt;q(String(v))).join(&#x27;,&#x27;));
   }
   const ta=$(&#x27;csvt&#x27;);ta.value=lines.join(&#x27;\n&#x27;);ta.select();
   try{navigator.clipboard.writeText(ta.value);banner(&#x27;CSV copied to clipboard&#x27;)}catch(e){banner(&#x27;Select all and copy&#x27;)}
@@ -1557,7 +1630,7 @@ window.addEventListener(&#x27;online&#x27;,()=&gt;syncAll());
 window.addEventListener(&#x27;offline&#x27;,()=&gt;{PR.list.forEach(p=&gt;{if(p.space)p.state=&#x27;offline&#x27;});paintSync()});
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden)syncAll()});
 setInterval(()=&gt;{if(!document.hidden)syncAll()},60000);
-setTimeout(()=&gt;{paintSync();syncAll();pushSenders();pollSms();pollCollected();colPush();calSync();setTimeout(helperStatuses,4000)},600);
+setTimeout(()=&gt;{paintSync();syncAll();pushSenders();pollSms();pollCollected();colPush();calSync();setTimeout(helperStatuses,4000);pollPa()},600);
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden){pollSms();pollCollected();calSync()}});
 
 /* ---------- people: header chips, welcome, alerts for everyone, settings cards ---------- */
@@ -1573,7 +1646,7 @@ function vWelcome(){
    +&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2 style=&quot;margin-top:0&quot;&gt;Open a list with a PIN&lt;/h2&gt;&lt;p class=&quot;mute&quot;&gt;If someone gave you their PIN, type it to see their tablets here. You can also type your own PIN to open your list on a new phone.&lt;/p&gt;&#x27;
    +&#x27;&lt;input id=&quot;op&quot; type=&quot;password&quot; inputmode=&quot;numeric&quot; maxlength=&quot;4&quot; placeholder=&quot;PIN&quot; autocomplete=&quot;off&quot;&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;openByPin()&quot;&gt;Open&lt;/button&gt;&lt;/div&gt;&#x27;;
 }
-function rejectAlerts(){const lim=ymd(addD(new Date(),-45));const out=[];for(const o of st.orders){if(o.status!==&#x27;rejected&#x27;||o.ack||(o.date||&#x27;&#x27;)&lt;lim)continue;const it=st.items.find(i=&gt;i.id===o.item);if(!it)continue;
+function rejectAlerts(){const lim=ymd(addD(new Date(),-45));const out=[];for(const o of st.orders){if(o.status!==&#x27;rejected&#x27;||rejGone(o)||o.ack||(o.date||&#x27;&#x27;)&lt;lim)continue;const it=st.items.find(i=&gt;i.id===o.item);if(!it)continue;
   out.push({lvl:&#x27;bad&#x27;,t:&#x27;Rejected by your GP: &#x27;+it.name.replace(/ \(.*/,&#x27;&#x27;),m:&#x27;In the order of &#x27;+niceS(pd(o.date))+&#x27;. Patient Access gives no reason. &#x27;+(it.next&amp;&amp;it.next&gt;o.date?&#x27;It was probably asked for too early: the next issue date is &#x27;+niceS(pd(it.next))+&#x27;. &#x27;:&#x27;&#x27;)+&#x27;If you need it now, contact the surgery.&#x27;,item:it.id,sort:-50,ack:o.id})}return out}
 function ackOrder(id){const o=st.orders.find(x=&gt;x.id===id);if(o){o.ack=Date.now();save();banner(&#x27;OK, noted&#x27;);render(true)}}
 function stockAlert(){return stockDue()?[{lvl:&#x27;warn&#x27;,t:&#x27;Stock check due&#x27;,m:&#x27;Count your tablets with the menu button (top right), Check my stock, so the numbers stay right.&#x27;,sort:900}]:[]}
@@ -1741,8 +1814,8 @@ function calSync(){
 const IS_ANDROID=!!window.AndroidApp,IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 /* ---------- TABLETS SOS: emergency information screen + set-up wizard ---------- */
 function doseTxt(it){
-  const u=it.unit===&#x27;ml&#x27;?&#x27; ml&#x27;:&#x27;&#x27;;
-  if(it.unit===&#x27;box&#x27;)return &#x27;daily supplement&#x27;;
+  const u=it.unit===&#x27;ml&#x27;&amp;&amp;!it.real?&#x27; ml&#x27;:&#x27;&#x27;;
+  if(it.unit===&#x27;box&#x27;)return it.real?&#x27;daily&#x27;:&#x27;daily supplement&#x27;;
   const p=[];if(it.am)p.push(it.am+u+&#x27; morning&#x27;);if(it.pm)p.push(it.pm+u+&#x27; evening&#x27;);
   return p.join(&#x27;, &#x27;)||&#x27;as needed&#x27;;
 }
