@@ -71,9 +71,9 @@ main{padding:0 16px}
 .bar>i{display:block;height:100%;border-radius:5px}
 .oline{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line);overflow:hidden}.oline>i{display:block;height:100%}.oline.out{height:7px;background:none;border:2px solid var(--bad)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650}
-.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.pill{white-space:nowrap}.p-grey{background:var(--line);color:var(--mute)}
 .alert{border-left:5px solid var(--warn);background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.alert.bad{border-left-color:var(--bad)}.alert.info{border-left-color:var(--acc)}
+.alert.bad{border-left-color:var(--bad)}.alert.info{border-left-color:var(--acc)}.alert.ok{border-left-color:var(--ok)}.alert.grey{border-left-color:var(--mute)}
 .alert b{display:block}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 2px 12px;font:600 12px system-ui}
@@ -107,7 +107,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>
 'use strict';
-const BUILD='2026-12-15b',APP_VER='2.4.0',APP_DATE='15 December 2026';
+const BUILD='2026-12-15c',APP_VER='2.4.1',APP_DATE='15 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -277,7 +277,7 @@ const whyShow=it=>PR.showWhy===false?'':(it.why||(whyHint(it.name)?'Usually: '+w
 const whyShort=it=>PR.showWhy===false?'':(it.why||whyHint(it.name)||'');
 function whySuggest(){const n=($('ef_name')||{}).value||'';const h=whyHint(n);if(!h)return banner('No suggestion for that name. Type your own.',true);$('ef_why').value=h;banner('Suggestion filled in. Change it if it is not right.')}
 function showDoctor(){
-  const lines=st.items.map(it=>{const am=it.unit==='box'?'':qtyTxt(it,it.am),pm=it.unit==='box'?'':qtyTxt(it,it.pm);return it.name+(it.real?' (a nickname: ask me for the real name)':'')+(am||pm?' — morning '+(am||'none')+', evening '+(pm||'none'):'')+' — '+(it.why||whyHint(it.name)||'(purpose not filled in)')});
+  const lines=st.items.map(it=>{const am=it.unit==='box'||!it.am?'':qtyTxt(it,it.am),pm=it.unit==='box'||!it.pm?'':qtyTxt(it,it.pm);return it.name+(it.real?' (a nickname: ask me for the real name)':'')+(am||pm?' — morning '+(am||'none')+', evening '+(pm||'none'):'')+' — '+(it.why||whyHint(it.name)||'(purpose not filled in)')});
   const txt=lines.join('\n');
   $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">For my doctor</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div><div class="mute">My tablets and what they are for. Suggestions are only a guide: correct them in each tablet\'s note.</div><div class="card" style="white-space:pre-wrap;font-size:14px">'+esc(txt)+'</div><button class="btn" onclick="copyDoctor()">Copy this list</button>';
   window.__doc=txt;$('sheet').className='sheet show';
@@ -417,6 +417,11 @@ function orderLine(c){
   const txt=none?'You have run out':unitTxt(it,q)+(!r.perDay?', no daily dose':d===null?', plenty':d<1?', less than a day left':', '+d+' day'+(d===1?'':'s')+' left');
   return {cls,txt,pct:none?0:full?Math.max(6,Math.min(100,q/full*100)):100};
 }
+/* one meaning of the colours on every screen: red = 7 days or less or run out, orange = 8 to 21, green = from 22, grey = nothing to order (the numbers follow the reorder settings) */
+function toneOf(it,r){const l=orderLine({it,r,open:st.orders.find(o=>o.item===it.id&&isOpen(o))});return l.cls==='out'?'bad':l.cls==='none'?(dateDue(it)&&!it.onlyAsk&&!skipped(it)&&!st.orders.some(o=>o.item===it.id&&isOpen(o))?'warn':'grey'):l.cls}
+const toneVar=c=>'var(--'+(c==='grey'?'mute':c)+')';
+const daysTone=d=>d<=st.settings.lead+st.settings.margin?'bad':d<=thr()?'warn':'ok';
+const kindOf=it=>it.unit==='ml'?'liquid':it.unit==='box'?'supplement':it.unit||'tablet';
 function orderLineBar(l){return l.cls==='none'?'':l.cls==='out'?'<span class="oline out" aria-hidden="true"></span>':'<span class="oline" aria-hidden="true"><i style="width:'+l.pct.toFixed(1)+'%;background:var(--'+(l.cls==='grey'?'mute':l.cls)+')"></i></span>'}
 function orderStart(){helperCheck().then(()=>{if(GO&&GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
 function orderTick(id,v){GO.tick[id]=v;}
@@ -528,7 +533,7 @@ function setupStart(){SU={step:1};setupDraw()}
 function setupDraw(){
   const ph=(st.settings.pharmacies||[])[0]||{};let h='<div class="row"><h2 style="margin:0">Set up ('+SU.step+' of 4)</h2><button class="btn sm sec" onclick="closeSheet()">Later</button></div>';
   if(SU.step===1)h+='<p>Which pharmacy collects your prescriptions?</p><label>Pharmacy name</label><input id="su_pn" value="'+esc(ph.name||'')+'" placeholder="e.g. Boots"><label>Town</label><input id="su_pt" value="'+esc(ph.town||'')+'"><label>Name their texts come from (optional)</label><input id="su_ps" value="'+esc(ph.sender||'')+'" placeholder="e.g. Boots"><button class="btn" onclick="setupPharm()">Next</button>';
-  else if(SU.step===2)h+='<p>Now your tablets. Add them one by one, or import a list (CSV) if you have one.</p><button class="btn" onclick="closeSheet();editItem(null)">Add a tablet</button><button class="btn sec" onclick="closeSheet();go(\'set\')">Import a list</button><button class="btn sec" onclick="SU.step=3;setupDraw()">Next</button>';
+  else if(SU.step===2)h+='<p>Now your tablets. Add them one by one, or import a list (CSV) if you have one.</p><button class="btn" onclick="closeSheet();editItem(null)">Add a medicine</button><button class="btn sec" onclick="closeSheet();go(\'set\')">Import a list</button><button class="btn sec" onclick="SU.step=3;setupDraw()">Next</button>';
   else if(SU.step===3)h+='<p>Show what each tablet is for (for example "Heart")? Handy if a family member orders for you.</p><button class="btn" onclick="setOpt(\'showWhy\',true);SU.step=4;setupDraw()">Yes, show it</button><button class="btn sec" onclick="setOpt(\'showWhy\',false);SU.step=4;setupDraw()">No</button>';
   else h+='<p>Emergency information (Tablets SOS): allergies, conditions and who to call. Optional, takes 2 minutes.</p><button class="btn" onclick="closeSheet();swStart()">Fill it in now</button><button class="btn sec" onclick="closeSheet();banner(\'All set. You can change any of this in Settings.\')">Later</button>'
     +'<div class="mute" style="margin-top:10px">On an Android phone or the laptop, Tablets can also order from Patient Access for you: you sign into your own Patient Access once (tick "Trust this device").</div>';
@@ -568,7 +573,7 @@ function vStash(A,R,now){const on=stashOnNow(),big=(ic,title,sub,fn,tone)=>'<but
   h+=on?'<div class="card" style="border:2px solid var(--bad)"><b>You are using the stash</b><div class="mute">Since '+niceS(new Date(stashSince()))+'. Each dose comes out of the stash (then your normal supply if it runs dry).</div><button class="btn" onclick="stashStop()">Back on my normal supply</button></div>'
        :'<button class="btn" style="background:var(--bad)" onclick="if(confirm(\'Switch to the 24B emergency stash? From now on each dose comes out of the stash until you switch back.\'))stashStart()">I have switched to my emergency stash</button>';
   const rows=st.items.map(it=>{const r=sim(it,now),pdy=(it.am||0)+(it.pm||0);return {it,q:r.fv,d:pdy>0?Math.floor(r.fv/pdy+1e-9):null}}).filter(x=>x.q>0.001);
-  h+='<div class="card"><b>In the stash now</b>'+(rows.length?rows.map(x=>'<div class="row" style="margin:4px 0"><span>'+esc(paName(x.it))+'</span><span class="'+(x.d!==null&&x.d<7?'pill p-warn':'mute')+'">'+qtyTxt(x.it,x.q)+(x.d!==null?' · '+x.d+' day'+(x.d===1?'':'s'):'')+'</span></div>').join(''):'<div class="mute" style="margin-top:4px">Nothing recorded yet. Use "Count the stash" to put in what is there.</div>')
+  h+='<div class="card"><b>In the stash now</b>'+(rows.length?rows.map(x=>'<div class="row" style="margin:4px 0"><span>'+esc(paName(x.it))+'</span><span class="'+(x.d!==null&&on&&daysTone(x.d)!=='ok'?'pill p-'+daysTone(x.d):x.d!==null&&x.d<7?'pill p-warn':'mute')+'">'+qtyTxt(x.it,x.q)+(x.d!==null?' · '+x.d+' day'+(x.d===1?'':'s'):'')+'</span></div>').join(''):'<div class="mute" style="margin-top:4px">Nothing recorded yet. Use "Count the stash" to put in what is there.</div>')
    +((st.settings||{}).lastStashCheck?'<div class="mute" style="margin-top:6px">Last counted: '+niceS(pd(st.settings.lastStashCheck))+'</div>':'')+'</div>';
   h+='<h2>What happened?</h2>';
   h+=big('💊','I filled pillboxes from the stash','Say how many 7-day boxes. The tablets come out of the stash.',"pbStart('fv')",'');
@@ -691,14 +696,14 @@ function vHome(A,R,now){
   h+='<div class="card"><b>Today</b><div class="mute" style="margin-top:4px">'
    +(u?(pbl<0?'Pillboxes: empty since '+niceS(pd(u)):'Pillboxes: filled up to '+niceS(pd(u))+' ('+(pbl===0?'last day today':pbl+' day'+(pbl===1?'':'s')+' left')+')'):'Pillboxes: not recorded yet')+'<br>'
    +(ord.length?'To order: '+ord.map(a=>esc(a.cal.name)).join(', '):'Nothing needs ordering now')+'<br>'
-   +(ready.length?'<b style="color:var(--ok)">Ready to collect at the pharmacy: '+ready.map(o=>esc(paName(st.items.find(i=>i.id===o.item)||{name:'?'}))).join(', ')+'</b>':waiting.length?'Waiting for the surgery or pharmacy: '+waiting.length+' tablet'+(waiting.length===1?'':'s'):'No orders on the way')
+   +(ready.length?'<b style="color:var(--ok)">Ready to collect at the pharmacy: '+ready.map(o=>esc(paName(st.items.find(i=>i.id===o.item)||{name:'?'}))).join(', ')+'</b>':waiting.length?'Waiting for the surgery or pharmacy: '+waiting.length+' medicine'+(waiting.length===1?'':'s'):'No orders on the way')
    +'</div></div>';
   h+='<h2>What just happened?</h2>';
   h+=big('🏥','I picked up tablets from the pharmacy','Tick what was in the bag against what you ordered. Anything missing is remembered as "still owed".',"go('recv')",ready.length?'var(--ok)':'');
   if(!colGet())h+=big('✉','I got a "ready to collect" text','Paste or type it: the app picks out the code for the machine and reminds you every day until it is collected.','pasteSheet()','');
   h+=big('💊','I filled my pillboxes','Say how many 7-day boxes you filled. The tablets come out of your bottles.','pbStart()',pbl!==null&&pbl<=1?'var(--warn)':'');
   h+=big('⏭','I missed a dose','Forgot this morning or last night? One tap puts them back in the count.','missedSheet()','');
-  h+=big('✚','Order tablets','The app lists what is running low and helps you send it to the surgery.','orderStart()',ord.length?'var(--bad)':'');
+  h+=big('✚','Order tablets','The app lists what is running low and helps you send it to the surgery.','orderStart()',ord.some(a=>a.tone==='bad')?'var(--bad)':ord.length?'var(--warn)':'');
   {const on=stashOnNow();h+=big('🏝','24B emergency stash',on?'IN USE NOW: your doses come out of the stash. Tap to switch back.':'Tablets kept at 24B for emergencies. Switch to it, fill pillboxes from it, or count it.',"go('stash')",on?'var(--bad)':'')}
   h+=big('✓','Count my tablets (stock check)','Every few months: check the real numbers match the app.',"go('check')",stockDue()?'var(--warn)':'');
   if(window.AndroidApp&&!PR.sms)h+=big('✉','Let the app read the pharmacy\'s texts','Then "ready to collect" texts show here and you get a notification. Tap to switch it on (the phone asks for permission).','setSms(true)','var(--acc)');
@@ -725,19 +730,19 @@ function computeAlerts(now){
       const sk=skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10));
       if(sk||it.onlyAsk){}
       else if(byDate(it)){if(dateDue(it)&&!skipped(it)&&!st.orders.some(o=>o.item===it.id&&isOpen(o))){const q=orderHave(r),none=cntSet(it)&&q<=1e-9;
-        A.push({lvl:none?'bad':'warn',t:'Time to order: '+it.name,m:(cntSet(it)?none?'You have run out. ':unitTxt(it,q)+' left. ':'')+'In Patient Access it '+nextTxt(it)+'.',item:it.id,sort:none?-1:20,cal:{kind:'order',name:paName(it),id:it.id}})}}
+        A.push({lvl:none?'bad':'warn',tone:toneOf(it,r),t:'Time to order: '+it.name,m:(cntSet(it)?none?'You have run out. ':unitTxt(it,q)+' left. ':'')+'In Patient Access it '+nextTxt(it)+'.',item:it.id,sort:none?-1:20,cal:{kind:'order',name:paName(it),id:it.id}})}}
       else if(r.out||(r.daysLeft!==null&&r.daysLeft<=T)){
         let msg=r.out?'You have run out.':'About '+r.daysLeft+' days left (runs out '+niceS(r.runOut)+').';
         const open=st.orders.find(o=>o.item===it.id&&isOpen(o));
         if(open)continue;
         const late=it.next&&it.next>ymd(addD(r.runOut||now,-S.lead));
-        A.push({lvl:'bad',t:'Order '+it.name+(whyShort(it)?' ('+whyShort(it)+')':'')+' now',m:msg+(late&&it.next>ymd(now)?' Patient Access will not issue before '+niceS(pd(it.next))+', which is too late: ask the surgery to release it early.':''),item:it.id,sort:r.daysLeft??-1,cal:{kind:'order',name:it.name.replace(/ \(.*/,''),id:it.id}});
+        A.push({lvl:'bad',tone:toneOf(it,r),t:'Order '+it.name+(whyShort(it)?' ('+whyShort(it)+')':'')+' now',m:msg+(late&&it.next>ymd(now)?' Patient Access will not issue before '+niceS(pd(it.next))+', which is too late: ask the surgery to release it early.':''),item:it.id,sort:r.daysLeft??-1,cal:{kind:'order',name:it.name.replace(/ \(.*/,''),id:it.id}});
       }else if(r.runOut&&it.next&&it.next>ymd(addD(r.runOut,-S.lead))){
-        A.push({lvl:'warn',t:it.name+': issue date is after you run out',m:'Runs out '+niceS(r.runOut)+' but the next issue is '+niceS(pd(it.next))+'. You may need the surgery to release it early.',item:it.id,sort:r.daysLeft+500});
+        A.push({lvl:'warn',tone:toneOf(it,r),t:it.name+': issue date is after you run out',m:'Runs out '+niceS(r.runOut)+' but the next issue is '+niceS(pd(it.next))+'. You may need the surgery to release it early.',item:it.id,sort:r.daysLeft+500});
       }
     }
     if(it.src==='diab'&&r.daysLeft!==null&&r.daysLeft<=(S.buyLow||45)){
-      A.push({lvl:'warn',t:'Buy '+it.name.replace(/ \(.*/,'')+' (bulk deal, up to 5 boxes)',m:'About '+r.daysLeft+' days left. Look for a bulk deal.',item:it.id,sort:r.daysLeft,diab:it.name.replace(/ \(.*/,'')});
+      A.push({lvl:'warn',tone:toneOf(it,r),t:'Buy '+it.name.replace(/ \(.*/,'')+' (bulk deal, up to 5 boxes)',m:'About '+r.daysLeft+' days left. Look for a bulk deal.',item:it.id,sort:r.daysLeft,diab:it.name.replace(/ \(.*/,'')});
     }
     if(it.src==='fv'){
       const trips=st.trips.map(t=>({...t,toD:pd(t.to)})).sort((a,b)=>a.toD-b.toD);
@@ -784,9 +789,8 @@ function computeAlerts(now){
 let tab='home';
 const $=id=>document.getElementById(id);
 function qtyTxt(it,q){
-  if(it.unit==='box'){return (Math.round(q*10)/10)+' boxes ('+Math.round(q*30)+' days)'}
-  const u=it.unit==='ml'?' ml':'';
-  return (Math.round(q*10)/10)+u;
+  if(it.unit==='box'){return unitTxt(it,q)+' ('+Math.round(q*30)+' days)'}
+  return unitTxt(it,q);
 }
 
 function go(t){tab=t;menuClose();render()}
@@ -801,24 +805,24 @@ function vStock(A,R,now){
   const sk=i=>R[i.id].daysLeft??(dateDue(i)?thr():9999),items=[...st.items].sort((a,b)=>sk(a)-sk(b));
   const T=thr();
   let h=tipCard();
-  if(!st.items.length)return '<div class="card"><h2 style="margin-top:0">No tablets yet</h2><p>Add your tablets one by one, or import a CSV list.</p><button class="btn" onclick="editItem(null)">＋ Add a tablet</button><button class="btn sec" onclick="go(\'set\')">Import a CSV (Settings)</button></div>';
+  if(!st.items.length)return '<div class="card"><h2 style="margin-top:0">No tablets yet</h2><p>Add your tablets one by one, or import a CSV list.</p><button class="btn" onclick="editItem(null)">＋ Add a medicine</button><button class="btn sec" onclick="go(\'set\')">Import a CSV (Settings)</button></div>';
   if(A.some(a=>a.lvl==='bad'))h+='<div class="alert bad"><b>'+A.filter(a=>a.lvl==='bad').length+' thing(s) need you</b>See the Alerts tab.</div>';
   for(const it of items){
     const r=R[it.id];
-    if(byDate(it)){const q=orderHave(r),set=cntSet(it),open=st.orders.some(o=>o.item===it.id&&isOpen(o)),none=set&&q<=1e-9,c2=none?'bad':dateDue(it)&&!open?'warn':'ok';
+    if(byDate(it)){const q=orderHave(r),set=cntSet(it),open=st.orders.some(o=>o.item===it.id&&isOpen(o)),none=set&&q<=1e-9,c2=toneOf(it,r);
       h+='<div class="card" onclick="openItem(\''+it.id+'\')"><div class="row"><span class="name">'+esc(it.name)+'</span><span class="pill p-'+c2+'">'+(none?'OUT':open?'ordered':dateDue(it)?'order now':'from '+niceS(pd(nextOk(it))))+'</span></div>'
-       +(set?'<div class="bar"><i style="width:'+(none?0:Math.max(6,Math.min(100,q/(it.issue||it.pack||1)*100)))+'%;background:var(--'+c2+')"></i></div>':'')+'<div class="row"><span class="big">'+(set?unitTxt(it,q):'Count not set')+'</span><span class="mute">'+(open?'on its way':nextTxt(it))+'</span></div>'+cntBtns(it,q)+'</div>';continue}
+       +(set?'<div class="bar"><i style="width:'+(none?0:Math.max(6,Math.min(100,q/(it.issue||it.pack||1)*100)))+'%;background:'+toneVar(c2)+'"></i></div>':'')+'<div class="row"><span class="big">'+(set?unitTxt(it,q):'Count not set')+'</span><span class="mute">'+(open?'on its way':nextTxt(it))+'</span></div>'+cntBtns(it,q)+'</div>';continue}
     const dl=r.daysLeft;
-    const cls=r.out||(dl!==null&&dl<=T&&it.src==='pa')?'bad':(dl!==null&&dl<=T+14)?'warn':'ok';
-    const col={bad:'var(--bad)',warn:'var(--warn)',ok:'var(--ok)'}[cls];
+    const cls=toneOf(it,r),ordered=st.orders.some(o=>o.item===it.id&&isOpen(o));
+    const col=toneVar(cls);
     const pct=dl===null?100:Math.max(3,Math.min(100,dl/180*100));
     const lo=lastOrderDate(it,r);
     h+='<div class="card" onclick="openItem(\''+it.id+'\')"><div class="row"><span class="name">'+it.name+'</span><span class="pill p-'+cls+'">'+(r.out?'OUT':dl===null?'plenty':dl+' days')+'</span></div>'
      +'<div class="bar"><i style="width:'+pct+'%;background:'+col+'"></i></div>'+(whyShow(it)?'<div class="mute" style="font-size:13px;margin:-2px 0 4px">'+esc(whyShow(it))+'</div>':'')
      +'<div class="row"><span class="big">'+qtyTxt(it,r.total)+(pbDosesLeft(it,now)>0?' <span class="mute" style="font-size:13px;font-weight:500">('+qtyTxt(it,Math.max(0,r.uk-pbDosesLeft(it,now)))+' in bottles, '+qtyTxt(it,pbDosesLeft(it,now))+' in pillboxes)</span>':'')+'</span><span class="mute">'+(r.runOut?'runs out '+niceS(r.runOut):'')+'</span></div>'
-     +'<div class="mute">'+(it.onlyAsk?'only when I ask · ':'')+(skipped(it)?'skipped until '+niceS(pd(it.skipUntil))+' · ':'')+(it.src==='pa'&&lo?'order by '+niceS(lo)+' · ':'')+(r.fv>0.001?'normal '+qtyTxt(it,r.uk)+' · 24B stash '+qtyTxt(it,r.fv):'')+'</div></div>';
+     +'<div class="mute">'+(ordered?'already ordered · ':'')+(it.onlyAsk?'only when I ask · ':'')+(skipped(it)?'skipped until '+niceS(pd(it.skipUntil))+' · ':'')+(it.src==='pa'&&lo?'order by '+niceS(lo):'')+(r.fv>0.001?(it.src==='pa'&&lo?' · ':'')+'normal '+qtyTxt(it,r.uk)+' · 24B stash '+qtyTxt(it,r.fv):'')+'</div></div>';
   }
-  return h+'<button class="btn sec" onclick="editItem(null)">＋ Add a tablet</button>';
+  return h+'<button class="btn sec" onclick="editItem(null)">＋ Add a medicine</button>';
 }
 
 function diabLinks(name){
@@ -831,7 +835,7 @@ function vLog(){
   const evs=[...st.events].sort((a,b)=>(b.date||b.at||'').localeCompare(a.date||a.at||'')).slice(0,40);
   return '<div class="card"><h2 style="margin-top:0">Add an exception</h2>'
    +'<label>What happened</label><select id="lt" onchange="logType()"><option value="missed">Missed a dose</option><option value="delivery">Box received</option><option value="recount">Recount (set the real number)</option><option value="extra">Took extra</option><option value="pause">Paused (from–to)</option><option value="move">Moved between UK and 24B</option></select>'
-   +'<label>Tablet</label><select id="li">'+itemOptions(true)+'</select>'
+   +'<label>Which one</label><select id="li">'+itemOptions(true)+'</select>'
    +'<div id="lf"></div>'
    +'<button class="btn" onclick="addLog()">Save</button></div>'
    +'<h2>History</h2><div class="card">'+(evs.length?evs.map(e=>'<div class="ev"><span>'+evText(e)+'</span><button onclick="delEv('+e.id+')">✕</button></div>').join(''):'<span class="mute">Nothing logged. Normal days need nothing.</span>')+'</div>'
@@ -943,7 +947,7 @@ function openItem(id){
       else if(flagged&&!it.onlyAsk)h2+='<div class="mute">This one needs ordering. Not yet?</div><label>Skip ordering for</label><select id="skd">'+SKIP_DAYS.map(d=>'<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+' days</option>').join('')+'</select><button class="btn" onclick="skipItem(\''+id+'\')">Skip ordering</button>';
       else if(!it.onlyAsk)h2+='<div class="mute">Nothing to do yet. It will appear when it needs ordering.</div>';
       h2+='<button class="btn sec" onclick="toggleAsk(\''+id+'\')">'+(it.onlyAsk?'Remind me automatically again':'Only when I ask (no automatic reminders)')+'</button></div>';return h2})():'')
-   +'<button class="btn sec" onclick="editItem(\''+id+'\')">Edit this tablet (name, doses, box size…)</button>'
+   +'<button class="btn sec" onclick="editItem(\''+id+'\')">Edit this '+kindOf(it)+' (name, doses, box size…)</button>'
    +(it.src==='diab'?'<p>'+diabLinks(it.name.replace(/ \(.*/,''))+'</p>':'');
   $('sheetBody').innerHTML=h;$('sheet').className='sheet show';
 }
@@ -967,7 +971,7 @@ function efSet(k,v){efRead();EF[k]=v;efDraw()}
 function efDraw(){
   const E=EF,seg=(k,opts)=>'<div class="seg">'+opts.map(o=>'<button class="'+(E[k]===o[0]?'on':'')+'" onclick="efSet(\''+k+'\',\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
   const inp=(id,l,v,ph,type)=>'<label>'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" '+(type==='number'?'step="any" inputmode="decimal" ':'')+'value="'+esc(v)+'" placeholder="'+(ph||'')+'">';
-  let h='<div class="row"><h2 style="margin:0">'+(E.id?'Edit tablet':'Add a tablet')+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
+  let h='<div class="row"><h2 style="margin:0">'+(E.id?'Edit '+kindOf(E):'Add a medicine')+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
    +(E.hid?'<label>Real name</label><button class="btn sec" style="margin-top:0" onclick="efRead();EF.hid=false;efDraw()">Show real name</button>':inp('ef_name','Name and strength (as in Patient Access)',E.name,'tablet name and strength'))
    +inp('ef_nick','Show as (nickname, optional)',E.nick,'e.g. Evening one')+'<div class="mute" style="margin-top:4px">With a nickname, only the nickname shows in this app, its reminders and calendar entries, and on your other devices. The real name is kept to find it in Patient Access, whose own pages still show it.</div>'
    +'<label>Type</label>'+seg('unit',[['tablet','Tablet'],['capsule','Capsule'],['ml','Liquid (ml)'],['injection','Injection'],['box','Boxes']])
@@ -1370,7 +1374,7 @@ function allAlerts(now,mine){
 function vAlerts(A){
   const rd=(PR.ready||[]).map((r,i)=>'<div class="alert"><b>Pharmacy text received</b>'+esc(r.sender)+' texted on '+esc(niceS(new Date(r.t)))+'. '+(r.named&&r.named.length?'Ready: '+esc(r.named.join(', '))+'. ':'')+'<div style="margin-top:8px"><button class="btn sm sec" onclick="PR.ready.splice('+i+',1);psave();render(true)">Dismiss</button></div></div>').join('');
   if(!A.length)return rd+'<div class="card">All good. Nothing needs doing.</div>';
-  return rd+A.map(a=>'<div class="alert '+a.lvl+'"><b>'+(a.who?'<span class="pill p-acc">'+esc(a.who)+'</span> ':'')+a.t+'</b>'+a.m+(a.diab?'<div style="margin-top:8px">'+diabLinks(a.diab)+'</div>':'')+(a.cal&&a.cal.kind==='order'&&!a.who?'<div style="margin-top:8px"><button class="btn sm" style="width:auto" onclick="orderStart()">Order now</button></div>':'')+(a.ack&&!a.who?'<div style="margin-top:8px"><button class="btn sm sec" onclick="ackOrder(\''+a.ack+'\')">OK, got it</button></div>':'')+'</div>').join('');
+  return rd+A.map(a=>'<div class="alert '+(a.tone||a.lvl)+'"><b>'+(a.who?'<span class="pill p-acc">'+esc(a.who)+'</span> ':'')+a.t+'</b>'+a.m+(a.diab?'<div style="margin-top:8px">'+diabLinks(a.diab)+'</div>':'')+(a.cal&&a.cal.kind==='order'&&!a.who?'<div style="margin-top:8px"><button class="btn sm" style="width:auto" onclick="orderStart()">Order now</button></div>':'')+(a.ack&&!a.who?'<div style="margin-top:8px"><button class="btn sm sec" onclick="ackOrder(\''+a.ack+'\')">OK, got it</button></div>':'')+'</div>').join('');
 }
 function render(keepScroll){
   const now=new Date();
