@@ -45,7 +45,12 @@ body.sosmode{padding-bottom:24px}
 .soslink{color:var(--acc);font-weight:600}
 .sospreview{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px;background:var(--bg)}
 .swtog{display:flex;gap:10px;align-items:center;margin:10px 0;font-weight:500}
-#chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#chiprow{display:flex;gap:8px;align-items:center;margin-top:6px}#chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+#menub{flex:none;position:relative;width:46px;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#menub[hidden]{display:none}#menub.on{border-color:var(--acc);color:var(--acc)}
+#menub .dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:7px;background:var(--warn);border:2px solid var(--bg)}
+#menu{position:fixed;inset:0;z-index:14}#menu[hidden]{display:none}#menu>div{position:absolute;right:16px;min-width:220px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.28);overflow:hidden}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 16px system-ui;text-align:left;cursor:pointer}#menu button:last-child{border-bottom:0}#menu button.on{color:var(--acc)}#menu .ic{font-size:20px;width:24px;text-align:center}
+.cnt{display:flex;align-items:center;gap:10px;margin-top:8px}.cnt button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 22px system-ui;cursor:pointer;padding:0}.cnt b{min-width:28px;text-align:center;font-size:18px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 14px;font:600 14px system-ui;cursor:pointer}
 .chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center}
@@ -73,10 +78,10 @@ main{padding:0 16px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 2px 12px;font:600 12px system-ui}
 nav button.on{color:var(--acc)}
-nav button{min-width:0;overflow:hidden;white-space:nowrap;position:relative}
-@media (max-width:440px){nav button{font-size:10.5px;padding:9px 0 11px}nav .ic{font-size:19px}}
-nav .ic{display:block;font-size:20px}
-nav .dot{position:absolute;background:var(--bad);color:#fff;border-radius:99px;font-size:10px;padding:0 5px;margin-left:4px}
+nav button{min-width:0;white-space:nowrap;position:relative}nav .tl{display:block;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:440px){nav button{font-size:12px;padding:9px 1px 11px}}
+nav .ic{display:block;width:max-content;margin:0 auto;position:relative;font-size:20px}
+nav .dot{position:absolute;left:calc(100% - 6px);top:-5px;min-width:1.7em;height:1.7em;line-height:1.7em;text-align:center;background:#c93434;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:0 .35em}
 label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
 input,select,textarea,button.btn{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 button.btn{background:var(--acc);color:#fff;border:0;font-weight:650;margin-top:12px}
@@ -94,15 +99,15 @@ a.lnk{color:var(--acc);font-weight:600}
 </head>
 <body>
 <div id="banner"></div>
-<header><h1 style="display:flex;align-items:center;gap:8px"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-35 40 40)"><rect x="4" y="22" width="72" height="36" rx="18" fill="#e4573d"/><path d="M40 22h18a18 18 0 0 1 0 36H40z" fill="#2a6fdb"/></g><circle cx="40" cy="40" r="14" fill="#fff"/><path d="M32 40l6 6 10-12" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tablets<span id="appver" style="font-size:13px;font-weight:500;color:var(--mute);align-self:flex-end;margin-bottom:4px"></span></h1><div class="sub" id="sub"></div><div id="chips"></div><div id="syncbar" hidden></div></header><div id="lock" hidden></div>
+<header><h1 style="display:flex;align-items:center;gap:8px"><svg width="26" height="26" viewBox="0 0 80 80" aria-hidden="true"><g transform="rotate(-35 40 40)"><rect x="4" y="22" width="72" height="36" rx="18" fill="#e4573d"/><path d="M40 22h18a18 18 0 0 1 0 36H40z" fill="#2a6fdb"/></g><circle cx="40" cy="40" r="14" fill="#fff"/><path d="M32 40l6 6 10-12" fill="none" stroke="#1f9d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Tablets<span id="appver" style="font-size:13px;font-weight:500;color:var(--mute);align-self:flex-end;margin-bottom:4px"></span></h1><div class="sub" id="sub"></div><div id="chiprow"><div id="chips"></div><button id="menub" hidden aria-label="Menu: Check, Log, Settings" aria-haspopup="true" onclick="menuOpen()"></button></div><div id="syncbar" hidden></div></header><div id="lock" hidden></div>
 <main id="main"></main>
-<nav id="nav"></nav>
+<nav id="nav"></nav><div id="menu" hidden onclick="menuClose()"><div id="menuBox"></div></div>
 <div id="wait" hidden><canvas id="wcv" width="800" height="600" style="width:240px;height:180px"></canvas><div id="wtxt"></div><div id="wsec"></div></div>
 <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-15a',APP_VER='2.3.0',APP_DATE='15 December 2026';
+const BUILD='2026-12-15b',APP_VER='2.4.0',APP_DATE='15 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -266,13 +271,13 @@ function thr(){const s=st.settings;return s.lead+s.gap+s.margin}
 function lastOrderDate(it,r){return r.runOut?addD(r.runOut,-thr()):null}
 
 /* ---------- alerts ---------- */
-const WHY_HINTS=[[['atorva'+'statin','simva'+'statin','rosuva'+'statin'],'Lowers cholesterol'],[['bisop'+'rolol'],'Slows the heart and lowers blood pressure (beta blocker)'],[['lisin'+'opril','rami'+'pril'],'Lowers blood pressure and protects the heart and kidneys'],[['metf'+'ormin'],'Type 2 diabetes: lowers blood sugar'],[['dapagl'+'iflozin'],'Type 2 diabetes, also protects the heart and kidneys'],[['linag'+'liptin','traj'+'enta','sitag'+'liptin'],'Type 2 diabetes: lowers blood sugar'],[['asp'+'irin'],'Low dose: helps prevent heart attack and stroke'],[['lansop'+'razole','omepr'+'azole'],'Reduces stomach acid and protects the stomach'],[['dulox'+'etine'],'Low mood, anxiety and nerve pain'],[['traz'+'odone'],'Helps sleep; also low mood and anxiety'],[['se'+'nna','lact'+'ulose'],'Constipation'],[['co-co'+'damol','parac'+'etamol','cod'+'eine'],'Pain relief'],[['alpro'+'stadil'],'Erectile dysfunction (injection)'],[['neb'+'ido','testos'+'terone'],'Testosterone replacement'],[['diab'+'etone'],'Food supplement to support blood sugar balance'],[['dor'+'mir'],'Sleep supplement'],[['amlod'+'ipine'],'Lowers blood pressure'],[['levoth'+'yroxine'],'Underactive thyroid'],[['clopi'+'dogrel'],'Blood thinner: prevents clots'],[['ticag'+'relor'],'Blood thinner: prevents clots (stent)']];
+const WHY_HINTS=[[['atorva'+'statin','simva'+'statin','rosuva'+'statin'],'Lowers cholesterol'],[['bisop'+'rolol'],'Slows the heart and lowers blood pressure (beta blocker)'],[['lisin'+'opril','rami'+'pril'],'Lowers blood pressure and protects the heart and kidneys'],[['metf'+'ormin'],'Type 2 diabetes: lowers blood sugar'],[['dapagl'+'iflozin'],'Type 2 diabetes, also protects the heart and kidneys'],[['linag'+'liptin','traj'+'enta','sitag'+'liptin'],'Type 2 diabetes: lowers blood sugar'],[['asp'+'irin'],'Low dose: helps prevent heart attack and stroke'],[['lansop'+'razole','omepr'+'azole'],'Reduces stomach acid and protects the stomach'],[['dulox'+'etine'],'Low mood, anxiety and nerve pain'],[['traz'+'odone'],'Helps sleep; also low mood and anxiety'],[['se'+'nna','lact'+'ulose'],'Constipation'],[['co-co'+'damol','parac'+'etamol','cod'+'eine'],'Pain relief'],[['diab'+'etone'],'Food supplement to support blood sugar balance'],[['dor'+'mir'],'Sleep supplement'],[['amlod'+'ipine'],'Lowers blood pressure'],[['levoth'+'yroxine'],'Underactive thyroid'],[['clopi'+'dogrel'],'Blood thinner: prevents clots'],[['ticag'+'relor'],'Blood thinner: prevents clots (stent)']];
 const whyHint=n=>{const s=(n||'').toLowerCase();for(const [names,txt] of WHY_HINTS)if(names.some(x=>s.includes(x)))return txt;return ''};
 const whyShow=it=>PR.showWhy===false?'':(it.why||(whyHint(it.name)?'Usually: '+whyHint(it.name):''));
 const whyShort=it=>PR.showWhy===false?'':(it.why||whyHint(it.name)||'');
 function whySuggest(){const n=($('ef_name')||{}).value||'';const h=whyHint(n);if(!h)return banner('No suggestion for that name. Type your own.',true);$('ef_why').value=h;banner('Suggestion filled in. Change it if it is not right.')}
 function showDoctor(){
-  const lines=st.items.map(it=>{const am=it.unit==='box'?'':qtyTxt(it,it.am),pm=it.unit==='box'?'':qtyTxt(it,it.pm);return it.name+(am||pm?' — morning '+(am||'none')+', evening '+(pm||'none'):'')+' — '+(it.why||whyHint(it.name)||'(purpose not filled in)')});
+  const lines=st.items.map(it=>{const am=it.unit==='box'?'':qtyTxt(it,it.am),pm=it.unit==='box'?'':qtyTxt(it,it.pm);return it.name+(it.real?' (a nickname: ask me for the real name)':'')+(am||pm?' — morning '+(am||'none')+', evening '+(pm||'none'):'')+' — '+(it.why||whyHint(it.name)||'(purpose not filled in)')});
   const txt=lines.join('\n');
   $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">For my doctor</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div><div class="mute">My tablets and what they are for. Suggestions are only a guide: correct them in each tablet\'s note.</div><div class="card" style="white-space:pre-wrap;font-size:14px">'+esc(txt)+'</div><button class="btn" onclick="copyDoctor()">Copy this list</button>';
   window.__doc=txt;$('sheet').className='sheet show';
@@ -353,11 +358,11 @@ const TIPS=[
  ['avoid rejections before they happen','A "Too early?" warning shows on any tablet the surgery is not due to issue yet.'],
  ['skip a reminder when you do not need it yet','Open a tablet that needs ordering and pick 7 to 90 days. It comes back by itself.'],
  ['keep "as needed" medicines quiet','Open the tablet and choose "Only when I ask". It is never flagged on its own.'],
- ['get told when it is ready to collect','Switch on pharmacy texts in Settings and the app marks the order ready when the text arrives.'],
+ ['get told when it is ready to collect','Switch on pharmacy texts in Settings (menu button, top right) and the app marks the order ready when the text arrives.'],
  ['get calendar reminders automatically','Settings, After I order: the collection day and next order day go into your calendar.'],
- ['fix a missed or extra dose in one tap','Use the Log tab and every count and date corrects itself.'],
+ ['fix a missed or extra dose in one tap','Use Log (menu button, top right) and every count and date corrects itself.'],
  ['check a pharmacy bag in seconds','The Receive tab has big + and − buttons and remembers anything still owed.'],
- ['do a quick stock check','The Check tab lists every tablet with what you should have. Tap the tick, or correct it.'],
+ ['do a quick stock check','Check my stock (menu button, top right) lists every tablet with what you should have. Tap the tick, or correct it.'],
  ['travel without running out','Add a trip in Settings and it warns what to collect before you go.'],
  ['let family order for you','"Show what each tablet is for" makes "the heart tablets" easy to match to the right box.'],
  ['hand your doctor one tidy list','Settings, For my doctor: every tablet, dose and purpose, ready to copy.'],
@@ -379,11 +384,24 @@ let GO=null;
 const PA_URL='https://app.patientaccess.com/prescriptions/medications';
 function phName(cap){const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);return ph?[ph.name,ph.town].filter(Boolean).join(', '):(cap?'The pharmacy':'your pharmacy')}
 function paName(it){return it.name.replace(/ \(.*/,'')}
+/* "Show as": with a nickname, it.name is the nickname (shown everywhere) and it.real the real name, used only to find it in Patient Access */
+const paReal=it=>(it.real||it.name).replace(/ \(.*/,'');
+const word1=n=>String(n||'').trim().split(' ')[0].toLowerCase();
+function nickOf(f){const it=st.items.find(i=>i.real&&word1(i.real)===word1(f));return it?paName(it):f}
+/* ordered by date: no daily dose, so it is due when Patient Access allows the next issue (it.every = days between issues) */
+const byDate=it=>it.every>0&&!((it.am||0)+(it.pm||0));
+const cntSet=it=>!byDate(it)||(st.baselines[it.id]||0)>0||st.events.some(e=>e.item===it.id&&['recount','delivery','extra'].includes(e.type));
+function nextOk(it){let n=it.next||'';if(byDate(it))for(const o of st.orders)if(o.item===it.id&&o.date&&!['rejected','cancelled'].includes(o.status)){const d=ymd(addD(pd(o.date),it.every));if(d>n)n=d}return n}
+const dateDue=it=>byDate(it)&&nextOk(it)<=ymd(new Date());
+const nextTxt=it=>{const n=nextOk(it);return !n?'can be ordered now':dateDue(it)?'can be ordered since '+niceS(pd(n)):'next issue '+niceS(pd(n))};
+function cntStep(id,d){const it=st.items.find(i=>i.id===id);if(!it)return;const q=Math.max(0,Math.round(sim(it,new Date()).uk)+d);
+  st.events.push({id:uid(),type:'recount',item:id,loc:'uk',qty:q,at:lts(new Date())});save();banner(it.name+': '+unitTxt(it,q)+' left');render(true);if(GO&&GO.step===1&&$('sheet').className.includes('show'))orderDraw()}
+const cntBtns=(it,q)=>'<span class="cnt" onclick="event.preventDefault();event.stopPropagation()"><button aria-label="one less" onclick="cntStep(\''+it.id+'\',-1)">−</button><b>'+(cntSet(it)?Math.round(q):'?')+'</b><button aria-label="one more" onclick="cntStep(\''+it.id+'\',1)">+</button></span>';
 function orderCandidates(){
   const now=new Date(),T=thr();
   return st.items.filter(it=>it.src==='pa').map(it=>{const r=sim(it,now);const open=st.orders.find(o=>o.item===it.id&&isOpen(o));
-    const due=(r.out||(r.daysLeft!==null&&r.daysLeft<=T))&&!open&&!it.onlyAsk&&!(skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10)));
-    return {it,r,open,due,early:it.next&&it.next>ymd(addD(now,7))}}).sort((a,b)=>(b.due-a.due)||((a.r.daysLeft??9999)-(b.r.daysLeft??9999)));
+    const due=byDate(it)?dateDue(it)&&!open&&!it.onlyAsk&&!skipped(it):(r.out||(r.daysLeft!==null&&r.daysLeft<=T))&&!open&&!it.onlyAsk&&!(skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10)));
+    return {it,r,open,due,early:byDate(it)?!open&&!dateDue(it):it.next&&it.next>ymd(addD(now,7))}}).sort((a,b)=>(b.due-a.due)||((a.r.daysLeft??9999)-(b.r.daysLeft??9999)));
 }
 /* the thin line on each Order tablets card. Display only: every figure comes from sim() and the reorder settings.
    red = run out, or not enough left to cover a normal delivery (lead + margin); orange = inside the reorder limit thr(); green = fine;
@@ -391,16 +409,19 @@ function orderCandidates(){
 function orderHave(r){return stashOnNow()?r.total:r.uk}
 function unitTxt(it,q){const n=Math.round(q*10)/10,u=it.unit||'tablet';return n+' '+(u==='ml'||n===1?u:u==='box'?'boxes':u+'s')}
 function orderLine(c){
+  if(byDate(c.it)){const it=c.it,q=orderHave(c.r),f=it.issue||it.pack||1;if(!cntSet(it))return {cls:'none',txt:'Count not set · '+nextTxt(it),pct:0};
+    const none=q<=1e-9;return {cls:none?'out':c.open||it.onlyAsk||skipped(it)?'grey':dateDue(it)?'warn':'ok',txt:(none?'You have run out':unitTxt(it,q)+' left')+' · '+nextTxt(it),pct:none?0:Math.max(6,Math.min(100,q/f*100))}}
   const it=c.it,r=c.r,S=st.settings,q=orderHave(r),d=r.daysLeft,full=it.issue||it.pack||0,none=r.out||q<=1e-9;
   const quiet=!!c.open||it.onlyAsk||(skipped(it)&&!(d!==null&&d<=10));
   const cls=none?'out':quiet||!r.perDay?'grey':d!==null&&d<=S.lead+S.margin?'bad':d!==null&&d<=thr()?'warn':'ok';
   const txt=none?'You have run out':unitTxt(it,q)+(!r.perDay?', no daily dose':d===null?', plenty':d<1?', less than a day left':', '+d+' day'+(d===1?'':'s')+' left');
   return {cls,txt,pct:none?0:full?Math.max(6,Math.min(100,q/full*100)):100};
 }
-function orderLineBar(l){return l.cls==='out'?'<span class="oline out" aria-hidden="true"></span>':'<span class="oline" aria-hidden="true"><i style="width:'+l.pct.toFixed(1)+'%;background:var(--'+(l.cls==='grey'?'mute':l.cls)+')"></i></span>'}
+function orderLineBar(l){return l.cls==='none'?'':l.cls==='out'?'<span class="oline out" aria-hidden="true"></span>':'<span class="oline" aria-hidden="true"><i style="width:'+l.pct.toFixed(1)+'%;background:var(--'+(l.cls==='grey'?'mute':l.cls)+')"></i></span>'}
 function orderStart(){helperCheck().then(()=>{if(GO&&GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
 function orderTick(id,v){GO.tick[id]=v;}
 function orderNames(){return st.items.filter(it=>GO.tick[it.id]).map(paName)}
+function orderReal(){return st.items.filter(it=>GO.tick[it.id]).map(paReal)}
 function orderCopy(){const txt=orderNames().join('\n');try{navigator.clipboard.writeText(txt).then(()=>banner('List copied'),()=>banner('Could not copy: write them down instead',true))}catch(e){banner('Could not copy',true)}}
 function orderOpenPA(){GO.step=2;orderDraw();try{if(window.AndroidApp&&AndroidApp.openUrl)AndroidApp.openUrl(PA_URL);else window.open(PA_URL,'_blank')}catch(e){location.href=PA_URL}}
 function orderDone(){
@@ -408,7 +429,7 @@ function orderDone(){
   if(!ids.length)return banner('Nothing is ticked',true);
   const collect=ymd(addD(d,st.settings.lead||5)),T=thr();
   let next=null,names=[];
-  for(const c of orderCandidates()){if(ids.includes(c.it.id)||c.open||c.it.onlyAsk||c.r.daysLeft===null)continue;const dd=Math.max(0,c.r.daysLeft-T);if(next===null||dd<next){next=dd;names=[paName(c.it)]}else if(dd===next)names.push(paName(c.it))}
+  for(const c of orderCandidates()){if(ids.includes(c.it.id)||c.open||c.it.onlyAsk||(c.r.daysLeft===null&&!byDate(c.it)))continue;const dd=byDate(c.it)?Math.max(0,Math.round((pd(nextOk(c.it)||ymd(d))-sod(d))/DAY)):Math.max(0,c.r.daysLeft-T);if(next===null||dd<next){next=dd;names=[paName(c.it)]}else if(dd===next)names.push(paName(c.it))}
   for(const id of ids){const it=st.items.find(i=>i.id===id);st.orders.push({id:uid(),item:id,date:ymd(d),expected:collect,qty:it.issue||0,status:'requested',batch,collectBy:collect,nextOn:next===null?'':ymd(addD(d,next)),nextNames:names.join(', '),from:'guided'})}
   save();GO={step:3,ids,collect,next,names,batch};orderDraw();render(true);
 }
@@ -425,22 +446,22 @@ function orderDraw(){
   if(GO.step===1){
     const cs=orderCandidates();
     h+='<div class="mute">Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.</div><div class="mute" style="margin-top:4px">The line shows what you have left: green = fine, orange = getting close, red = order immediately, grey = nothing to order.</div>';
-    for(const c of cs){const id=c.it.id,l=orderLine(c);h+='<label class="card" style="position:relative;overflow:hidden;padding-bottom:17px;display:flex;gap:12px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:24px;height:24px;margin:2px 0 0" '+(GO.tick[id]?'checked':'')+' onchange="orderTick(\''+id+'\',this.checked)"><span style="flex:1"><b>'+esc(paName(c.it))+'</b><span class="mute" style="display:block">'+(c.open?'Already ordered '+niceS(pd(c.open.date))+' · ':'')+l.txt+(c.it.onlyAsk?' · only when I ask':'')+(whyShort(c.it)?' · '+esc(whyShort(c.it)):'')+'</span>'+(c.early?'<span style="display:block;color:var(--warn);font-weight:600">Too early? Next issue '+niceS(pd(c.it.next))+'</span>':'')+'</span>'+orderLineBar(l)+'</label>'}
+    for(const c of cs){const id=c.it.id,l=orderLine(c);h+='<label class="card" style="position:relative;overflow:hidden;padding-bottom:17px;display:flex;gap:12px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:24px;height:24px;margin:2px 0 0" '+(GO.tick[id]?'checked':'')+' onchange="orderTick(\''+id+'\',this.checked)"><span style="flex:1"><b>'+esc(paName(c.it))+'</b><span class="mute" style="display:block">'+(c.open?'Already ordered '+niceS(pd(c.open.date))+' · ':'')+l.txt+(c.it.onlyAsk?' · only when I ask':'')+(whyShort(c.it)?' · '+esc(whyShort(c.it)):'')+'</span>'+(c.early?'<span style="display:block;color:var(--warn);font-weight:600">Too early? Next issue '+niceS(pd(nextOk(c.it)))+'</span>':'')+(byDate(c.it)?cntBtns(c.it,orderHave(c.r)):'')+'</span>'+orderLineBar(l)+'</label>'}
     const ANDR=!!(window.AndroidApp&&AndroidApp.paOrder);
     h+=ANDR?'<button class="btn" onclick="GO.step=\'andr\';orderDraw()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':(HELPER?'<button class="btn" onclick="autoStart()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':'<button class="btn sec" onclick="orderCopy()">Copy the list</button><button class="btn" onclick="orderOpenPA()">Open Patient Access to order them</button>');
   }else if(GO.step==='andr'){const n=orderNames();
     h+='<div class="card"><b>Order '+n.length+' in Patient Access</b><ul>'+n.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="mute">Patient Access opens inside Tablets. Sign in if asked (tick "Remember me" and "Trust this device"). The app ticks these for you; check the basket, then press the green "Send the order now" at the top.</div></div>'
      +'<label>Note for the surgery (optional)</label><textarea id="go_note" rows="3" placeholder="Leave empty for a normal order" style="width:100%">'+esc(GO.note||'')+'</textarea><div class="mute">Only medical information, e.g. "My doctor asked me to take 2 a day". No thank-yous.</div>'
-     +'<button class="btn" onclick="GO.note=$(\'go_note\').value;GO.step=\'andrwait\';orderDraw();AndroidApp.paOrder(JSON.stringify(orderNames()),GO.note||\'\')">Open Patient Access in Tablets</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
+     +'<button class="btn" onclick="GO.note=$(\'go_note\').value;GO.step=\'andrwait\';orderDraw();AndroidApp.paOrder(JSON.stringify(orderReal()),GO.note||\'\')">Open Patient Access in Tablets</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
   }else if(GO.step==='andrwait'){h+='<div class="card"><b>Waiting for Patient Access</b><div class="mute">Finish in the Patient Access screen. This page carries on by itself when you come back.</div></div><button class="btn sec" onclick="pollPa()">I am back: check</button>';
   }else if(GO.step==='a1'){h+='<div class="card">Checking your Patient Access sign-in...</div>';
   }else if(GO.step==='login'){h+='<div class="card"><b>Sign in to Patient Access</b><div class="mute">Patient Access signs you out after about 30 minutes. Press the button: an Edge window opens. Sign in there (tick "Remember me" and "Trust this device"). It closes by itself when you are in.</div></div><button class="btn" onclick="autoLogin()">Sign in to Patient Access</button><button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>';
   }else if(GO.step==='login2'){h+='<div class="card"><b>Waiting for you to sign in</b><div class="mute">Sign in in the Edge window (with your 6-digit code if asked). This screen carries on by itself.</div></div>';
-  }else if(GO.step==='a2'){const p=GO.prep||{};const miss=st.items.filter(it=>GO.tick[it.id]).map(paName).filter(n=>!(p.found||[]).some(f=>f.toLowerCase().includes(n.split(' ')[0].toLowerCase())));
-    h+='<div class="card" style="border-color:var(--warn)"><b>Ready to send: '+(p.found||[]).length+'</b> <span class="pill p-warn">Not sent yet</span><ul>'+(p.found||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(miss.length?'<div style="color:var(--bad);font-weight:600">Not found on your repeat list: '+esc(miss.join(', '))+'</div>':'')+'</div>'
+  }else if(GO.step==='a2'){const p=GO.prep||{};const miss=st.items.filter(it=>GO.tick[it.id]&&!(p.found||[]).some(f=>f.toLowerCase().includes(word1(paReal(it))))).map(paName),priv=(p.found||[]).some(f=>nickOf(f)!==f);
+    h+='<div class="card" style="border-color:var(--warn)"><b>Ready to send: '+(p.found||[]).length+'</b> <span class="pill p-warn">Not sent yet</span><ul>'+(p.found||[]).map(x=>'<li>'+esc(nickOf(x))+'</li>').join('')+'</ul>'+(miss.length?'<div style="color:var(--bad);font-weight:600">Not found on your repeat list: '+esc(miss.join(', '))+'</div>':'')+'</div>'
      +'<label>Note for the surgery (optional)</label><textarea id="go_note" rows="3" placeholder="Leave empty for a normal order" style="width:100%">'+esc(GO.note||'')+'</textarea><div class="mute">Only medical information, e.g. "My doctor asked me to take 2 a day". No thank-yous: they slow the order down.</div>'
      +((p.found||[]).length?'<button class="btn" style="background:var(--ok)" onclick="GO.note=$(\'go_note\').value;autoSend()">Send the order now</button>':'')+'<button class="btn sec" onclick="GO.step=1;orderDraw()">Back</button>'
-     +(p.shot?'<div class="mute" style="margin-top:12px">What Patient Access shows right now:</div><img src="'+p.shot+'" style="width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px">':'');
+     +(p.shot&&priv&&!GO.seeShot?'<button class="btn sec" onclick="GO.note=$(\'go_note\').value;GO.seeShot=1;orderDraw()">Show the Patient Access picture (it shows real names)</button>':p.shot?'<div class="mute" style="margin-top:12px">What Patient Access shows right now:</div><img src="'+p.shot+'" style="width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px">':'');
   }else if(GO.step==='fail'){h+='<div class="card" style="border-color:var(--bad)"><b style="color:var(--bad)">NOT sent: nothing has gone to the surgery</b><div class="mute">'+esc(GO.fail||'')+'</div></div><button class="btn" onclick="GO.step=1;orderDraw()">Back</button>';
   }else if(GO.step===2){
     const n=orderNames();
@@ -473,12 +494,12 @@ async function autoLogin(){
   try{const s=await hcall('/login',{},960000);if(s.signed_in){banner('Signed in to Patient Access');await autoPrepare()}else{banner('Sign-in did not finish. Try again.',true);GO.step='login';orderDraw()}}catch(e){banner('Sign-in problem: '+errTxt(e),true);GO.step='login';orderDraw()}
 }
 async function autoPrepare(){
-  const names=st.items.filter(it=>GO.tick[it.id]).map(paName);if(!names.length){banner('Nothing is ticked',true);GO.step=1;orderDraw();return}
+  const names=orderReal();if(!names.length){banner('Nothing is ticked',true);GO.step=1;orderDraw();return}
   waitOn('Adding '+names.length+' to your order on Patient Access...');
   try{const r=await hcall('/prepare',{names});waitOff();if(r.signed_in===false){GO.step='login';orderDraw();return}GO.prep=r;GO.step='a2';orderDraw()}catch(e){waitOff();banner('Could not prepare the order: '+errTxt(e),true);GO.step=1;orderDraw()}
 }
 async function autoSend(){
-  const names=st.items.filter(it=>GO.tick[it.id]).map(paName),note=(($('go_note')||{}).value||'').trim();
+  const names=orderReal(),note=(($('go_note')||{}).value||'').trim();
   waitOn('Sending your order to the surgery...');
   try{const r=await hcall('/send',{names,note});waitOff();
     if(r.sent){banner('Sent: Patient Access shows your order of today');orderDone()}
@@ -493,7 +514,7 @@ async function helperStatuses(){
   if(!(await helperCheck()))return;
   try{const r=await hcall('/orders',null,150000);const o=r.orders;if(!o)return;let ch=false;
     for(const oo of (o.recent||[o])){const m=/(\d+) (\w+) (\d{4})/.exec(oo.date||'');if(!m)continue;const d=ymd(new Date(m[1]+' '+m[2]+' '+m[3]));
-      for(const mm of oo.meds||[]){const it=st.items.find(i=>paName(i).split(' ')[0].toLowerCase()===mm.name.split(' ')[0].toLowerCase()||(i.name.toLowerCase().includes('traj'+'enta')&&/linagliptin/i.test(mm.name)));if(!it)continue;
+      for(const mm of oo.meds||[]){const it=st.items.find(i=>word1(paReal(i))===word1(mm.name)||(i.name.toLowerCase().includes('traj'+'enta')&&/linagliptin/i.test(mm.name)));if(!it)continue;
         const s=/reject/i.test(mm.status)?'rejected':/approv/i.test(mm.status)?'approved':'';if(!s)continue;
         const open=st.orders.filter(x=>x.item===it.id&&isOpen(x)&&(x.date||'')<=d).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
         if(open&&open.status!==s){if(s==='rejected'||open.status==='requested'){open.status=s;ch=true}}
@@ -657,7 +678,7 @@ function missedSheet(){
   $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">I missed a dose</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
    +'<div class="mute">Forgot your tablets? Tell the app, and it puts those tablets back in your count (they are still in the pillbox or bottle).</div>'
    +'<button class="btn" onclick="missedSave(0,\'am\')">This morning</button><button class="btn" onclick="missedSave(-1,\'pm\')">Last night</button><button class="btn sec" onclick="missedSave(0,\'pm\')">This evening</button>'
-   +'<div class="mute" style="margin-top:10px">Only one tablet, or an older date? Use the Log tab.</div>';
+   +'<div class="mute" style="margin-top:10px">Only one tablet, or an older date? Use Log (menu button, top right).</div>';
   $('sheet').className='sheet show';
 }
 function missedSave(off,slot){const d=ymd(addD(new Date(),off));st.events.push({id:uid(),type:'missed',item:'all',date:d,slot});save();closeSheet();banner('Saved: missed the '+(slot==='am'?'morning':'evening')+' dose on '+niceS(pd(d)));render()}
@@ -681,7 +702,7 @@ function vHome(A,R,now){
   {const on=stashOnNow();h+=big('🏝','24B emergency stash',on?'IN USE NOW: your doses come out of the stash. Tap to switch back.':'Tablets kept at 24B for emergencies. Switch to it, fill pillboxes from it, or count it.',"go('stash')",on?'var(--bad)':'')}
   h+=big('✓','Count my tablets (stock check)','Every few months: check the real numbers match the app.',"go('check')",stockDue()?'var(--warn)':'');
   if(window.AndroidApp&&!PR.sms)h+=big('✉','Let the app read the pharmacy\'s texts','Then "ready to collect" texts show here and you get a notification. Tap to switch it on (the phone asks for permission).','setSms(true)','var(--acc)');
-  h+='<div class="mute" style="margin:10px 4px">Everything else (your full list, alerts, orders, settings) is in the tabs at the bottom.</div>';
+  h+='<div class="mute" style="margin:10px 4px">Everything else (your full list, alerts, orders, settings) is in the tabs at the bottom and the menu button at the top right.</div>';
   return h;
 }
 const skipped=it=>!!(it.skipUntil&&it.skipUntil>ymd(new Date()));
@@ -703,6 +724,8 @@ function computeAlerts(now){
     if(it.src==='pa'){
       const sk=skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10));
       if(sk||it.onlyAsk){}
+      else if(byDate(it)){if(dateDue(it)&&!skipped(it)&&!st.orders.some(o=>o.item===it.id&&isOpen(o))){const q=orderHave(r),none=cntSet(it)&&q<=1e-9;
+        A.push({lvl:none?'bad':'warn',t:'Time to order: '+it.name,m:(cntSet(it)?none?'You have run out. ':unitTxt(it,q)+' left. ':'')+'In Patient Access it '+nextTxt(it)+'.',item:it.id,sort:none?-1:20,cal:{kind:'order',name:paName(it),id:it.id}})}}
       else if(r.out||(r.daysLeft!==null&&r.daysLeft<=T)){
         let msg=r.out?'You have run out.':'About '+r.daysLeft+' days left (runs out '+niceS(r.runOut)+').';
         const open=st.orders.find(o=>o.item===it.id&&isOpen(o));
@@ -766,15 +789,25 @@ function qtyTxt(it,q){
   return (Math.round(q*10)/10)+u;
 }
 
-function go(t){tab=t;render()}
+function go(t){tab=t;menuClose();render()}
+/* menu button (top right, next to the names): the screens that are not in the bottom bar */
+const MENU=[['check','✓','Check my stock'],['log','✎','Log'],['set','⚙','Settings']];
+function menuDraw(){const b=$('menub');if(!b)return;b.hidden=false;b.className=MENU.some(m=>m[0]===tab)?'on':'';
+  b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'+(stockDue()?'<span class="dot" title="Stock check due"></span>':'')}
+function menuOpen(){const r=$('menub').getBoundingClientRect(),x=$('menuBox');x.style.top=(r.bottom+6)+'px';
+  x.innerHTML=MENU.map(m=>'<button class="'+(tab===m[0]?'on':'')+'" onclick="go(\''+m[0]+'\')"><span class="ic">'+m[1]+'</span><span>'+m[2]+(m[0]==='check'&&stockDue()?' <span class="pill p-warn">due</span>':'')+'</span></button>').join('');$('menu').hidden=false}
+function menuClose(){const m=$('menu');if(m)m.hidden=true}
 function vStock(A,R,now){
-  const items=[...st.items].sort((a,b)=>(R[a.id].daysLeft??9999)-(R[b.id].daysLeft??9999));
+  const sk=i=>R[i.id].daysLeft??(dateDue(i)?thr():9999),items=[...st.items].sort((a,b)=>sk(a)-sk(b));
   const T=thr();
   let h=tipCard();
   if(!st.items.length)return '<div class="card"><h2 style="margin-top:0">No tablets yet</h2><p>Add your tablets one by one, or import a CSV list.</p><button class="btn" onclick="editItem(null)">＋ Add a tablet</button><button class="btn sec" onclick="go(\'set\')">Import a CSV (Settings)</button></div>';
   if(A.some(a=>a.lvl==='bad'))h+='<div class="alert bad"><b>'+A.filter(a=>a.lvl==='bad').length+' thing(s) need you</b>See the Alerts tab.</div>';
   for(const it of items){
     const r=R[it.id];
+    if(byDate(it)){const q=orderHave(r),set=cntSet(it),open=st.orders.some(o=>o.item===it.id&&isOpen(o)),none=set&&q<=1e-9,c2=none?'bad':dateDue(it)&&!open?'warn':'ok';
+      h+='<div class="card" onclick="openItem(\''+it.id+'\')"><div class="row"><span class="name">'+esc(it.name)+'</span><span class="pill p-'+c2+'">'+(none?'OUT':open?'ordered':dateDue(it)?'order now':'from '+niceS(pd(nextOk(it))))+'</span></div>'
+       +(set?'<div class="bar"><i style="width:'+(none?0:Math.max(6,Math.min(100,q/(it.issue||it.pack||1)*100)))+'%;background:var(--'+c2+')"></i></div>':'')+'<div class="row"><span class="big">'+(set?unitTxt(it,q):'Count not set')+'</span><span class="mute">'+(open?'on its way':nextTxt(it))+'</span></div>'+cntBtns(it,q)+'</div>';continue}
     const dl=r.daysLeft;
     const cls=r.out||(dl!==null&&dl<=T&&it.src==='pa')?'bad':(dl!==null&&dl<=T+14)?'warn':'ok';
     const col={bad:'var(--bad)',warn:'var(--warn)',ok:'var(--ok)'}[cls];
@@ -851,9 +884,9 @@ function addLog(){
 function delEv(id){st.events=st.events.filter(e=>e.id!==id);save();banner('Removed');render()}
 function vOrders(A,R,now){
   const T=thr();
-  const need=st.items.filter(i=>i.src==='pa'&&R[i.id].daysLeft!==null&&R[i.id].daysLeft<=T+14&&!st.orders.find(o=>o.item===i.id&&isOpen(o)));
+  const need=st.items.filter(i=>i.src==='pa'&&(byDate(i)?dateDue(i)&&!i.onlyAsk&&!skipped(i):R[i.id].daysLeft!==null&&R[i.id].daysLeft<=T+14)&&!st.orders.find(o=>o.item===i.id&&isOpen(o)));
   let h='<button class="btn" style="margin-top:12px" onclick="orderStart()">✚ Order tablets</button><button class="btn sec" onclick="go(\'recv\')">⬇ Bulk receipt: bags from the pharmacy</button><h2>To order (Patient Access → '+phName()+')</h2>';
-  h+=need.length?need.map(i=>'<div class="card"><div class="row"><span class="name">'+i.name+'</span><span class="mute">'+R[i.id].daysLeft+' days</span></div><div class="mute">Issue '+i.issue+' · allowed from '+(i.next?niceS(pd(i.next)):'now')+'</div><button class="btn sm" style="margin-top:8px" onclick="markOrdered(\''+i.id+'\')">I ordered it</button></div>').join(''):'<div class="card mute">Nothing due yet.</div>';
+  h+=need.length?need.map(i=>'<div class="card"><div class="row"><span class="name">'+i.name+'</span><span class="mute">'+(byDate(i)?'order now':R[i.id].daysLeft+' days')+'</span></div><div class="mute">Issue '+i.issue+' · allowed from '+(nextOk(i)?niceS(pd(nextOk(i))):'now')+'</div><button class="btn sm" style="margin-top:8px" onclick="markOrdered(\''+i.id+'\')">I ordered it</button></div>').join(''):'<div class="card mute">Nothing due yet.</div>';
   const open=st.orders.filter(o=>o.status!=='collected'&&o.status!=='cancelled');
   h+='<h2>Open orders</h2>';
   h+=open.length?open.map(o=>{const it=st.items.find(i=>i.id===o.item);if(!it)return '';return '<div class="card"><div class="row"><span class="name">'+it.name+'</span><span class="pill p-'+(o.status==='rejected'?'bad':'warn')+'">'+o.status+'</span></div><div class="mute">Ordered '+niceS(pd(o.date))+' · expected '+(o.expected?niceS(pd(o.expected)):'not known')+' · ordered '+qtyTxt(it,o.qty)+(o.recv?' · received '+qtyTxt(it,o.recv)+' · OWED '+qtyTxt(it,Math.max(0,o.qty-o.recv)):'')+'</div><div class="grid2" style="margin-top:8px"><button class="btn sm sec" onclick="setOrder('+o.id+',\'approved\')">Approved</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'rejected\')">Rejected</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'ready\')">Ready to collect</button><button class="btn sm" onclick="recvItem(\''+o.item+'\')">Receive</button><button class="btn sm sec" onclick="setOrder('+o.id+',\'cancelled\')">Cancel</button></div></div>'}).join(''):'<div class="card mute">No open orders.</div>';
@@ -881,7 +914,7 @@ function vSet(){
    +'<div class="card"><h2 style="margin-top:0">After I order</h2><div class="mute">What happens when an order has been sent (from the laptop or here).</div>'
    +[['show','Show a summary: what I ordered, when to collect, when to come back'],['calCollect','Put the collection reminder in my calendar (Android)'],['calNext','Put the next order reminder in my calendar (Android)']].map(x=>'<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-weight:500"><input type="checkbox" style="width:auto;margin-top:4px" '+(ao()[x[0]]?'checked':'')+' onchange="setAfter(\''+x[0]+'\',this.checked)"><span>'+x[1]+'</span></label>').join('')+'</div>'+vAbout()+'<div class="card"><h2 style="margin-top:0">Reorder rule</h2><div class="mute">Order when days left ≤ delivery + days to next check + spare = <b>'+thr()+'</b></div>'+f('lead','Delivery days (Patient Access → Day Lewis)')+f('gap','Days until the next ordering run')+f('margin','Spare days')+f('buyLow','Supplements bought in the UK: warn when days left ≤')+f('preTripDays','Warn this many days before leaving the UK')+'</div>'
    +'<div class="card"><h2 style="margin-top:0">Dose times</h2><div class="grid2"><div><label>Morning</label><input type="time" value="'+s.amTime+'" onchange="upSetS(\'amTime\',this.value)"></div><div><label>Evening</label><input type="time" value="'+s.pmTime+'" onchange="upSetS(\'pmTime\',this.value)"></div></div></div>'
-   +'<div class="card"><h2 style="margin-top:0">Import / export tablets (CSV)</h2><div class="mute">Columns: name, unit, morning, evening, box_size, source (prescription / supplement-uk / supplement-spain), stock_now, stock_24b, order_qty, next_issue, days_per_box, note. Empty cells leave things unchanged. Names are matched to your existing tablets; new names are added.</div>'
+   +'<div class="card"><h2 style="margin-top:0">Import / export tablets (CSV)</h2><div class="mute">Columns: name, unit, morning, evening, box_size, source (prescription / supplement-uk / supplement-spain), stock_now, stock_24b, order_qty, next_issue, days_per_box, note, order_every (days, for something with no daily dose). Empty cells leave things unchanged. Names are matched to your existing tablets; new names are added.</div>'
    +'<label>Choose a CSV file</label><input type="file" accept=".csv,text/csv,text/plain" onchange="csvFile(this)">'
    +'<label>Or paste CSV text</label><textarea id="csvt" rows="4" placeholder="name,unit,morning,evening,..."></textarea>'
    +'<button class="btn" onclick="importCSV($(\'csvt\').value)">Import pasted CSV</button><button class="btn sec" onclick="exportCSV()">Show my list as CSV (copy it)</button>'
@@ -892,8 +925,8 @@ function vSet(){
 }
 function upSet(k,v){st.settings[k]=v;save();banner('Setting saved');render()}
 function upSetS(k,v){st.settings[k]=v;save();banner('Setting saved');render()}
-function exportData(){const t=$('bk');t.value=JSON.stringify(st);t.select();try{navigator.clipboard.writeText(t.value);banner('Copied to clipboard')}catch(e){banner('Select all and copy')}}
-function importData(){try{const o=JSON.parse($('bk').value);if(!o.items||!o.baselines)throw 0;st=fix(o);save();banner('Restored');render()}catch(e){banner('That is not valid backup data',true)}}
+function exportData(){const t=$('bk');t.value=JSON.stringify(st,(k,v)=>k==='real'&&v?'~'+btoa(unescape(encodeURIComponent(v))):v);t.select();try{navigator.clipboard.writeText(t.value);banner('Copied to clipboard')}catch(e){banner('Select all and copy')}}
+function importData(){try{const o=JSON.parse($('bk').value);if(!o.items||!o.baselines)throw 0;for(const i of o.items)if(i.real&&i.real[0]==='~')i.real=decodeURIComponent(escape(atob(i.real.slice(1))));st=fix(o);save();banner('Restored');render()}catch(e){banner('That is not valid backup data',true)}}
 function resetAll(){if(confirm('Delete all logged exceptions and orders and go back to the 22 Nov counts?')){st=fix(JSON.parse(JSON.stringify(SEED)));save();banner('Reset');render()}}
 
 /* ---------- item sheet ---------- */
@@ -902,10 +935,10 @@ function openItem(id){
   const lo=lastOrderDate(it,r);
   let h='<div class="row"><h2 style="margin:0">'+it.name+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
    +'<div class="mute">'+esc(whyShow(it))+'</div>'
-   +'<div class="card"><div class="big">'+qtyTxt(it,r.total)+'</div><div class="mute">Morning '+(it.unit==='box'?'1 type':qtyTxt(it,it.am))+' · Evening '+(it.unit==='box'?'2 type':qtyTxt(it,it.pm))+' · pack '+it.pack+'</div>'
-   +'<div class="mute">'+(r.runOut?'Runs out '+nice(r.runOut)+' ('+r.daysLeft+' days)':'No run-out in the next 2 years')+(lo&&it.src==='pa'?' · order by '+nice(lo):'')+'</div></div>'
+   +(byDate(it)?'<div class="card"><div class="big">'+(cntSet(it)?unitTxt(it,orderHave(r)):'Count not set')+'</div><div class="mute">No daily dose · ordered every '+it.every+' days · '+nextTxt(it)+'</div></div>':'<div class="card"><div class="big">'+qtyTxt(it,r.total)+'</div><div class="mute">Morning '+(it.unit==='box'?'1 type':qtyTxt(it,it.am))+' · Evening '+(it.unit==='box'?'2 type':qtyTxt(it,it.pm))+' · pack '+it.pack+'</div>'
+   +'<div class="mute">'+(r.runOut?'Runs out '+nice(r.runOut)+' ('+r.daysLeft+' days)':'No run-out in the next 2 years')+(lo&&it.src==='pa'?' · order by '+nice(lo):'')+'</div></div>')
    +'<label>Recount: I actually have</label><input type="number" step="any" id="rc" inputmode="decimal"><button class="btn" onclick="quickRecount(\''+id+'\')">Save recount (UK)</button>'
-   +(it.src==='pa'?(()=>{const flagged=r.out||(r.daysLeft!==null&&r.daysLeft<=thr());let h2='<div class="card"><b>Order reminders</b>';
+   +(it.src==='pa'?(()=>{const flagged=dateDue(it)||r.out||(r.daysLeft!==null&&r.daysLeft<=thr());let h2='<div class="card"><b>Order reminders</b>';
       if(skipped(it))h2+='<div class="mute">Skipped until '+niceS(pd(it.skipUntil))+'. It comes back by itself, or if it gets very low.</div><button class="btn sec" onclick="unskipItem(\''+id+'\')">Stop skipping</button>';
       else if(flagged&&!it.onlyAsk)h2+='<div class="mute">This one needs ordering. Not yet?</div><label>Skip ordering for</label><select id="skd">'+SKIP_DAYS.map(d=>'<option value="'+d+'"'+(d===30?' selected':'')+'>'+d+' days</option>').join('')+'</select><button class="btn" onclick="skipItem(\''+id+'\')">Skip ordering</button>';
       else if(!it.onlyAsk)h2+='<div class="mute">Nothing to do yet. It will appear when it needs ordering.</div>';
@@ -922,12 +955,12 @@ function saveDoseOld(id){const it=st.items.find(i=>i.id===id);if(it.unit!=='box'
 let EF=null;
 function efRead(){
   if(!EF)return;const g=id=>{const e=document.getElementById(id);return e?e.value:''};
-  EF.name=g('ef_name');EF.am=g('ef_am');EF.pm=g('ef_pm');EF.pack=g('ef_pack');EF.issue=g('ef_issue');EF.next=g('ef_next');EF.why=g('ef_why');EF.start=g('ef_start');EF.days=g('ef_days');
+  if(!EF.hid)EF.name=g('ef_name');EF.nick=g('ef_nick');EF.every=g('ef_every');EF.am=g('ef_am');EF.pm=g('ef_pm');EF.pack=g('ef_pack');EF.issue=g('ef_issue');EF.next=g('ef_next');EF.why=g('ef_why');EF.start=g('ef_start');EF.days=g('ef_days');
 }
 function editItem(id){
   const it=id?st.items.find(i=>i.id===id):null;
-  EF=it?{id,name:it.name,unit:it.unit,src:it.src,am:it.unit==='box'?'':it.am,pm:it.unit==='box'?'':it.pm,pack:it.pack,issue:it.issue||'',next:it.next||'',why:it.why||'',start:'',days:it.unit==='box'?Math.round(1/((it.am||0)+(it.pm||0))):30}
-     :{id:null,name:'',unit:'tablet',src:'pa',am:1,pm:0,pack:28,issue:'',next:'',why:'',start:'',days:30};
+  EF=it?{id,name:it.real||it.name,nick:it.real?it.name:'',hid:!!it.real,every:it.every||'',unit:it.unit,src:it.src,am:it.unit==='box'?'':it.am,pm:it.unit==='box'?'':it.pm,pack:it.pack,issue:it.issue||'',next:it.next||'',why:it.why||'',start:'',days:it.unit==='box'?Math.round(1/((it.am||0)+(it.pm||0))):30}
+     :{id:null,name:'',nick:'',hid:false,every:'',unit:'tablet',src:'pa',am:1,pm:0,pack:28,issue:'',next:'',why:'',start:'',days:30};
   efDraw();
 }
 function efSet(k,v){efRead();EF[k]=v;efDraw()}
@@ -935,13 +968,14 @@ function efDraw(){
   const E=EF,seg=(k,opts)=>'<div class="seg">'+opts.map(o=>'<button class="'+(E[k]===o[0]?'on':'')+'" onclick="efSet(\''+k+'\',\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div>';
   const inp=(id,l,v,ph,type)=>'<label>'+l+'</label><input id="'+id+'" type="'+(type||'text')+'" '+(type==='number'?'step="any" inputmode="decimal" ':'')+'value="'+esc(v)+'" placeholder="'+(ph||'')+'">';
   let h='<div class="row"><h2 style="margin:0">'+(E.id?'Edit tablet':'Add a tablet')+'</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
-   +inp('ef_name','Name and strength',E.name,'tablet name and strength')
-   +'<label>Type</label>'+seg('unit',[['tablet','Tablet'],['capsule','Capsule'],['ml','Liquid (ml)'],['box','Boxes']])
+   +(E.hid?'<label>Real name</label><button class="btn sec" style="margin-top:0" onclick="efRead();EF.hid=false;efDraw()">Show real name</button>':inp('ef_name','Name and strength (as in Patient Access)',E.name,'tablet name and strength'))
+   +inp('ef_nick','Show as (nickname, optional)',E.nick,'e.g. Evening one')+'<div class="mute" style="margin-top:4px">With a nickname, only the nickname shows in this app, its reminders and calendar entries, and on your other devices. The real name is kept to find it in Patient Access, whose own pages still show it.</div>'
+   +'<label>Type</label>'+seg('unit',[['tablet','Tablet'],['capsule','Capsule'],['ml','Liquid (ml)'],['injection','Injection'],['box','Boxes']])
    +(E.unit==='box'?inp('ef_days','Days one box lasts',E.days,'30','number'):'<div class="grid2"><div>'+inp('ef_am','Morning dose (how many)',E.am,'0','number')+'</div><div>'+inp('ef_pm','Evening dose (how many)',E.pm,'0','number')+'</div></div>')
    +inp('ef_pack',E.unit==='box'?'One box (leave 1)':'Box or bottle size (what + 1 box adds)',E.pack,'28','number')
    +'<label>Where does it come from?</label>'+seg('src',[['pa','Prescription'],['diab','Bought in the UK'],['fv','Bought abroad']])
-   +(E.src==='pa'?'<div class="grid2"><div>'+inp('ef_issue','Usual amount ordered',E.issue,'e.g. 84','number')+'</div><div>'+inp('ef_next','Next issue date',E.next,'','date')+'</div></div>':'')
-   +inp('ef_why','What it is for (your doctor can see this list)',E.why,'e.g. cholesterol')+'<button class="btn sec" onclick="whySuggest()">Suggest what it is for</button>'
+   +(E.src==='pa'?'<div class="grid2"><div>'+inp('ef_issue','Usual amount ordered',E.issue,'e.g. 84','number')+'</div><div>'+inp('ef_next','Next issue date',E.next,'','date')+'</div></div>'+(E.unit==='box'?'':inp('ef_every','No daily dose? Remind me to order every (days)',E.every,'e.g. 28','number')):'')
+   +inp('ef_why','What it is for (your doctor can see this list)',E.why,'e.g. cholesterol')+(E.nick?'':'<button class="btn sec" onclick="whySuggest()">Suggest what it is for</button>')
    +(E.id?'':inp('ef_start','How many do you have now?',E.start,'e.g. 56','number'))
    +'<button class="btn" onclick="efSave()">Save</button>'+(E.id?'<button class="btn sec" onclick="efDelete()">Delete this tablet</button>':'');
   document.getElementById('sheetBody').innerHTML=h;document.getElementById('sheet').className='sheet show';
@@ -949,19 +983,22 @@ function efDraw(){
 function efSave(){
   efRead();const E=EF;const name=(E.name||'').trim();
   if(!name)return banner('Type the tablet name',true);
+  const nick=(E.nick||'').trim(),shown=nick||name;
   const num=x=>{const v=parseFloat(x);return isNaN(v)?0:v};
   let am=num(E.am),pm=num(E.pm);
   if(E.unit==='box'){const d=num(E.days)||30;am=pm=1/(2*d)}
-  else if(!am&&!pm)return banner('Enter how many you take in the morning or evening',true);
+  else if(!am&&!pm&&!(E.src==='pa'&&parseFloat(E.every)>0))return banner('Enter how many you take in the morning or evening, or how often to order it',true);
   const pack=num(E.pack)||1;
   let it=E.id?st.items.find(i=>i.id===E.id):null;
   if(!it){
-    let id=slug(name),n=2;while(st.items.some(i=>i.id===id))id=slug(name)+(n++);
+    let id=slug(shown),n=2;while(st.items.some(i=>i.id===id))id=slug(shown)+(n++);
     it={id,from:lts(new Date())};st.items.push(it);st.baselines[id]=0;
-    if(num(E.start)>0)st.events.push({id:uid(),type:'recount',item:id,loc:'uk',qty:num(E.start),at:lts(new Date())});
+    if(num(E.start)>0||(E.start!==''&&num(E.every)>0))st.events.push({id:uid(),type:'recount',item:id,loc:'uk',qty:num(E.start),at:lts(new Date())});
   }
-  Object.assign(it,{name,unit:E.unit,am,pm,pack,src:E.src,issue:num(E.issue),next:E.next||'',why:E.why||''});
-  save();closeSheet();banner('Saved: '+name);render();
+  if(nick&&nick!==name){it.real=name;if(E.why===whyHint(name))E.why=''}else delete it.real;
+  if(E.src==='pa'&&num(E.every)>0)it.every=num(E.every);else delete it.every;
+  Object.assign(it,{name:shown,unit:E.unit,am,pm,pack,src:E.src,issue:num(E.issue),next:E.next||'',why:E.why||''});
+  save();closeSheet();banner('Saved: '+shown);render();
 }
 function efDelete(){
   if(!confirm('Delete this tablet and its history from this list?'))return;
@@ -1045,7 +1082,7 @@ document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:tru
 document.addEventListener('touchend',e=>{if(tab!=='recv'||tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))rcGo(dx<0?1:-1)},{passive:true});
 
 /* ---------- CSV import / export ---------- */
-const CSVCOLS=['name','unit','morning','evening','box_size','source','stock_now','stock_24b','order_qty','next_issue','days_per_box','note'];
+const CSVCOLS=['name','unit','morning','evening','box_size','source','stock_now','stock_24b','order_qty','next_issue','days_per_box','note','order_every'];
 const SRC={prescription:'pa','supplement-uk':'diab','supplement-spain':'fv'};
 const SRCR={pa:'prescription',diab:'supplement-uk',fv:'supplement-spain'};
 function parseCSV(t){
@@ -1085,6 +1122,7 @@ function importCSV(text){
     if(vals.order_qty!==null)it.issue=vals.order_qty;
     if(g('next_issue'))it.next=g('next_issue');
     if(g('note'))it.why=g('note');
+    if(parseFloat(g('order_every'))>0)it.every=parseFloat(g('order_every'));
     if(vals.stock_now!==null){st.events.push({id:uid(),type:'recount',item:it.id,loc:'uk',qty:vals.stock_now,at:now});cnt++}
     if(vals.stock_24b!==null){st.events.push({id:uid(),type:'recount',item:it.id,loc:'fv',qty:vals.stock_24b,at:now});cnt++}
   }
@@ -1100,7 +1138,7 @@ function exportCSV(){
   for(const it of st.items){
     const r=sim(it,now);const box=it.unit==='box';
     const rd=x=>Math.round(x*100)/100;
-    lines.push([it.name,it.unit,box?'':it.am,box?'':it.pm,it.pack,SRCR[it.src]||'prescription',rd(r.uk),rd(r.fv),it.issue,it.next,box?rd(1/((it.am||0)+(it.pm||0))):'',it.why].map(v=>q(String(v))).join(','));
+    lines.push([it.name,it.unit,box?'':it.am,box?'':it.pm,it.pack,SRCR[it.src]||'prescription',rd(r.uk),rd(r.fv),it.issue,it.next,box?rd(1/((it.am||0)+(it.pm||0))):'',it.why,it.every||''].map(v=>q(String(v))).join(','));
   }
   const ta=$('csvt');ta.value=lines.join('\n');ta.select();
   try{navigator.clipboard.writeText(ta.value);banner('CSV copied to clipboard')}catch(e){banner('Select all and copy')}
@@ -1315,7 +1353,7 @@ function vWelcome(){
 function rejectAlerts(){const lim=ymd(addD(new Date(),-45));const out=[];for(const o of st.orders){if(o.status!=='rejected'||o.ack||(o.date||'')<lim)continue;const it=st.items.find(i=>i.id===o.item);if(!it)continue;
   out.push({lvl:'bad',t:'Rejected by your GP: '+it.name.replace(/ \(.*/,''),m:'In the order of '+niceS(pd(o.date))+'. Patient Access gives no reason. '+(it.next&&it.next>o.date?'It was probably asked for too early: the next issue date is '+niceS(pd(it.next))+'. ':'')+'If you need it now, contact the surgery.',item:it.id,sort:-50,ack:o.id})}return out}
 function ackOrder(id){const o=st.orders.find(x=>x.id===id);if(o){o.ack=Date.now();save();banner('OK, noted');render(true)}}
-function stockAlert(){return stockDue()?[{lvl:'warn',t:'Stock check due',m:'Count your tablets in the Check tab, so the numbers stay right.',sort:900}]:[]}
+function stockAlert(){return stockDue()?[{lvl:'warn',t:'Stock check due',m:'Count your tablets with the menu button (top right), Check my stock, so the numbers stay right.',sort:900}]:[]}
 function allAlerts(now,mine){
   const multi=PR.list.length>1,me=activeP();
   let out=mine.concat(stashAlerts(new Date()),colAlert(),pbAlert(),rejectAlerts(),stockAlert()).map(a=>({...a,who:multi&&me?me.name:''}));
@@ -1337,13 +1375,14 @@ function vAlerts(A){
 function render(keepScroll){
   const now=new Date();
   if(SOS_MODE){renderSos();return}
-  if(!PR.list.length){chips();document.getElementById('nav').innerHTML='';$('main').innerHTML=vWelcome();subLine();return}
+  if(!PR.list.length){chips();$('menub').hidden=true;document.getElementById('nav').innerHTML='';$('main').innerHTML=vWelcome();subLine();return}
   const {A,R}=computeAlerts(now);
   const ALL=allAlerts(now,A);
   subLine();chips();
   const nBad=ALL.filter(a=>a.lvl==='bad').length;
-  const tabs=[['home','⌂','Home'],['stock','▤','Stock'],['alerts','⚠','Alerts'+(nBad?'<span class="dot">'+nBad+'</span>':'')],['recv','⬇','Receive'],['log','✎','Log'],['orders','✚','Orders'],['check','✓','Check'+(stockDue()?'<span class="dot">!</span>':'')],['set','⚙','Settings']];
-  $('nav').innerHTML=tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="ic">'+t[1]+'</span>'+t[2]+'</button>').join('');
+  const tabs=[['home','⌂','Home'],['stock','▤','Stock'],['alerts','⚠','Alerts',nBad],['recv','⬇','Receive'],['orders','✚','Orders']];
+  $('nav').innerHTML=tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"'+(t[3]?' aria-label="'+t[2]+', '+t[3]+' need you"':'')+'><span class="ic">'+t[1]+(t[3]?'<span class="dot">'+(t[3]>99?'99+':t[3])+'</span>':'')+'</span><span class="tl">'+t[2]+'</span></button>').join('');
+  menuDraw();
   $('main').innerHTML=({stock:vStock,alerts:()=>vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet,home:vHome,stash:vStash})[tab](A,R,now);
   if(tab==='log')logType();
   if(keepScroll!==true)window.scrollTo(0,0);
@@ -1503,7 +1542,7 @@ function sosHtml(S,p){
   if(sh.meds){
     const key=new Set(o.key||[]);
     const items=[...S.items].sort((a,b)=>(key.has(b.id)?1:0)-(key.has(a.id)?1:0));
-    if(items.length)h+='<div class="soslab" style="margin-top:14px">MEDICINES</div><div class="sosmeds">'+items.map(it=>'<div class="sosmed'+(key.has(it.id)?' key':'')+'"><b>'+(key.has(it.id)?'★ ':'')+esc(it.name)+'</b><span>'+esc(doseTxt(it))+(it.why?' · '+esc(it.why):'')+'</span></div>').join('')+'</div><div class="sosnote">From the daily schedule: not confirmed as taken.</div>';
+    if(items.length)h+='<div class="soslab" style="margin-top:14px">MEDICINES</div><div class="sosmeds">'+items.map(it=>'<div class="sosmed'+(key.has(it.id)?' key':'')+'"><b>'+(key.has(it.id)?'★ ':'')+esc(it.name)+'</b><span>'+(it.real?'Nickname: the real name is in the Tablets app · ':'')+esc(doseTxt(it))+(it.why?' · '+esc(it.why):'')+'</span></div>').join('')+'</div><div class="sosnote">From the daily schedule: not confirmed as taken.</div>';
   }
   if(sh.blood)h+=row('BLOOD TYPE',o.blood);
   if(sh.donor)h+=row('ORGAN DONOR',o.donor);
@@ -1538,7 +1577,7 @@ function sosPlain(S,p){
   if(sh.allergies&&o.allergies)L.push('ALLERGIES: '+o.allergies.replace(/\n/g,'; '));
   if(sh.warnings&&o.warnings)L.push('IMPORTANT: '+o.warnings.replace(/\n/g,'; '));
   if(sh.conditions&&o.conditions)L.push('CONDITIONS: '+o.conditions.replace(/\n/g,'; '));
-  if(sh.meds&&S.items.length)L.push('MEDICINES: '+S.items.map(i=>i.name.replace(/ \(.*/,'')+' ('+doseTxt(i)+')').join('; '));
+  if(sh.meds&&S.items.length)L.push('MEDICINES: '+S.items.map(i=>i.name.replace(/ \(.*/,'')+' ('+(i.real?'nickname, ':'')+doseTxt(i)+')').join('; '));
   if(sh.contacts){const cs=(o.contacts||[]).filter(c=>c.name||c.phone);if(cs.length)L.push('CONTACTS: '+cs.map(c=>c.name+(c.rel?' ('+c.rel+')':'')+' '+c.phone).join('; '))}
   if(sh.blood&&o.blood)L.push('BLOOD TYPE: '+o.blood);
   if(sh.gp){const g=o.gp||{};const gt=[g.name,g.surgery,g.phone].filter(Boolean).join(', ');if(gt)L.push('DOCTOR: '+gt)}
