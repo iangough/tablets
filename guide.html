@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icon-192.png">
 <title>Tablets Example Guide</title>
+<meta name="claude:search" content="A guide to the Tablets app, a medicine stock countdown and repeat prescription helper. It has step-by-step how-to sections, colourful flow diagrams and a working copy of the app to try. Also known as a medication tracker or pill counter guide.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
@@ -14,6 +15,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);pa
 header{padding:22px 0 10px}
 h1{font:700 30px/1.15 var(--head);margin:0 0 6px;text-wrap:balance}
 .lead{color:var(--mute);margin:0;max-width:60ch}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 6px}
+.glance button{all:unset;cursor:pointer;border-radius:14px;padding:12px 14px;color:#121826;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.glance button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.glance b{display:block;font:700 17px var(--head)}.glance span{font-size:13.5px;opacity:.85}
+.flowsec figure{scroll-margin-top:72px} /* tiles jump here; clears the sticky tab bar */
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;gap:6px;padding:10px 0;z-index:5;overflow-x:auto}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
 .tabs button{font:600 14px var(--font);padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -49,6 +55,13 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
 <header>
   <h1>Tablets</h1>
   <p class="lead">Counts down your tablets by itself, flags what to order, and checks every delivery against what the pharmacy gave you. Example version with made-up tablets.</p>
+  <div class="glance" aria-label="At a glance: tap one to see its flow">
+    <button type="button" data-flow="0" style="background:#81c784"><b>Every day</b><span>Nothing to do</span></button>
+    <button type="button" data-flow="1" style="background:#4fc3f7"><b>Ordering</b><span>Patient Access, then one tap</span></button>
+    <button type="button" data-flow="2" style="background:#ffd54f"><b>Pharmacy bag</b><span>+ 1 box per box</span></button>
+    <button type="button" data-flow="3" style="background:#ff8a65"><b>Trips</b><span>Order before you fly</span></button>
+    <button type="button" data-flow="4" style="background:#ce93d8"><b>Sharing</b><span>One PIN per list</span></button>
+  </div>
 </header>
 <div class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-t="did">Did you know?</button>
@@ -67,6 +80,7 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
   <h2>Every day</h2>
   <p>Nothing. The app assumes you take every morning and evening dose, and the stock falls on its own. Open it when you want to see how many days are left.</p>
   <div class="note good"><b>Colours on the Stock tab:</b> <span class="pill p-ok">green</span> plenty, <span class="pill p-warn">amber</span> order soon, red means order now. "Order by" is the last sensible day to ask Patient Access.</div>
+  <div class="note good"><b>The thin line on the Order tablets screen:</b> how many you have left, with the number beside it (a full line is one normal supply). <span class="pill p-ok">green</span> fine, <span class="pill p-warn">orange</span> getting close (21 days or less), red means order immediately (7 days or less, or run out), grey means nothing to order: already ordered, skipped, or "only when I ask".</div>
 
   <h2>Adding and changing tablets</h2>
   <p>On the Stock tab tap <b>＋ Add a tablet</b>. Fill in the name, tap the type (tablet, capsule, liquid, boxes), the morning and evening dose, the box size, where it comes from (prescription, bought in the UK, bought abroad) and how many you have now. Tap any tablet, then <b>Edit this tablet</b>, to change it or delete it. You can also import a CSV (see below).</p>
@@ -173,9 +187,9 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
     <li>Later release: rotate older tablets, which needs expiry dates.</li>
   </ul>
 <!-- flowkit:start --><style>
-.flowsec{--f-l1:#f3e3dc;--f-l2:#e4ecf3;--f-l3:#e1efe8;--f-a:#fff6f2;--f-b:#f2f7fb;--f-c:#f1faf6;--f-w:#fbf0d9;--f-warn:#8a5a00;--f-card:#ffffff;--f-rule:#d6d2cc;--f-muted:#5d6572;margin:40px 0 0;font-family:inherit}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .flowsec{--f-l1:#2b211d;--f-l2:#1b2530;--f-l3:#1a2a24;--f-a:#3a2a22;--f-b:#243242;--f-c:#21382f;--f-w:#3a2d10;--f-warn:#ebb85a;--f-card:#1c2128;--f-rule:#333a44;--f-muted:#9aa3b0}}
-:root[data-theme="dark"] .flowsec{--f-l1:#2b211d;--f-l2:#1b2530;--f-l3:#1a2a24;--f-a:#3a2a22;--f-b:#243242;--f-c:#21382f;--f-w:#3a2d10;--f-warn:#ebb85a;--f-card:#1c2128;--f-rule:#333a44;--f-muted:#9aa3b0}
+.flowsec{--f-l1:#fbe4d6;--f-l2:#dcebf9;--f-l3:#d8f1e4;--f-a:#c9622a;--f-b:#2f74b8;--f-c:#22865a;--f-w:#a27a14;--f-warn:#8a5a00;--f-card:#ffffff;--f-rule:#d6d2cc;--f-muted:#4b5563;margin:40px 0 0;font-family:inherit}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .flowsec{--f-l1:#3b2414;--f-l2:#132c47;--f-l3:#123a28;--f-a:#b0561f;--f-b:#2a6db0;--f-c:#22865a;--f-w:#9a7414;--f-warn:#ffcf6b;--f-card:#1c2128;--f-rule:#333a44;--f-muted:#d2d8e3}}
+:root[data-theme="dark"] .flowsec{--f-l1:#3b2414;--f-l2:#132c47;--f-l3:#123a28;--f-a:#b0561f;--f-b:#2a6db0;--f-c:#22865a;--f-w:#9a7414;--f-warn:#ffcf6b;--f-card:#1c2128;--f-rule:#333a44;--f-muted:#d2d8e3}
 .flowsec h2{margin:0 0 6px}
 .flowsec figure{margin:18px 0 0}
 .flowsec figure h3{font-size:1rem;margin:0 0 8px}
@@ -184,16 +198,16 @@ code{font:13px ui-monospace,Consolas,monospace;background:var(--accbg);padding:1
 .flowsec svg{display:block;min-width:720px;width:100%;height:auto;color:inherit}
 .flowsec .lane.l1{fill:var(--f-l1)}.flowsec .lane.l2{fill:var(--f-l2)}.flowsec .lane.l3{fill:var(--f-l3)}
 .flowsec .lanet{font:600 11px system-ui,sans-serif;letter-spacing:.08em;fill:var(--f-muted)}
-.flowsec .bx{stroke:currentColor;stroke-width:1.2;stroke-opacity:.55}
+.flowsec .bx{stroke:#ffffff;stroke-width:1.2;stroke-opacity:.4}   /* bright boxes with white text (Ian 1 Dec 2026: the more colourful the better) */
 .flowsec .bx.a{fill:var(--f-a)}.flowsec .bx.b{fill:var(--f-b)}.flowsec .bx.c{fill:var(--f-c)}.flowsec .bx.w{fill:var(--f-w);stroke-dasharray:5 4}
-.flowsec .bt{font:400 12.5px system-ui,sans-serif;fill:currentColor}.flowsec .bt.b{font-weight:600}
+.flowsec .bt{font:400 12.5px system-ui,sans-serif;fill:#ffffff}.flowsec .bt.b{font-weight:600}
 .flowsec .ar{fill:none;stroke:currentColor;stroke-width:1.6}.flowsec .ar.dash{stroke-dasharray:6 5;stroke:var(--f-warn)}
 .flowsec .al{font:500 11.5px system-ui,sans-serif;fill:var(--f-muted);paint-order:stroke;stroke:var(--f-card);stroke-width:4px;stroke-linejoin:round}
 .flowsec svg.v{min-width:0;max-width:680px;margin:0 auto}
 .flowsec .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
 .flowsec .fgrid figure{margin:18px 0 0}
 @media (min-width:1100px){.flowsec .fgrid.two{width:min(1440px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}
-</style><section class="flowsec"><h2>Process flow</h2><p>How the parts hand work to each other, as boxes and arrows.</p><div class="fgrid"><figure><h3>Counting, ordering and collecting</h3><div class="fscroll"><svg class="v" viewBox="0 0 645 432" role="img" aria-label="Tablets flow: the app counts down on the phone and syncs through the Synology; the laptop reads the counts, places the repeat request at Patient Access and records the order back; pharmacy texts and calendar entries stay on the phone" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tb1v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="189" height="360" rx="10"/><text class="lanet" x="98" y="24" text-anchor="middle">YOUR PHONE (Android</text><text class="lanet" x="98" y="38" text-anchor="middle">app; the web copy is</text><text class="lanet" x="98" y="52" text-anchor="middle">the same app)</text><rect class="lane l2" x="222" y="4" width="188" height="360" rx="10"/><text class="lanet" x="316" y="24" text-anchor="middle">YOUR SYNOLOGY (the</text><text class="lanet" x="316" y="38" text-anchor="middle">sync server)</text><rect class="lane l3" x="442" y="4" width="199" height="360" rx="10"/><text class="lanet" x="541" y="24" text-anchor="middle">THE LAPTOP</text><rect class="bx a" x="19" y="73" width="160" height="65" rx="9"/><text class="bt b" x="99" y="93.1" text-anchor="middle">Tablets app</text><text class="bt" x="99" y="109.1" text-anchor="middle">counts down by itself;</text><text class="bt" x="99" y="125.1" text-anchor="middle">you log exceptions</text><rect class="bx a" x="19" y="177" width="160" height="65" rx="9"/><text class="bt b" x="99" y="197.7" text-anchor="middle">Calendar entries</text><text class="bt" x="99" y="213.7" text-anchor="middle">order day, collect</text><text class="bt" x="99" y="229.7" text-anchor="middle">day, buy abroad</text><rect class="bx a" x="19" y="256" width="160" height="78" rx="9"/><text class="bt b" x="99" y="282.8" text-anchor="middle">Pharmacy text</text><text class="bt" x="99" y="298.8" text-anchor="middle">"ready to collect"</text><text class="bt" x="99" y="314.8" text-anchor="middle">(Android reads it)</text><rect class="bx b" x="236" y="177" width="160" height="148" rx="9"/><text class="bt b" x="316" y="223.5" text-anchor="middle">Sync server</text><text class="bt" x="316" y="239.5" text-anchor="middle">your list,</text><text class="bt" x="316" y="255.5" text-anchor="middle">PIN-protected, merges</text><text class="bt" x="316" y="271.5" text-anchor="middle">changes, each device</text><text class="bt" x="316" y="287.5" text-anchor="middle">also works offline</text><rect class="bx c" x="459" y="73" width="160" height="65" rx="9"/><text class="bt b" x="539" y="93.1" text-anchor="middle">Order Tablets window</text><text class="bt" x="539" y="109.1" text-anchor="middle">reads real counts,</text><text class="bt" x="539" y="125.1" text-anchor="middle">tick, Review, Send</text><rect class="bx c" x="459" y="181" width="160" height="65" rx="9"/><text class="bt b" x="539" y="201.1" text-anchor="middle">Order script</text><text class="bt" x="539" y="217.1" text-anchor="middle">signed-in Edge profile</text><text class="bt" x="539" y="233.1" text-anchor="middle">(you sign in once)</text><rect class="bx w" x="459" y="262" width="160" height="80" rx="9"/><text class="bt b" x="539" y="282.4" text-anchor="middle">Patient Access</text><text class="bt" x="539" y="298.4" text-anchor="middle">website: the repeat</text><text class="bt" x="539" y="314.4" text-anchor="middle">request goes to the</text><text class="bt" x="539" y="330.4" text-anchor="middle">surgery</text><path class="ar" d="M99 137 L99 177" marker-end="url(#tb1v)"/><path class="ar" d="M99 256 L99 242" marker-end="url(#tb1v)"/><path class="ar" d="M179 102 L207 102 L207 194 L236 194" marker-end="url(#tb1v)"/><path class="ar" d="M396 194 L426 194 L426 105 L459 105" marker-end="url(#tb1v)"/><path class="ar" d="M539 137 L539 181" marker-end="url(#tb1v)"/><path class="ar" d="M539 245 L539 262" marker-end="url(#tb1v)"/><path class="ar" d="M459 131 L450 131 L450 288 L396 288" marker-end="url(#tb1v)"/><text class="al" x="104" y="161" text-anchor="start">calendar</text><text class="al" x="104" y="253" text-anchor="start">ready</text><text class="al" x="212" y="152" text-anchor="start">sync</text><text class="al" x="431" y="154" text-anchor="start">real counts</text><text class="al" x="544" y="163" text-anchor="start">order</text><text class="al" x="544" y="260" text-anchor="start">places it</text><text class="al" x="445" y="166" text-anchor="end">order recorded</text><text class="al" x="322" y="378" text-anchor="middle">You then mark the order Approved or Rejected in the app (Orders tab). A rejection shows as a red</text><text class="al" x="322" y="394" text-anchor="middle">alert on the laptop and the phone.</text><text class="al" x="322" y="410" text-anchor="middle">No AI model is involved: the counting, alerts and ordering are plain code.</text></svg></div><figcaption>Everything lives on the phone and the Synology; the laptop is only needed for the order step. Pharmacy texts and calendar entries are Android features.</figcaption></figure></div></section><!-- flowkit:end -->
+</style><section class="flowsec"><h2>Process flow</h2><p>Five short flows, one job each; the whole picture comes last.</p><div class="fgrid two"><figure><h3>Every day: you do nothing</h3><div class="fscroll"><svg class="v" viewBox="0 0 615 431" role="img" aria-label="Every day: you take your doses, the app lowers the stock by itself and lists a tablet on Orders when 21 days are left; anything different goes in the Log tab." xmlns="http://www.w3.org/2000/svg"><defs><marker id="tbEveryv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="190" height="421" rx="10"/><text class="lanet" x="99" y="24" text-anchor="middle">YOU</text><rect class="lane l2" x="213" y="4" width="190" height="421" rx="10"/><text class="lanet" x="307" y="24" text-anchor="middle">THE TABLETS APP</text><rect class="lane l3" x="421" y="4" width="190" height="421" rx="10"/><text class="lanet" x="516" y="24" text-anchor="middle">IF SOMETHING CHANGED</text><rect class="bx a" x="20" y="45" width="160" height="58" rx="9"/><text class="bt b" x="100" y="69.7" text-anchor="middle">You take your doses</text><text class="bt" x="100" y="85.7" text-anchor="middle">morning and evening</text><rect class="bx b" x="228" y="143" width="160" height="64" rx="9"/><text class="bt b" x="308" y="162.6" text-anchor="middle">Stock falls by</text><text class="bt b" x="308" y="178.6" text-anchor="middle">itself</text><text class="bt" x="308" y="194.6" text-anchor="middle">no ticking needed</text><rect class="bx b" x="228" y="247" width="160" height="64" rx="9"/><text class="bt b" x="308" y="266.6" text-anchor="middle">21 days left?</text><text class="bt" x="308" y="282.6" text-anchor="middle">5 delivery + 14 + 2</text><text class="bt" x="308" y="298.6" text-anchor="middle">spare</text><rect class="bx b" x="228" y="351" width="160" height="58" rx="9"/><text class="bt b" x="308" y="375.5" text-anchor="middle">Shown on Orders</text><text class="bt" x="308" y="391.5" text-anchor="middle">and in Alerts</text><rect class="bx c" x="437" y="143" width="160" height="64" rx="9"/><text class="bt b" x="517" y="170.6" text-anchor="middle">Something different?</text><text class="bt" x="517" y="186.6" text-anchor="middle">missed, extra, recount</text><rect class="bx c" x="437" y="247" width="160" height="64" rx="9"/><text class="bt b" x="517" y="274.6" text-anchor="middle">Log tab</text><text class="bt" x="517" y="290.6" text-anchor="middle">pick it, save</text><path class="ar" d="M100 103 L100 123 L308 123 L308 143" marker-end="url(#tbEveryv)"/><path class="ar" d="M308 207 L308 247" marker-end="url(#tbEveryv)"/><path class="ar" d="M308 311 L308 351" marker-end="url(#tbEveryv)"/><path class="ar" d="M517 207 L517 247" marker-end="url(#tbEveryv)"/><path class="ar" d="M437 279 L388 279" marker-end="url(#tbEveryv)"/><text class="al" data-a="2" x="313" y="335" text-anchor="start">yes</text><text class="al" data-a="4" x="413" y="273" text-anchor="middle">count fixed</text></svg></div><figcaption>The app assumes every dose is taken. Only tell it when something is different.</figcaption></figure><figure><h3>Ordering a repeat</h3><div class="fscroll"><svg class="v" viewBox="0 0 615 419" role="img" aria-label="Ordering: the Orders tab shows what is due, you order on Patient Access and tap I ordered it; the surgery approves or rejects; the pharmacy texts when it is ready and the phone marks it." xmlns="http://www.w3.org/2000/svg"><defs><marker id="tbOrderv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="190" height="409" rx="10"/><text class="lanet" x="99" y="24" text-anchor="middle">TABLETS APP</text><rect class="lane l2" x="213" y="4" width="190" height="409" rx="10"/><text class="lanet" x="307" y="24" text-anchor="middle">YOU</text><rect class="lane l3" x="421" y="4" width="190" height="409" rx="10"/><text class="lanet" x="516" y="24" text-anchor="middle">SURGERY AND PHARMACY</text><rect class="bx a" x="20" y="45" width="160" height="58" rx="9"/><text class="bt b" x="100" y="69.7" text-anchor="middle">Orders tab</text><text class="bt" x="100" y="85.7" text-anchor="middle">what is due now</text><rect class="bx b" x="228" y="143" width="160" height="58" rx="9"/><text class="bt b" x="308" y="167.5" text-anchor="middle">You order it</text><text class="bt" x="308" y="183.5" text-anchor="middle">Patient Access website</text><rect class="bx a" x="20" y="240" width="160" height="58" rx="9"/><text class="bt b" x="100" y="265.3" text-anchor="middle">Tap "I ordered it"</text><text class="bt" x="100" y="281.3" text-anchor="middle">order recorded</text><rect class="bx c" x="437" y="240" width="160" height="58" rx="9"/><text class="bt b" x="517" y="265.3" text-anchor="middle">Surgery decides</text><text class="bt" x="517" y="281.3" text-anchor="middle">approved or rejected</text><rect class="bx c" x="437" y="338" width="160" height="58" rx="9"/><text class="bt b" x="517" y="363.1" text-anchor="middle">Pharmacy texts</text><text class="bt" x="517" y="379.1" text-anchor="middle">"ready to collect"</text><rect class="bx a" x="20" y="338" width="160" height="58" rx="9"/><text class="bt b" x="100" y="363.1" text-anchor="middle">Marked ready</text><text class="bt" x="100" y="379.1" text-anchor="middle">calendar reminder</text><path class="ar" d="M100 103 L100 123 L308 123 L308 143" marker-end="url(#tbOrderv)"/><path class="ar" d="M308 200 L308 220 L100 220 L100 240" marker-end="url(#tbOrderv)"/><path class="ar" d="M308 200 L308 220 L517 220 L517 240" marker-end="url(#tbOrderv)"/><path class="ar" d="M517 298 L517 338" marker-end="url(#tbOrderv)"/><path class="ar" d="M437 367 L180 367" marker-end="url(#tbOrderv)"/><path class="ar dash" d="M437 269 L180 269" marker-end="url(#tbOrderv)"/><text class="al" data-a="2" x="413" y="214" text-anchor="middle">request</text><text class="al" data-a="3" x="522" y="322" text-anchor="start">approved</text><text class="al" data-a="4" x="308" y="361" text-anchor="middle">phone reads it</text><text class="al" data-a="5" x="308" y="263" text-anchor="middle">rejected: red alert</text></svg></div><figcaption>Order on Patient Access, tap I ordered it, the phone does the rest.</figcaption></figure><figure><h3>A bag from the pharmacy</h3><div class="fscroll"><svg class="v" viewBox="0 0 615 425" role="img" aria-label="A bag from the pharmacy: open Receive, tap + 1 box per box, the card shows what is still owed, save the receipt and the stock goes up." xmlns="http://www.w3.org/2000/svg"><defs><marker id="tbBagv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="190" height="415" rx="10"/><text class="lanet" x="99" y="24" text-anchor="middle">YOU</text><rect class="lane l2" x="213" y="4" width="190" height="415" rx="10"/><text class="lanet" x="307" y="24" text-anchor="middle">RECEIVE TAB</text><rect class="lane l3" x="421" y="4" width="190" height="415" rx="10"/><text class="lanet" x="516" y="24" text-anchor="middle">RESULT</text><rect class="bx a" x="20" y="45" width="160" height="58" rx="9"/><text class="bt b" x="100" y="69.7" text-anchor="middle">Open Receive</text><text class="bt" x="100" y="85.7" text-anchor="middle">one tablet at a time</text><rect class="bx b" x="228" y="143" width="160" height="64" rx="9"/><text class="bt b" x="308" y="162.6" text-anchor="middle">+ 1 box</text><text class="bt" x="308" y="178.6" text-anchor="middle">once per box in the</text><text class="bt" x="308" y="194.6" text-anchor="middle">bag</text><rect class="bx b" x="228" y="247" width="160" height="58" rx="9"/><text class="bt b" x="308" y="271.5" text-anchor="middle">Ordered vs received</text><text class="bt" x="308" y="287.5" text-anchor="middle">"still owed 15"</text><rect class="bx b" x="228" y="344" width="160" height="58" rx="9"/><text class="bt b" x="308" y="369.3" text-anchor="middle">Save receipt</text><text class="bt" x="308" y="385.3" text-anchor="middle">last page lists all</text><rect class="bx c" x="437" y="344" width="160" height="58" rx="9"/><text class="bt b" x="517" y="369.3" text-anchor="middle">Stock goes up</text><text class="bt" x="517" y="385.3" text-anchor="middle">order complete</text><rect class="bx c" x="437" y="143" width="160" height="64" rx="9"/><text class="bt b" x="517" y="162.6" text-anchor="middle">Part box?</text><text class="bt" x="517" y="178.6" text-anchor="middle">− and + move one</text><text class="bt" x="517" y="194.6" text-anchor="middle">tablet</text><path class="ar" d="M100 103 L100 123 L308 123 L308 143" marker-end="url(#tbBagv)"/><path class="ar" d="M308 207 L308 247" marker-end="url(#tbBagv)"/><path class="ar" d="M308 304 L308 344" marker-end="url(#tbBagv)"/><path class="ar" d="M388 373 L437 373" marker-end="url(#tbBagv)"/><path class="ar" d="M437 175 L388 175" marker-end="url(#tbBagv)"/><text class="al" data-a="2" x="313" y="328" text-anchor="start">Next</text></svg></div><figcaption>One tap per box. It tells you what is still owed.</figcaption></figure><figure><h3>Trips away</h3><div class="fscroll"><svg class="v" viewBox="0 0 615 425" role="img" aria-label="Trips away: add your dates, the app checks each tablet against the days away and Alerts shows what would run low, so you order and collect first." xmlns="http://www.w3.org/2000/svg"><defs><marker id="tbTripsv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="190" height="415" rx="10"/><text class="lanet" x="99" y="24" text-anchor="middle">YOU</text><rect class="lane l2" x="213" y="4" width="190" height="415" rx="10"/><text class="lanet" x="307" y="24" text-anchor="middle">THE TABLETS APP</text><rect class="lane l3" x="421" y="4" width="190" height="415" rx="10"/><text class="lanet" x="516" y="24" text-anchor="middle">BEFORE YOU GO</text><rect class="bx a" x="20" y="45" width="160" height="58" rx="9"/><text class="bt b" x="100" y="69.7" text-anchor="middle">Add trip dates</text><text class="bt" x="100" y="85.7" text-anchor="middle">Settings, trips</text><rect class="bx b" x="228" y="143" width="160" height="58" rx="9"/><text class="bt b" x="308" y="167.5" text-anchor="middle">Checks each tablet</text><text class="bt" x="308" y="183.5" text-anchor="middle">against the days away</text><rect class="bx b" x="228" y="240" width="160" height="64" rx="9"/><text class="bt b" x="308" y="268.4" text-anchor="middle">Alerts: runs low</text><text class="bt" x="308" y="284.4" text-anchor="middle">while you are away</text><rect class="bx c" x="437" y="344" width="160" height="58" rx="9"/><text class="bt b" x="517" y="369.3" text-anchor="middle">Order and collect</text><text class="bt" x="517" y="385.3" text-anchor="middle">before you go</text><rect class="bx w" x="437" y="240" width="160" height="64" rx="9"/><text class="bt b" x="517" y="260.4" text-anchor="middle">Bought abroad?</text><text class="bt" x="517" y="276.4" text-anchor="middle">warned before you</text><text class="bt" x="517" y="292.4" text-anchor="middle">leave</text><path class="ar" d="M100 103 L100 123 L308 123 L308 143" marker-end="url(#tbTripsv)"/><path class="ar" d="M308 200 L308 240" marker-end="url(#tbTripsv)"/><path class="ar" d="M308 304 L308 324 L517 324 L517 344" marker-end="url(#tbTripsv)"/><path class="ar" d="M388 272 L437 272" marker-end="url(#tbTripsv)"/><text class="al" data-a="2" x="413" y="318" text-anchor="middle">14 days ahead</text></svg></div><figcaption>Order and collect before you travel.</figcaption></figure><figure><h3>Sharing with PINs</h3><div class="fscroll"><svg class="v" viewBox="0 0 615 419" role="img" aria-label="Sharing: each list has its own PIN; give it to your partner, who opens your list in Settings; both phones show alerts from both lists and a name chip switches between them." xmlns="http://www.w3.org/2000/svg"><defs><marker id="tbSharev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="190" height="409" rx="10"/><text class="lanet" x="99" y="24" text-anchor="middle">YOU</text><rect class="lane l2" x="213" y="4" width="190" height="409" rx="10"/><text class="lanet" x="307" y="24" text-anchor="middle">YOUR PARTNER</text><rect class="lane l3" x="421" y="4" width="190" height="409" rx="10"/><text class="lanet" x="516" y="24" text-anchor="middle">BOTH PHONES</text><rect class="bx a" x="20" y="45" width="160" height="58" rx="9"/><text class="bt b" x="100" y="69.7" text-anchor="middle">Your list</text><text class="bt" x="100" y="85.7" text-anchor="middle">your own 4-digit PIN</text><rect class="bx a" x="20" y="143" width="160" height="58" rx="9"/><text class="bt b" x="100" y="167.5" text-anchor="middle">Give the PIN</text><text class="bt" x="100" y="183.5" text-anchor="middle">to your partner</text><rect class="bx b" x="228" y="240" width="160" height="58" rx="9"/><text class="bt b" x="308" y="265.3" text-anchor="middle">Open another list</text><text class="bt" x="308" y="281.3" text-anchor="middle">Settings, type the PIN</text><rect class="bx c" x="437" y="240" width="160" height="58" rx="9"/><text class="bt b" x="517" y="265.3" text-anchor="middle">Alerts from both</text><text class="bt" x="517" y="281.3" text-anchor="middle">with each name</text><rect class="bx c" x="437" y="338" width="160" height="58" rx="9"/><text class="bt b" x="517" y="363.1" text-anchor="middle">Name chip</text><text class="bt" x="517" y="379.1" text-anchor="middle">switches lists</text><path class="ar" d="M100 103 L100 143" marker-end="url(#tbSharev)"/><path class="ar" d="M100 200 L100 220 L308 220 L308 240" marker-end="url(#tbSharev)"/><path class="ar" d="M388 269 L437 269" marker-end="url(#tbSharev)"/><path class="ar" d="M517 298 L517 338" marker-end="url(#tbSharev)"/></svg></div><figcaption>Lost a phone? Settings, Devices: remove it, then change the PIN.</figcaption></figure><figure><h3>The whole picture: counting, ordering and collecting</h3><div class="fscroll"><svg class="v" viewBox="0 0 645 432" role="img" aria-label="Tablets flow: the app counts down on the phone and syncs through the Synology; the laptop reads the counts, places the repeat request at Patient Access and records the order back; pharmacy texts and calendar entries stay on the phone" xmlns="http://www.w3.org/2000/svg"><defs><marker id="tb1v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><rect class="lane l1" x="4" y="4" width="189" height="360" rx="10"/><text class="lanet" x="98" y="24" text-anchor="middle">YOUR PHONE (Android</text><text class="lanet" x="98" y="38" text-anchor="middle">app; the web copy is</text><text class="lanet" x="98" y="52" text-anchor="middle">the same app)</text><rect class="lane l2" x="222" y="4" width="188" height="360" rx="10"/><text class="lanet" x="316" y="24" text-anchor="middle">YOUR SYNOLOGY (the</text><text class="lanet" x="316" y="38" text-anchor="middle">sync server)</text><rect class="lane l3" x="442" y="4" width="199" height="360" rx="10"/><text class="lanet" x="541" y="24" text-anchor="middle">THE LAPTOP</text><rect class="bx a" x="19" y="73" width="160" height="65" rx="9"/><text class="bt b" x="99" y="93.1" text-anchor="middle">Tablets app</text><text class="bt" x="99" y="109.1" text-anchor="middle">counts down by itself;</text><text class="bt" x="99" y="125.1" text-anchor="middle">you log exceptions</text><rect class="bx a" x="19" y="177" width="160" height="65" rx="9"/><text class="bt b" x="99" y="197.7" text-anchor="middle">Calendar entries</text><text class="bt" x="99" y="213.7" text-anchor="middle">order day, collect</text><text class="bt" x="99" y="229.7" text-anchor="middle">day, buy abroad</text><rect class="bx a" x="19" y="256" width="160" height="78" rx="9"/><text class="bt b" x="99" y="282.8" text-anchor="middle">Pharmacy text</text><text class="bt" x="99" y="298.8" text-anchor="middle">"ready to collect"</text><text class="bt" x="99" y="314.8" text-anchor="middle">(Android reads it)</text><rect class="bx b" x="236" y="177" width="160" height="148" rx="9"/><text class="bt b" x="316" y="223.5" text-anchor="middle">Sync server</text><text class="bt" x="316" y="239.5" text-anchor="middle">your list,</text><text class="bt" x="316" y="255.5" text-anchor="middle">PIN-protected, merges</text><text class="bt" x="316" y="271.5" text-anchor="middle">changes, each device</text><text class="bt" x="316" y="287.5" text-anchor="middle">also works offline</text><rect class="bx c" x="459" y="73" width="160" height="65" rx="9"/><text class="bt b" x="539" y="93.1" text-anchor="middle">Order Tablets window</text><text class="bt" x="539" y="109.1" text-anchor="middle">reads real counts,</text><text class="bt" x="539" y="125.1" text-anchor="middle">tick, Review, Send</text><rect class="bx c" x="459" y="181" width="160" height="65" rx="9"/><text class="bt b" x="539" y="201.1" text-anchor="middle">Order script</text><text class="bt" x="539" y="217.1" text-anchor="middle">signed-in Edge profile</text><text class="bt" x="539" y="233.1" text-anchor="middle">(you sign in once)</text><rect class="bx w" x="459" y="262" width="160" height="80" rx="9"/><text class="bt b" x="539" y="282.4" text-anchor="middle">Patient Access</text><text class="bt" x="539" y="298.4" text-anchor="middle">website: the repeat</text><text class="bt" x="539" y="314.4" text-anchor="middle">request goes to the</text><text class="bt" x="539" y="330.4" text-anchor="middle">surgery</text><path class="ar" d="M99 137 L99 177" marker-end="url(#tb1v)"/><path class="ar" d="M99 256 L99 242" marker-end="url(#tb1v)"/><path class="ar" d="M179 102 L207 102 L207 194 L236 194" marker-end="url(#tb1v)"/><path class="ar" d="M396 194 L426 194 L426 105 L459 105" marker-end="url(#tb1v)"/><path class="ar" d="M539 137 L539 181" marker-end="url(#tb1v)"/><path class="ar" d="M539 245 L539 262" marker-end="url(#tb1v)"/><path class="ar" d="M459 131 L450 131 L450 288 L396 288" marker-end="url(#tb1v)"/><text class="al" data-a="0" x="104" y="161" text-anchor="start">calendar</text><text class="al" data-a="1" x="104" y="253" text-anchor="start">ready</text><text class="al" data-a="2" x="212" y="152" text-anchor="start">sync</text><text class="al" data-a="3" x="431" y="154" text-anchor="start">real counts</text><text class="al" data-a="4" x="544" y="163" text-anchor="start">order</text><text class="al" data-a="5" x="544" y="260" text-anchor="start">places it</text><text class="al" data-a="6" x="445" y="166" text-anchor="end">order recorded</text><text class="al n" x="322" y="378" text-anchor="middle">You then mark the order Approved or Rejected in the app (Orders tab). A rejection shows as a red</text><text class="al n" x="322" y="394" text-anchor="middle">alert on the laptop and the phone.</text><text class="al n" x="322" y="410" text-anchor="middle">No AI model is involved: the counting, alerts and ordering are plain code.</text></svg></div><figcaption>Everything lives on the phone and the Synology; the laptop is only needed for the order step. Pharmacy texts and calendar entries are Android features.</figcaption></figure></div></section><!-- flowkit:end -->
 </section>
 
 <section id="try" hidden>
@@ -258,6 +272,7 @@ main{padding:0 16px}
 .mute{color:var(--mute);font-size:13px}
 .bar{height:8px;border-radius:5px;background:var(--line);margin:8px 0 6px;overflow:hidden}
 .bar&gt;i{display:block;height:100%;border-radius:5px}
+.oline{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line);overflow:hidden}.oline&gt;i{display:block;height:100%}.oline.out{height:7px;background:none;border:2px solid var(--bad)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650}
 .p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}
 .alert{border-left:5px solid var(--warn);background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -287,7 +302,7 @@ a.lnk{color:var(--acc);font-weight:600}
 &lt;/head&gt;
 &lt;body&gt;
 &lt;div id=&quot;banner&quot;&gt;&lt;/div&gt;
-&lt;header&gt;&lt;h1 style=&quot;display:flex;align-items:center;gap:8px&quot;&gt;&lt;svg width=&quot;26&quot; height=&quot;26&quot; viewBox=&quot;0 0 80 80&quot; aria-hidden=&quot;true&quot;&gt;&lt;g transform=&quot;rotate(-35 40 40)&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;22&quot; width=&quot;72&quot; height=&quot;36&quot; rx=&quot;18&quot; fill=&quot;#e4573d&quot;/&gt;&lt;path d=&quot;M40 22h18a18 18 0 0 1 0 36H40z&quot; fill=&quot;#2a6fdb&quot;/&gt;&lt;/g&gt;&lt;circle cx=&quot;40&quot; cy=&quot;40&quot; r=&quot;14&quot; fill=&quot;#fff&quot;/&gt;&lt;path d=&quot;M32 40l6 6 10-12&quot; fill=&quot;none&quot; stroke=&quot;#1f9d55&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;Tablets&lt;/h1&gt;&lt;div class=&quot;sub&quot; id=&quot;sub&quot;&gt;&lt;/div&gt;&lt;div id=&quot;chips&quot;&gt;&lt;/div&gt;&lt;div id=&quot;syncbar&quot; hidden&gt;&lt;/div&gt;&lt;/header&gt;&lt;div id=&quot;lock&quot; hidden&gt;&lt;/div&gt;
+&lt;header&gt;&lt;h1 style=&quot;display:flex;align-items:center;gap:8px&quot;&gt;&lt;svg width=&quot;26&quot; height=&quot;26&quot; viewBox=&quot;0 0 80 80&quot; aria-hidden=&quot;true&quot;&gt;&lt;g transform=&quot;rotate(-35 40 40)&quot;&gt;&lt;rect x=&quot;4&quot; y=&quot;22&quot; width=&quot;72&quot; height=&quot;36&quot; rx=&quot;18&quot; fill=&quot;#e4573d&quot;/&gt;&lt;path d=&quot;M40 22h18a18 18 0 0 1 0 36H40z&quot; fill=&quot;#2a6fdb&quot;/&gt;&lt;/g&gt;&lt;circle cx=&quot;40&quot; cy=&quot;40&quot; r=&quot;14&quot; fill=&quot;#fff&quot;/&gt;&lt;path d=&quot;M32 40l6 6 10-12&quot; fill=&quot;none&quot; stroke=&quot;#1f9d55&quot; stroke-width=&quot;5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;/svg&gt;Tablets&lt;span id=&quot;appver&quot; style=&quot;font-size:13px;font-weight:500;color:var(--mute);align-self:flex-end;margin-bottom:4px&quot;&gt;&lt;/span&gt;&lt;/h1&gt;&lt;div class=&quot;sub&quot; id=&quot;sub&quot;&gt;&lt;/div&gt;&lt;div id=&quot;chips&quot;&gt;&lt;/div&gt;&lt;div id=&quot;syncbar&quot; hidden&gt;&lt;/div&gt;&lt;/header&gt;&lt;div id=&quot;lock&quot; hidden&gt;&lt;/div&gt;
 &lt;main id=&quot;main&quot;&gt;&lt;/main&gt;
 &lt;nav id=&quot;nav&quot;&gt;&lt;/nav&gt;
 &lt;div id=&quot;wait&quot; hidden&gt;&lt;canvas id=&quot;wcv&quot; width=&quot;800&quot; height=&quot;600&quot; style=&quot;width:240px;height:180px&quot;&gt;&lt;/canvas&gt;&lt;div id=&quot;wtxt&quot;&gt;&lt;/div&gt;&lt;div id=&quot;wsec&quot;&gt;&lt;/div&gt;&lt;/div&gt;
@@ -295,7 +310,8 @@ a.lnk{color:var(--acc);font-weight:600}
 
 &lt;script&gt;window.__DEMO=1;
 &#x27;use strict&#x27;;
-const BUILD=&#x27;2026-11-23n&#x27;,APP_VER=&#x27;1.8.4&#x27;,APP_DATE=&#x27;23 November 2026&#x27;;
+const BUILD=&#x27;2026-12-15a&#x27;,APP_VER=&#x27;2.3.0&#x27;,APP_DATE=&#x27;15 December 2026&#x27;;
+document.getElementById(&#x27;appver&#x27;).textContent=&#x27;v&#x27;+APP_VER;
 const KEY=&#x27;tablets.v1&#x27;;
 const DAY=864e5;
 
@@ -320,7 +336,7 @@ const esc=s=&gt;String(s==null?&#x27;&#x27;:s).replace(/[&amp;&lt;&gt;&quot;&#x2
 const PKEY=&#x27;tablets.profiles.v2&#x27;;
 const stateKey=id=&gt;&#x27;tablets.p.&#x27;+id;
 const SOS_MODE=!!window.__SOS||location.hash===&#x27;#sos&#x27;;
-const EMPTY=(()=&gt;{const e=JSON.parse(JSON.stringify(SEED));Object.assign(e,{items:[],baselines:{},events:[],trips:[],orders:[],receipts:[],tomb:{},meta:{items:0,settings:0,trips:0,sos:0},baseAt:&#x27;NOW&#x27;});delete e.profileName;return e})();
+const EMPTY=(()=&gt;{const e=JSON.parse(JSON.stringify(SEED));e.settings=Object.assign({},e.settings,{pharmacies:[]});delete e.calDefault;Object.assign(e,{items:[],baselines:{},events:[],trips:[],orders:[],receipts:[],tomb:{},meta:{items:0,settings:0,trips:0,sos:0},baseAt:&#x27;NOW&#x27;});delete e.profileName;return e})();
 let PR=(()=&gt;{try{return JSON.parse(localStorage.getItem(PKEY))}catch(e){return null}})();
 const states={};
 function psave(){try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}}
@@ -390,7 +406,7 @@ function banner(msg,err){const b=document.getElementById(&#x27;banner&#x27;);b.t
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 const ymd=d=&gt;d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
 const lts=d=&gt;ymd(d)+&#x27;T&#x27;+pad(d.getHours())+&#x27;:&#x27;+pad(d.getMinutes())+&#x27;:&#x27;+pad(d.getSeconds());
-const pd=s=&gt;{const [y,m,d]=s.split(&#x27;-&#x27;).map(Number);return new Date(y,m-1,d)};
+const pd=s=&gt;{if(!s)return new Date(NaN);const [y,m,d]=String(s).split(&#x27;-&#x27;).map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=&gt;{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const sod=d=&gt;{const x=new Date(d);x.setHours(0,0,0,0);return x};
 const nice=d=&gt;d.toLocaleDateString(&#x27;en-GB&#x27;,{day:&#x27;numeric&#x27;,month:&#x27;short&#x27;,year:&#x27;numeric&#x27;});
@@ -422,13 +438,13 @@ function sim(it,now){
   }
   for(const p of pts){} // (sorted below with doses)
   let snap=null,runOut=null,short=false,shortNow=false;
-  const take=(loc,amt)=&gt;{ // returns true if fully covered
-    const other=loc===&#x27;uk&#x27;?&#x27;fv&#x27;:&#x27;uk&#x27;;
+  const take=(loc,amt)=&gt;{ // returns true if fully covered. The stash (&#x27;fv&#x27;) is never used unless switched on; when it runs dry the main supply takes over
     let need=amt;
     const a=Math.min(pools[loc],need);pools[loc]-=a;need-=a;
-    if(need&gt;1e-9){const b=Math.min(pools[other],need);pools[other]-=b;need-=b}
+    if(need&gt;1e-9&amp;&amp;loc===&#x27;fv&#x27;){const b=Math.min(pools.uk,need);pools.uk-=b;need-=b}
     return need&lt;=1e-9;
   };
+  const sw=st.events.filter(e=&gt;(e.type===&#x27;stash&#x27;||e.type===&#x27;stashoff&#x27;)&amp;&amp;e.at).map(e=&gt;({t:new Date(e.at),on:e.type===&#x27;stash&#x27;})).sort((a,b)=&gt;a.t-b.t);let si=0,son=false;
   const end=addD(now,900);
   for(let day=sod(t0);day&lt;=end&amp;&amp;!runOut;day=addD(day,1)){
     const ds=ymd(day);
@@ -446,11 +462,12 @@ function sim(it,now){
         const e=el.e;
         if(e.type===&#x27;recount&#x27;){pools[e.loc||&#x27;uk&#x27;]=e.qty;if(pools.uk+pools.fv&gt;1e-9)short=false}
         else if(e.type===&#x27;delivery&#x27;){pools[e.loc||&#x27;uk&#x27;]+=e.qty;if(pools.uk+pools.fv&gt;1e-9)short=false}
-        else if(e.type===&#x27;extra&#x27;){take(inFV(day,&#x27;am&#x27;)?&#x27;fv&#x27;:&#x27;uk&#x27;,e.qty)}
+        else if(e.type===&#x27;extra&#x27;){take(e.loc||&#x27;uk&#x27;,e.qty)}
         else if(e.type===&#x27;move&#x27;){const from=e.from||&#x27;uk&#x27;,to=from===&#x27;uk&#x27;?&#x27;fv&#x27;:&#x27;uk&#x27;;const q=Math.min(e.qty,pools[from]);pools[from]-=q;pools[to]+=q}
       }else{
         if(isPaused(it,ds)||isMissed(it,ds,el.slot))continue;
-        const ok=take(inFV(day,el.slot)?&#x27;fv&#x27;:&#x27;uk&#x27;,el.amt);
+        while(si&lt;sw.length&amp;&amp;sw[si].t&lt;=el.t){son=sw[si].on;si++}
+        const ok=take(son?&#x27;fv&#x27;:&#x27;uk&#x27;,el.amt);
         if(!ok){if(el.t&lt;=now){short=true;continue}runOut=el.t;break}
       }
     }
@@ -505,9 +522,9 @@ let SC=null;
 const stockEvery=()=&gt;{const v=(st.settings||{}).stockEvery;return v===undefined?3:v};
 function stockDueDate(){const last=(st.settings||{}).lastStockCheck;if(!last)return null;const d=pd(last);d.setMonth(d.getMonth()+stockEvery());return d}
 function stockDue(){if(!stockEvery())return false;const d=stockDueDate();return !d||d&lt;=new Date()}
-function scLoc(){const today=ymd(new Date());return (st.trips||[]).some(x=&gt;x.from&lt;=today&amp;&amp;today&lt;=x.to)?&#x27;fv&#x27;:&#x27;uk&#x27;}
-function scStart(){
-  const now=new Date(),loc=scLoc();SC={loc,rows:{}};
+function scLoc(){return &#x27;uk&#x27;}
+function scStart(where){
+  const now=new Date(),loc=where||scLoc();SC={loc,rows:{}};
   for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc===&#x27;fv&#x27;?r.fv:r.uk)||0)*10)/10);SC.rows[it.id]={exp,cnt:exp,ok:false}}
 }
 function scBump(id,d){const x=SC.rows[id];x.cnt=Math.max(0,Math.round((x.cnt+d)*10)/10);x.ok=true;render(true)}
@@ -517,14 +534,14 @@ function scSave(){
   const at=lts(new Date()),diffs=[];
   for(const it of st.items){const x=SC.rows[it.id];if(!x||!x.ok)continue;
     if(Math.abs(x.cnt-x.exp)&gt;0.001){st.events.push({id:uid(),type:&#x27;recount&#x27;,item:it.id,loc:SC.loc,qty:x.cnt,at});diffs.push(it.name.replace(/ \(.*/,&#x27;&#x27;)+&#x27; &#x27;+(x.cnt&gt;x.exp?&#x27;+&#x27;:&#x27;&#x27;)+(Math.round((x.cnt-x.exp)*10)/10))}}
-  st.settings.lastStockCheck=ymd(new Date());save();
+  if(SC.loc===&#x27;fv&#x27;)st.settings.lastStashCheck=ymd(new Date());else st.settings.lastStockCheck=ymd(new Date());save();
   const n=Object.values(SC.rows).filter(x=&gt;x.ok).length;SC=null;
   banner(diffs.length?(&#x27;Stock check saved. Different: &#x27;+diffs.join(&#x27;, &#x27;)):&#x27;Stock check saved: &#x27;+n+&#x27; checked, all as expected&#x27;);render();
 }
 function vCheck(){
   if(!SC)scStart();
   const last=(st.settings||{}).lastStockCheck,dd=stockDueDate();
-  let h=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2 style=&quot;margin-top:0&quot;&gt;Stock check&lt;/h2&gt;&lt;div class=&quot;mute&quot;&gt;Count what you have &#x27;+(SC.loc===&#x27;fv&#x27;?&#x27;at 24B&#x27;:&#x27;at home (UK)&#x27;)+&#x27;. Tap ✓ if it matches, or use − and + to correct it. &#x27;
+  let h=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2 style=&quot;margin-top:0&quot;&gt;Stock check&lt;/h2&gt;&lt;div class=&quot;mute&quot;&gt;&lt;div style=&quot;display:flex;gap:8px;margin:6px 0&quot;&gt;&lt;button class=&quot;btn sm&#x27;+(SC.loc===&#x27;fv&#x27;?&#x27; sec&#x27;:&#x27;&#x27;)+&#x27;&quot; onclick=&quot;SC=null;scStart(\&#x27;uk\&#x27;);render()&quot;&gt;My normal supply&lt;/button&gt;&lt;button class=&quot;btn sm&#x27;+(SC.loc===&#x27;fv&#x27;?&#x27;&#x27;:&#x27; sec&#x27;)+&#x27;&quot; onclick=&quot;SC=null;scStart(\&#x27;fv\&#x27;);render()&quot;&gt;24B emergency stash&lt;/button&gt;&lt;/div&gt;Count &#x27;+(SC.loc===&#x27;fv&#x27;?&#x27;the emergency stash at 24B&#x27;:&#x27;your normal supply (bottles and pillboxes)&#x27;)+&#x27;. Tap ✓ if it matches, or use − and + to correct it. &#x27;
    +(last?&#x27;Last check: &#x27;+niceS(pd(last))+&#x27;.&#x27;:&#x27;Never checked yet.&#x27;)+(stockEvery()?&#x27; Next one due: &#x27;+(dd?niceS(dd):&#x27;now&#x27;)+&#x27;.&#x27;:&#x27; Reminders are off (Settings).&#x27;)+&#x27;&lt;/div&gt;&#x27;
    +&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;scAll()&quot;&gt;Everything matches&lt;/button&gt;&lt;/div&gt;&#x27;;
   const items=[...st.items].sort((a,b)=&gt;(SC.rows[a.id].ok-SC.rows[b.id].ok)||a.name.localeCompare(b.name));
@@ -571,6 +588,317 @@ function tipCard(){
   if(PR.tips===false||PR.tipHidden===ymd(new Date()))return &#x27;&#x27;;
   const [a,b]=TIPS[tipIndex()];
   return &#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--acc);display:flex;gap:12px;align-items:flex-start&quot;&gt;&lt;div style=&quot;flex:none;width:34px;height:34px;border-radius:17px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800&quot;&gt;?&lt;/div&gt;&lt;div style=&quot;flex:1&quot;&gt;&lt;div class=&quot;mute&quot; style=&quot;font-size:12px;font-weight:700;letter-spacing:.04em&quot;&gt;DID YOU KNOW?&lt;/div&gt;&lt;b&gt;You can &#x27;+esc(a)+&#x27;.&lt;/b&gt;&lt;div class=&quot;mute&quot; style=&quot;margin-top:2px&quot;&gt;&#x27;+esc(b)+&#x27;&lt;/div&gt;&lt;div style=&quot;margin-top:8px;display:flex;gap:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; style=&quot;width:auto;margin:0&quot; onclick=&quot;tipNext()&quot;&gt;Next tip&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; style=&quot;width:auto;margin:0&quot; onclick=&quot;tipHide()&quot;&gt;Hide for today&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;&#x27;;
+}
+
+/* ---- guided ordering: works on every device (iPhone, iPad, Firefox, Android); the laptop/Android can do it automatically later ---- */
+let GO=null;
+const PA_URL=&#x27;https://app.patientaccess.com/prescriptions/medications&#x27;;
+function phName(cap){const ph=(st.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name);return ph?[ph.name,ph.town].filter(Boolean).join(&#x27;, &#x27;):(cap?&#x27;The pharmacy&#x27;:&#x27;your pharmacy&#x27;)}
+function paName(it){return it.name.replace(/ \(.*/,&#x27;&#x27;)}
+function orderCandidates(){
+  const now=new Date(),T=thr();
+  return st.items.filter(it=&gt;it.src===&#x27;pa&#x27;).map(it=&gt;{const r=sim(it,now);const open=st.orders.find(o=&gt;o.item===it.id&amp;&amp;isOpen(o));
+    const due=(r.out||(r.daysLeft!==null&amp;&amp;r.daysLeft&lt;=T))&amp;&amp;!open&amp;&amp;!it.onlyAsk&amp;&amp;!(skipped(it)&amp;&amp;!(r.out||(r.daysLeft!==null&amp;&amp;r.daysLeft&lt;=10)));
+    return {it,r,open,due,early:it.next&amp;&amp;it.next&gt;ymd(addD(now,7))}}).sort((a,b)=&gt;(b.due-a.due)||((a.r.daysLeft??9999)-(b.r.daysLeft??9999)));
+}
+/* the thin line on each Order tablets card. Display only: every figure comes from sim() and the reorder settings.
+   red = run out, or not enough left to cover a normal delivery (lead + margin); orange = inside the reorder limit thr(); green = fine;
+   grey = nothing to order (already ordered, skipped, &quot;only when I ask&quot;) or no daily dose. A full line = one normal supply (it.issue). */
+function orderHave(r){return stashOnNow()?r.total:r.uk}
+function unitTxt(it,q){const n=Math.round(q*10)/10,u=it.unit||&#x27;tablet&#x27;;return n+&#x27; &#x27;+(u===&#x27;ml&#x27;||n===1?u:u===&#x27;box&#x27;?&#x27;boxes&#x27;:u+&#x27;s&#x27;)}
+function orderLine(c){
+  const it=c.it,r=c.r,S=st.settings,q=orderHave(r),d=r.daysLeft,full=it.issue||it.pack||0,none=r.out||q&lt;=1e-9;
+  const quiet=!!c.open||it.onlyAsk||(skipped(it)&amp;&amp;!(d!==null&amp;&amp;d&lt;=10));
+  const cls=none?&#x27;out&#x27;:quiet||!r.perDay?&#x27;grey&#x27;:d!==null&amp;&amp;d&lt;=S.lead+S.margin?&#x27;bad&#x27;:d!==null&amp;&amp;d&lt;=thr()?&#x27;warn&#x27;:&#x27;ok&#x27;;
+  const txt=none?&#x27;You have run out&#x27;:unitTxt(it,q)+(!r.perDay?&#x27;, no daily dose&#x27;:d===null?&#x27;, plenty&#x27;:d&lt;1?&#x27;, less than a day left&#x27;:&#x27;, &#x27;+d+&#x27; day&#x27;+(d===1?&#x27;&#x27;:&#x27;s&#x27;)+&#x27; left&#x27;);
+  return {cls,txt,pct:none?0:full?Math.max(6,Math.min(100,q/full*100)):100};
+}
+function orderLineBar(l){return l.cls===&#x27;out&#x27;?&#x27;&lt;span class=&quot;oline out&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&#x27;:&#x27;&lt;span class=&quot;oline&quot; aria-hidden=&quot;true&quot;&gt;&lt;i style=&quot;width:&#x27;+l.pct.toFixed(1)+&#x27;%;background:var(--&#x27;+(l.cls===&#x27;grey&#x27;?&#x27;mute&#x27;:l.cls)+&#x27;)&quot;&gt;&lt;/i&gt;&lt;/span&gt;&#x27;}
+function orderStart(){helperCheck().then(()=&gt;{if(GO&amp;&amp;GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
+function orderTick(id,v){GO.tick[id]=v;}
+function orderNames(){return st.items.filter(it=&gt;GO.tick[it.id]).map(paName)}
+function orderCopy(){const txt=orderNames().join(&#x27;\n&#x27;);try{navigator.clipboard.writeText(txt).then(()=&gt;banner(&#x27;List copied&#x27;),()=&gt;banner(&#x27;Could not copy: write them down instead&#x27;,true))}catch(e){banner(&#x27;Could not copy&#x27;,true)}}
+function orderOpenPA(){GO.step=2;orderDraw();try{if(window.AndroidApp&amp;&amp;AndroidApp.openUrl)AndroidApp.openUrl(PA_URL);else window.open(PA_URL,&#x27;_blank&#x27;)}catch(e){location.href=PA_URL}}
+function orderDone(){
+  const d=new Date(),batch=&#x27;G&#x27;+Date.now(),ids=st.items.filter(it=&gt;GO.tick[it.id]).map(it=&gt;it.id);
+  if(!ids.length)return banner(&#x27;Nothing is ticked&#x27;,true);
+  const collect=ymd(addD(d,st.settings.lead||5)),T=thr();
+  let next=null,names=[];
+  for(const c of orderCandidates()){if(ids.includes(c.it.id)||c.open||c.it.onlyAsk||c.r.daysLeft===null)continue;const dd=Math.max(0,c.r.daysLeft-T);if(next===null||dd&lt;next){next=dd;names=[paName(c.it)]}else if(dd===next)names.push(paName(c.it))}
+  for(const id of ids){const it=st.items.find(i=&gt;i.id===id);st.orders.push({id:uid(),item:id,date:ymd(d),expected:collect,qty:it.issue||0,status:&#x27;requested&#x27;,batch,collectBy:collect,nextOn:next===null?&#x27;&#x27;:ymd(addD(d,next)),nextNames:names.join(&#x27;, &#x27;),from:&#x27;guided&#x27;})}
+  save();GO={step:3,ids,collect,next,names,batch};orderDraw();render(true);
+}
+function icsFor(){
+  const ph=(st.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(&#x27;, &#x27;):&#x27;&#x27;;
+  const f=d=&gt;d.replace(/-/g,&#x27;&#x27;),ev=(day,hh,title,desc)=&gt;&#x27;BEGIN:VEVENT\r\nUID:&#x27;+uid()+&#x27;@tablets\r\nDTSTAMP:&#x27;+new Date().toISOString().replace(/[-:]/g,&#x27;&#x27;).slice(0,15)+&#x27;Z\r\nDTSTART:&#x27;+f(day)+&#x27;T&#x27;+hh+&#x27;00\r\nDURATION:PT30M\r\nSUMMARY:&#x27;+title+&#x27;\r\nLOCATION:&#x27;+loc+&#x27;\r\nDESCRIPTION:&#x27;+desc+&#x27;\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:&#x27;+title+&#x27;\r\nEND:VALARM\r\nEND:VEVENT\r\n&#x27;;
+  let s=&#x27;BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Tablets//EN\r\n&#x27;+ev(GO.collect,&#x27;1000&#x27;,&#x27;Collect tablets&#x27;+(loc?&#x27;: &#x27;+loc:&#x27;&#x27;),&#x27;Ordered: &#x27;+GO.ids.map(id=&gt;paName(st.items.find(i=&gt;i.id===id))).join(&#x27;, &#x27;));
+  if(GO.next!==null)s+=ev(ymd(addD(new Date(),GO.next)),&#x27;0930&#x27;,&#x27;Order tablets (Patient Access)&#x27;,&#x27;Next to order: &#x27;+GO.names.join(&#x27;, &#x27;));
+  return s+&#x27;END:VCALENDAR\r\n&#x27;;
+}
+function orderCalendar(){try{const b=new Blob([icsFor()],{type:&#x27;text/calendar&#x27;}),a=document.createElement(&#x27;a&#x27;);a.href=URL.createObjectURL(b);a.download=&#x27;tablets-reminders.ics&#x27;;document.body.appendChild(a);a.click();setTimeout(()=&gt;{URL.revokeObjectURL(a.href);a.remove()},2000);banner(&#x27;Calendar file made: open it to add the reminders&#x27;)}catch(e){banner(&#x27;Could not make the calendar file&#x27;,true)}}
+function orderDraw(){
+  let h=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;Order tablets&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;;
+  if(GO.step===1){
+    const cs=orderCandidates();
+    h+=&#x27;&lt;div class=&quot;mute&quot;&gt;Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.&lt;/div&gt;&lt;div class=&quot;mute&quot; style=&quot;margin-top:4px&quot;&gt;The line shows what you have left: green = fine, orange = getting close, red = order immediately, grey = nothing to order.&lt;/div&gt;&#x27;;
+    for(const c of cs){const id=c.it.id,l=orderLine(c);h+=&#x27;&lt;label class=&quot;card&quot; style=&quot;position:relative;overflow:hidden;padding-bottom:17px;display:flex;gap:12px;align-items:flex-start;margin:8px 0&quot;&gt;&lt;input type=&quot;checkbox&quot; style=&quot;width:24px;height:24px;margin:2px 0 0&quot; &#x27;+(GO.tick[id]?&#x27;checked&#x27;:&#x27;&#x27;)+&#x27; onchange=&quot;orderTick(\&#x27;&#x27;+id+&#x27;\&#x27;,this.checked)&quot;&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;b&gt;&#x27;+esc(paName(c.it))+&#x27;&lt;/b&gt;&lt;span class=&quot;mute&quot; style=&quot;display:block&quot;&gt;&#x27;+(c.open?&#x27;Already ordered &#x27;+niceS(pd(c.open.date))+&#x27; · &#x27;:&#x27;&#x27;)+l.txt+(c.it.onlyAsk?&#x27; · only when I ask&#x27;:&#x27;&#x27;)+(whyShort(c.it)?&#x27; · &#x27;+esc(whyShort(c.it)):&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+(c.early?&#x27;&lt;span style=&quot;display:block;color:var(--warn);font-weight:600&quot;&gt;Too early? Next issue &#x27;+niceS(pd(c.it.next))+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&#x27;+orderLineBar(l)+&#x27;&lt;/label&gt;&#x27;}
+    const ANDR=!!(window.AndroidApp&amp;&amp;AndroidApp.paOrder);
+    h+=ANDR?&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;GO.step=\&#x27;andr\&#x27;;orderDraw()&quot;&gt;Order automatically&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access myself&lt;/button&gt;&#x27;:(HELPER?&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;autoStart()&quot;&gt;Order automatically&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access myself&lt;/button&gt;&#x27;:&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderCopy()&quot;&gt;Copy the list&lt;/button&gt;&lt;button class=&quot;btn&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access to order them&lt;/button&gt;&#x27;);
+  }else if(GO.step===&#x27;andr&#x27;){const n=orderNames();
+    h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Order &#x27;+n.length+&#x27; in Patient Access&lt;/b&gt;&lt;ul&gt;&#x27;+n.map(x=&gt;&#x27;&lt;li&gt;&#x27;+esc(x)+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&lt;div class=&quot;mute&quot;&gt;Patient Access opens inside Tablets. Sign in if asked (tick &quot;Remember me&quot; and &quot;Trust this device&quot;). The app ticks these for you; check the basket, then press the green &quot;Send the order now&quot; at the top.&lt;/div&gt;&lt;/div&gt;&#x27;
+     +&#x27;&lt;label&gt;Note for the surgery (optional)&lt;/label&gt;&lt;textarea id=&quot;go_note&quot; rows=&quot;3&quot; placeholder=&quot;Leave empty for a normal order&quot; style=&quot;width:100%&quot;&gt;&#x27;+esc(GO.note||&#x27;&#x27;)+&#x27;&lt;/textarea&gt;&lt;div class=&quot;mute&quot;&gt;Only medical information, e.g. &quot;My doctor asked me to take 2 a day&quot;. No thank-yous.&lt;/div&gt;&#x27;
+     +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;GO.step=\&#x27;andrwait\&#x27;;orderDraw();AndroidApp.paOrder(JSON.stringify(orderNames()),GO.note||\&#x27;\&#x27;)&quot;&gt;Open Patient Access in Tablets&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else if(GO.step===&#x27;andrwait&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Waiting for Patient Access&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Finish in the Patient Access screen. This page carries on by itself when you come back.&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;pollPa()&quot;&gt;I am back: check&lt;/button&gt;&#x27;;
+  }else if(GO.step===&#x27;a1&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;Checking your Patient Access sign-in...&lt;/div&gt;&#x27;;
+  }else if(GO.step===&#x27;login&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Sign in to Patient Access&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Patient Access signs you out after about 30 minutes. Press the button: an Edge window opens. Sign in there (tick &quot;Remember me&quot; and &quot;Trust this device&quot;). It closes by itself when you are in.&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;autoLogin()&quot;&gt;Sign in to Patient Access&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else if(GO.step===&#x27;login2&#x27;){h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Waiting for you to sign in&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Sign in in the Edge window (with your 6-digit code if asked). This screen carries on by itself.&lt;/div&gt;&lt;/div&gt;&#x27;;
+  }else if(GO.step===&#x27;a2&#x27;){const p=GO.prep||{};const miss=st.items.filter(it=&gt;GO.tick[it.id]).map(paName).filter(n=&gt;!(p.found||[]).some(f=&gt;f.toLowerCase().includes(n.split(&#x27; &#x27;)[0].toLowerCase())));
+    h+=&#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--warn)&quot;&gt;&lt;b&gt;Ready to send: &#x27;+(p.found||[]).length+&#x27;&lt;/b&gt; &lt;span class=&quot;pill p-warn&quot;&gt;Not sent yet&lt;/span&gt;&lt;ul&gt;&#x27;+(p.found||[]).map(x=&gt;&#x27;&lt;li&gt;&#x27;+esc(x)+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&#x27;+(miss.length?&#x27;&lt;div style=&quot;color:var(--bad);font-weight:600&quot;&gt;Not found on your repeat list: &#x27;+esc(miss.join(&#x27;, &#x27;))+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+     +&#x27;&lt;label&gt;Note for the surgery (optional)&lt;/label&gt;&lt;textarea id=&quot;go_note&quot; rows=&quot;3&quot; placeholder=&quot;Leave empty for a normal order&quot; style=&quot;width:100%&quot;&gt;&#x27;+esc(GO.note||&#x27;&#x27;)+&#x27;&lt;/textarea&gt;&lt;div class=&quot;mute&quot;&gt;Only medical information, e.g. &quot;My doctor asked me to take 2 a day&quot;. No thank-yous: they slow the order down.&lt;/div&gt;&#x27;
+     +((p.found||[]).length?&#x27;&lt;button class=&quot;btn&quot; style=&quot;background:var(--ok)&quot; onclick=&quot;GO.note=$(\&#x27;go_note\&#x27;).value;autoSend()&quot;&gt;Send the order now&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;
+     +(p.shot?&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:12px&quot;&gt;What Patient Access shows right now:&lt;/div&gt;&lt;img src=&quot;&#x27;+p.shot+&#x27;&quot; style=&quot;width:100%;border:1px solid var(--line);border-radius:10px;margin-top:6px&quot;&gt;&#x27;:&#x27;&#x27;);
+  }else if(GO.step===&#x27;fail&#x27;){h+=&#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--bad)&quot;&gt;&lt;b style=&quot;color:var(--bad)&quot;&gt;NOT sent: nothing has gone to the surgery&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;&#x27;+esc(GO.fail||&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else if(GO.step===2){
+    const n=orderNames();
+    h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;In Patient Access:&lt;/b&gt; tick these, press Order, then Confirm.&lt;ul&gt;&#x27;+n.map(x=&gt;&#x27;&lt;li&gt;&#x27;+esc(x)+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&lt;/div&gt;&#x27;
+     +&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Did you order these?&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Untick anything you did not order.&lt;/div&gt;&#x27;
+     +st.items.filter(it=&gt;GO.tick[it.id]).map(it=&gt;&#x27;&lt;label style=&quot;display:flex;gap:10px;margin-top:8px;font-weight:600&quot;&gt;&lt;input type=&quot;checkbox&quot; style=&quot;width:22px;height:22px&quot; checked onchange=&quot;orderTick(\&#x27;&#x27;+it.id+&#x27;\&#x27;,this.checked)&quot;&gt;&#x27;+esc(paName(it))+&#x27;&lt;/label&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;
+     +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;orderDone()&quot;&gt;Yes, ordered&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderOpenPA()&quot;&gt;Open Patient Access again&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;GO.step=1;orderDraw()&quot;&gt;Back&lt;/button&gt;&#x27;;
+  }else{
+    const ph=(st.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name);
+    h+=&#x27;&lt;div class=&quot;card&quot; style=&quot;border-color:var(--ok)&quot;&gt;&lt;b&gt;✔ You ordered:&lt;/b&gt;&lt;ul&gt;&#x27;+GO.ids.map(id=&gt;&#x27;&lt;li&gt;&#x27;+esc(paName(st.items.find(i=&gt;i.id===id)))+&#x27;&lt;/li&gt;&#x27;).join(&#x27;&#x27;)+&#x27;&lt;/ul&gt;&lt;/div&gt;&#x27;
+     +&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Collect from &#x27;+esc(ph?ph.name:&#x27;your pharmacy&#x27;)+&#x27;&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Around &#x27;+niceS(pd(GO.collect))+&#x27; (about &#x27;+(st.settings.lead||5)+&#x27; days). The surgery checks it first, usually 2 to 3 working days.&lt;/div&gt;&lt;/div&gt;&#x27;
+     +(GO.next!==null?&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;No need to come back for &#x27;+GO.next+(GO.next===1?&#x27; day&#x27;:&#x27; days&#x27;)+&#x27;&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;&#x27;+niceS(addD(new Date(),GO.next))+&#x27;: next to order then: &#x27;+esc(GO.names.join(&#x27;, &#x27;))+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;:&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Nothing else needs ordering soon&lt;/b&gt;&lt;/div&gt;&#x27;)
+     +(window.AndroidApp?&#x27;&lt;div class=&quot;mute&quot;&gt;Calendar entries are added by the phone if &quot;After I order&quot; is on in Settings.&lt;/div&gt;&#x27;:&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;orderCalendar()&quot;&gt;Add to calendar&lt;/button&gt;&#x27;)
+     +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;If the surgery rejects one, open Orders and mark it &quot;Rejected&quot;.&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;closeSheet();go(\&#x27;orders\&#x27;)&quot;&gt;Done&lt;/button&gt;&#x27;;
+  }
+  $(&#x27;sheetBody&#x27;).innerHTML=h;$(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+
+/* ---- automatic ordering: the laptop&#x27;s Tablets Helper (127.0.0.1:8752); the Android app later ---- */
+const HELPER_URL=(location.port===&#x27;8752&#x27;&amp;&amp;/^(127\.0\.0\.1|localhost)$/.test(location.hostname))?&#x27;&#x27;:&#x27;http://127.0.0.1:8752&#x27;;
+let HELPER=null;
+async function helperCheck(){if(HELPER!==null)return HELPER;try{const c=new AbortController();setTimeout(()=&gt;c.abort(),900);const r=await fetch(HELPER_URL+&#x27;/ping&#x27;,{signal:c.signal});HELPER=r.ok}catch(e){HELPER=false}return HELPER}
+async function hcall(path,body,ms){const c=new AbortController();const tm=setTimeout(()=&gt;c.abort(),ms||200000);try{const r=await fetch(HELPER_URL+path,body?{method:&#x27;POST&#x27;,headers:{&#x27;Content-Type&#x27;:&#x27;application/json&#x27;},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});return await r.json()}finally{clearTimeout(tm)}}
+async function autoStart(){
+  GO.step=&#x27;a1&#x27;;orderDraw();waitOn(&#x27;Checking your Patient Access sign-in...&#x27;);
+  try{const s=await hcall(&#x27;/signed&#x27;);waitOff();if(!s.signed_in){GO.step=&#x27;login&#x27;;orderDraw();return}await autoPrepare()}catch(e){waitOff();banner(&#x27;The laptop helper did not answer: &#x27;+errTxt(e),true);GO.step=1;orderDraw()}
+}
+async function autoLogin(){
+  GO.step=&#x27;login2&#x27;;orderDraw();
+  try{const s=await hcall(&#x27;/login&#x27;,{},960000);if(s.signed_in){banner(&#x27;Signed in to Patient Access&#x27;);await autoPrepare()}else{banner(&#x27;Sign-in did not finish. Try again.&#x27;,true);GO.step=&#x27;login&#x27;;orderDraw()}}catch(e){banner(&#x27;Sign-in problem: &#x27;+errTxt(e),true);GO.step=&#x27;login&#x27;;orderDraw()}
+}
+async function autoPrepare(){
+  const names=st.items.filter(it=&gt;GO.tick[it.id]).map(paName);if(!names.length){banner(&#x27;Nothing is ticked&#x27;,true);GO.step=1;orderDraw();return}
+  waitOn(&#x27;Adding &#x27;+names.length+&#x27; to your order on Patient Access...&#x27;);
+  try{const r=await hcall(&#x27;/prepare&#x27;,{names});waitOff();if(r.signed_in===false){GO.step=&#x27;login&#x27;;orderDraw();return}GO.prep=r;GO.step=&#x27;a2&#x27;;orderDraw()}catch(e){waitOff();banner(&#x27;Could not prepare the order: &#x27;+errTxt(e),true);GO.step=1;orderDraw()}
+}
+async function autoSend(){
+  const names=st.items.filter(it=&gt;GO.tick[it.id]).map(paName),note=(($(&#x27;go_note&#x27;)||{}).value||&#x27;&#x27;).trim();
+  waitOn(&#x27;Sending your order to the surgery...&#x27;);
+  try{const r=await hcall(&#x27;/send&#x27;,{names,note});waitOff();
+    if(r.sent){banner(&#x27;Sent: Patient Access shows your order of today&#x27;);orderDone()}
+    else{GO.fail=r.why||&#x27;The order could not be confirmed.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}
+  }catch(e){waitOff();GO.fail=&#x27;No answer from the laptop helper (&#x27;+errTxt(e)+&#x27;). Check Patient Access before trying again, so it is not sent twice.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}
+}
+function pollPa(){if(!(window.AndroidApp&amp;&amp;AndroidApp.takePaResult))return;let r=null;try{const s=AndroidApp.takePaResult();r=s?JSON.parse(s):null}catch(e){}
+  if(!r||!GO)return;if(r.sent){banner(&#x27;Sent: Patient Access shows your order of today&#x27;);orderDone()}else{GO.fail=r.why||&#x27;Nothing was sent.&#x27;;GO.step=&#x27;fail&#x27;;orderDraw()}}
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden)setTimeout(pollPa,300)});
+/* read Patient Access statuses (approved / rejected) into this list when the laptop helper is there */
+async function helperStatuses(){
+  if(!(await helperCheck()))return;
+  try{const r=await hcall(&#x27;/orders&#x27;,null,150000);const o=r.orders;if(!o)return;let ch=false;
+    for(const oo of (o.recent||[o])){const m=/(\d+) (\w+) (\d{4})/.exec(oo.date||&#x27;&#x27;);if(!m)continue;const d=ymd(new Date(m[1]+&#x27; &#x27;+m[2]+&#x27; &#x27;+m[3]));
+      for(const mm of oo.meds||[]){const it=st.items.find(i=&gt;paName(i).split(&#x27; &#x27;)[0].toLowerCase()===mm.name.split(&#x27; &#x27;)[0].toLowerCase()||(i.name.toLowerCase().includes(&#x27;traj&#x27;+&#x27;enta&#x27;)&amp;&amp;/linagliptin/i.test(mm.name)));if(!it)continue;
+        const s=/reject/i.test(mm.status)?&#x27;rejected&#x27;:/approv/i.test(mm.status)?&#x27;approved&#x27;:&#x27;&#x27;;if(!s)continue;
+        const open=st.orders.filter(x=&gt;x.item===it.id&amp;&amp;isOpen(x)&amp;&amp;(x.date||&#x27;&#x27;)&lt;=d).sort((a,b)=&gt;(b.date||&#x27;&#x27;).localeCompare(a.date||&#x27;&#x27;))[0];
+        if(open&amp;&amp;open.status!==s){if(s===&#x27;rejected&#x27;||open.status===&#x27;requested&#x27;){open.status=s;ch=true}}
+        else if(!open&amp;&amp;s===&#x27;rejected&#x27;&amp;&amp;!st.orders.some(x=&gt;x.item===it.id&amp;&amp;x.status===&#x27;rejected&#x27;&amp;&amp;x.date===d)){st.orders.push({id:uid(),item:it.id,date:d,qty:it.issue||0,status:&#x27;rejected&#x27;,from:&#x27;patient-access&#x27;});ch=true}}}
+    if(ch){save();render(true)}}catch(e){}
+}
+
+/* ---- first-time setup for a new person ---- */
+let SU=null;
+function setupStart(){SU={step:1};setupDraw()}
+function setupDraw(){
+  const ph=(st.settings.pharmacies||[])[0]||{};let h=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;Set up (&#x27;+SU.step+&#x27; of 4)&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Later&lt;/button&gt;&lt;/div&gt;&#x27;;
+  if(SU.step===1)h+=&#x27;&lt;p&gt;Which pharmacy collects your prescriptions?&lt;/p&gt;&lt;label&gt;Pharmacy name&lt;/label&gt;&lt;input id=&quot;su_pn&quot; value=&quot;&#x27;+esc(ph.name||&#x27;&#x27;)+&#x27;&quot; placeholder=&quot;e.g. Boots&quot;&gt;&lt;label&gt;Town&lt;/label&gt;&lt;input id=&quot;su_pt&quot; value=&quot;&#x27;+esc(ph.town||&#x27;&#x27;)+&#x27;&quot;&gt;&lt;label&gt;Name their texts come from (optional)&lt;/label&gt;&lt;input id=&quot;su_ps&quot; value=&quot;&#x27;+esc(ph.sender||&#x27;&#x27;)+&#x27;&quot; placeholder=&quot;e.g. Boots&quot;&gt;&lt;button class=&quot;btn&quot; onclick=&quot;setupPharm()&quot;&gt;Next&lt;/button&gt;&#x27;;
+  else if(SU.step===2)h+=&#x27;&lt;p&gt;Now your tablets. Add them one by one, or import a list (CSV) if you have one.&lt;/p&gt;&lt;button class=&quot;btn&quot; onclick=&quot;closeSheet();editItem(null)&quot;&gt;Add a tablet&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;closeSheet();go(\&#x27;set\&#x27;)&quot;&gt;Import a list&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;SU.step=3;setupDraw()&quot;&gt;Next&lt;/button&gt;&#x27;;
+  else if(SU.step===3)h+=&#x27;&lt;p&gt;Show what each tablet is for (for example &quot;Heart&quot;)? Handy if a family member orders for you.&lt;/p&gt;&lt;button class=&quot;btn&quot; onclick=&quot;setOpt(\&#x27;showWhy\&#x27;,true);SU.step=4;setupDraw()&quot;&gt;Yes, show it&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;setOpt(\&#x27;showWhy\&#x27;,false);SU.step=4;setupDraw()&quot;&gt;No&lt;/button&gt;&#x27;;
+  else h+=&#x27;&lt;p&gt;Emergency information (Tablets SOS): allergies, conditions and who to call. Optional, takes 2 minutes.&lt;/p&gt;&lt;button class=&quot;btn&quot; onclick=&quot;closeSheet();swStart()&quot;&gt;Fill it in now&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;closeSheet();banner(\&#x27;All set. You can change any of this in Settings.\&#x27;)&quot;&gt;Later&lt;/button&gt;&#x27;
+    +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:10px&quot;&gt;On an Android phone or the laptop, Tablets can also order from Patient Access for you: you sign into your own Patient Access once (tick &quot;Trust this device&quot;).&lt;/div&gt;&#x27;;
+  $(&#x27;sheetBody&#x27;).innerHTML=h;$(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+function setupPharm(){const n=$(&#x27;su_pn&#x27;).value.trim();if(n){st.settings.pharmacies=[{name:n,town:$(&#x27;su_pt&#x27;).value.trim(),phone:&#x27;&#x27;,sender:$(&#x27;su_ps&#x27;).value.trim(),use:true}];save()}SU.step=2;setupDraw()}
+
+
+
+/* ---- 24B emergency stash ---- */
+const stashOnNow=()=&gt;{let on=false,b=null;for(const e of st.events)if((e.type===&#x27;stash&#x27;||e.type===&#x27;stashoff&#x27;)&amp;&amp;e.at&amp;&amp;e.at&lt;=lts(new Date())&amp;&amp;(!b||e.at&gt;b.at))b=e;return !!b&amp;&amp;b.type===&#x27;stash&#x27;};
+function stashSince(){let b=null;for(const e of st.events)if(e.type===&#x27;stash&#x27;&amp;&amp;(!b||e.at&gt;b.at))b=e;return b?b.at:&#x27;&#x27;}
+function stashStart(){if(stashOnNow())return;st.events.push({id:uid(),type:&#x27;stash&#x27;,at:lts(new Date())});save();banner(&#x27;Saved: your doses now come out of the 24B emergency stash&#x27;);render()}
+function stashStop(){if(!stashOnNow())return;st.events.push({id:uid(),type:&#x27;stashoff&#x27;,at:lts(new Date())});save();banner(&#x27;Saved: back on your normal supply&#x27;);render()}
+let SQ=null;
+function stashSheet(mode){SQ={mode};const now=new Date();
+  const rows=st.items.map(it=&gt;{const r=sim(it,now);return &#x27;&lt;div class=&quot;row&quot; style=&quot;margin:6px 0;gap:8px&quot;&gt;&lt;span style=&quot;flex:1&quot;&gt;&#x27;+esc(paName(it))+&#x27;&lt;span class=&quot;mute&quot; style=&quot;display:block;font-size:12px&quot;&gt;in the stash: &#x27;+qtyTxt(it,r.fv)+&#x27;&lt;/span&gt;&lt;/span&gt;&lt;input type=&quot;number&quot; step=&quot;any&quot; min=&quot;0&quot; inputmode=&quot;decimal&quot; data-id=&quot;&#x27;+it.id+&#x27;&quot; class=&quot;sq&quot; placeholder=&quot;0&quot; style=&quot;width:90px;margin:0&quot;&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
+  $(&#x27;sheetBody&#x27;).innerHTML=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;&#x27;+(mode===&#x27;add&#x27;?&#x27;I added tablets to the stash&#x27;:&#x27;I took tablets from the stash&#x27;)+&#x27;&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot;&gt;&#x27;+(mode===&#x27;add&#x27;?&#x27;Type how many of each you put into the 24B stash (boxes for box items).&#x27;:&#x27;Type how many of each you took out of the 24B stash. They count as part of your normal supply from now on (for example taken instead of your pillbox, or put into it).&#x27;)+&#x27;&lt;/div&gt;&#x27;
+   +(mode===&#x27;add&#x27;?&#x27;&lt;label style=&quot;display:flex;gap:8px;align-items:center&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;sq_move&quot; style=&quot;width:auto&quot;&gt; They came out of my normal supply (move them)&lt;/label&gt;&#x27;:&#x27;&#x27;)
+   +rows+&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;stashSave()&quot;&gt;Save&lt;/button&gt;&#x27;;
+  $(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+function stashSave(){const now=new Date(),at=lts(now),mv=SQ.mode===&#x27;add&#x27;&amp;&amp;$(&#x27;sq_move&#x27;)&amp;&amp;$(&#x27;sq_move&#x27;).checked;let n=0,names=[];
+  for(const el of document.querySelectorAll(&#x27;.sq&#x27;)){const q=parseFloat(el.value);if(!(q&gt;0))continue;const it=st.items.find(i=&gt;i.id===el.dataset.id);if(!it)continue;
+    if(SQ.mode===&#x27;add&#x27;){if(mv)st.events.push({id:uid(),type:&#x27;move&#x27;,item:it.id,from:&#x27;uk&#x27;,qty:q,at,date:ymd(now)});else st.events.push({id:uid(),type:&#x27;delivery&#x27;,item:it.id,loc:&#x27;fv&#x27;,qty:q,at,date:ymd(now)})}
+    else st.events.push({id:uid(),type:&#x27;move&#x27;,item:it.id,from:&#x27;fv&#x27;,qty:q,at,date:ymd(now)});
+    n++;names.push(paName(it)+&#x27; &#x27;+q)}
+  if(!n)return banner(&#x27;Type a number next to at least one tablet&#x27;,true);
+  save();closeSheet();banner(&#x27;Saved: &#x27;+(SQ.mode===&#x27;add&#x27;?&#x27;added to&#x27;:&#x27;taken from&#x27;)+&#x27; the 24B stash: &#x27;+names.join(&#x27;, &#x27;));render()}
+function stashAlerts(now){if(!stashOnNow())return [];const out=[{lvl:&#x27;warn&#x27;,t:&#x27;You are using the 24B emergency stash&#x27;,m:&#x27;Your doses come out of the stash. When your normal tablets are back, open Home, 24B emergency stash, &quot;Back on my normal supply&quot;.&#x27;,sort:3}];
+  for(const it of st.items){const r=sim(it,now),pdy=(it.am||0)+(it.pm||0);if(pdy&gt;0&amp;&amp;r.fv&gt;0.001&amp;&amp;r.fv&lt;pdy*3)out.push({lvl:&#x27;bad&#x27;,t:&#x27;Stash nearly empty: &#x27;+paName(it),m:&#x27;Only &#x27;+qtyTxt(it,r.fv)+&#x27; left in the 24B stash. After that it comes out of your normal supply.&#x27;,item:it.id,sort:4})}
+  return out}
+function vStash(A,R,now){const on=stashOnNow(),big=(ic,title,sub,fn,tone)=&gt;&#x27;&lt;button class=&quot;card&quot; onclick=&quot;&#x27;+fn+&#x27;&quot; style=&quot;display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;white-space:normal;&#x27;+(tone?&#x27;border-color:&#x27;+tone:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span style=&quot;font-size:30px;width:40px;text-align:center&quot;&gt;&#x27;+ic+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;b style=&quot;font-size:17px&quot;&gt;&#x27;+title+&#x27;&lt;/b&gt;&lt;span class=&quot;mute&quot; style=&quot;display:block;font-size:14px;margin-top:2px&quot;&gt;&#x27;+sub+&#x27;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;font-size:22px;color:var(--mute)&quot;&gt;›&lt;/span&gt;&lt;/button&gt;&#x27;;
+  let h=&#x27;&lt;button class=&quot;btn sm sec&quot; style=&quot;width:auto&quot; onclick=&quot;go(\&#x27;home\&#x27;)&quot;&gt;‹ Home&lt;/button&gt;&#x27;;
+  h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2 style=&quot;margin-top:0&quot;&gt;24B emergency stash&lt;/h2&gt;&lt;div class=&quot;mute&quot;&gt;Tablets kept at 24B (Fuerteventura) for emergencies, for example when a flight delay means your normal tablets run out. The stash does not count down by itself. Only what you tell the app here comes out of it.&lt;/div&gt;&lt;/div&gt;&#x27;;
+  h+=on?&#x27;&lt;div class=&quot;card&quot; style=&quot;border:2px solid var(--bad)&quot;&gt;&lt;b&gt;You are using the stash&lt;/b&gt;&lt;div class=&quot;mute&quot;&gt;Since &#x27;+niceS(new Date(stashSince()))+&#x27;. Each dose comes out of the stash (then your normal supply if it runs dry).&lt;/div&gt;&lt;button class=&quot;btn&quot; onclick=&quot;stashStop()&quot;&gt;Back on my normal supply&lt;/button&gt;&lt;/div&gt;&#x27;
+       :&#x27;&lt;button class=&quot;btn&quot; style=&quot;background:var(--bad)&quot; onclick=&quot;if(confirm(\&#x27;Switch to the 24B emergency stash? From now on each dose comes out of the stash until you switch back.\&#x27;))stashStart()&quot;&gt;I have switched to my emergency stash&lt;/button&gt;&#x27;;
+  const rows=st.items.map(it=&gt;{const r=sim(it,now),pdy=(it.am||0)+(it.pm||0);return {it,q:r.fv,d:pdy&gt;0?Math.floor(r.fv/pdy+1e-9):null}}).filter(x=&gt;x.q&gt;0.001);
+  h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;In the stash now&lt;/b&gt;&#x27;+(rows.length?rows.map(x=&gt;&#x27;&lt;div class=&quot;row&quot; style=&quot;margin:4px 0&quot;&gt;&lt;span&gt;&#x27;+esc(paName(x.it))+&#x27;&lt;/span&gt;&lt;span class=&quot;&#x27;+(x.d!==null&amp;&amp;x.d&lt;7?&#x27;pill p-warn&#x27;:&#x27;mute&#x27;)+&#x27;&quot;&gt;&#x27;+qtyTxt(x.it,x.q)+(x.d!==null?&#x27; · &#x27;+x.d+&#x27; day&#x27;+(x.d===1?&#x27;&#x27;:&#x27;s&#x27;):&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:4px&quot;&gt;Nothing recorded yet. Use &quot;Count the stash&quot; to put in what is there.&lt;/div&gt;&#x27;)
+   +((st.settings||{}).lastStashCheck?&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:6px&quot;&gt;Last counted: &#x27;+niceS(pd(st.settings.lastStashCheck))+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;;
+  h+=&#x27;&lt;h2&gt;What happened?&lt;/h2&gt;&#x27;;
+  h+=big(&#x27;💊&#x27;,&#x27;I filled pillboxes from the stash&#x27;,&#x27;Say how many 7-day boxes. The tablets come out of the stash.&#x27;,&quot;pbStart(&#x27;fv&#x27;)&quot;,&#x27;&#x27;);
+  h+=big(&#x27;✋&#x27;,&#x27;I took some tablets from the stash&#x27;,&#x27;A few tablets, for example a day or two until your normal ones arrive.&#x27;,&quot;stashSheet(&#x27;take&#x27;)&quot;,&#x27;&#x27;);
+  h+=big(&#x27;✚&#x27;,&#x27;I added tablets to the stash&#x27;,&#x27;New tablets, or some moved over from your normal supply.&#x27;,&quot;stashSheet(&#x27;add&#x27;)&quot;,&#x27;&#x27;);
+  h+=big(&#x27;✓&#x27;,&#x27;Count the stash&#x27;,&#x27;Check the real numbers. Only needed now and then: it hardly changes.&#x27;,&quot;SC=null;scStart(&#x27;fv&#x27;);go(&#x27;check&#x27;)&quot;,&#x27;&#x27;);
+  return h;
+}
+/* ---- collection machine: locker code, 4 working days, daily reminders until collected ---- */
+const BANK_HOL=[&#x27;2026-01-01&#x27;,&#x27;2026-04-03&#x27;,&#x27;2026-04-06&#x27;,&#x27;2026-05-04&#x27;,&#x27;2026-05-25&#x27;,&#x27;2026-08-31&#x27;,&#x27;2026-12-25&#x27;,&#x27;2026-12-28&#x27;,
+  &#x27;2027-01-01&#x27;,&#x27;2027-03-26&#x27;,&#x27;2027-03-29&#x27;,&#x27;2027-05-03&#x27;,&#x27;2027-05-31&#x27;,&#x27;2027-08-30&#x27;,&#x27;2027-12-27&#x27;,&#x27;2027-12-28&#x27;,
+  &#x27;2028-01-03&#x27;,&#x27;2028-04-14&#x27;,&#x27;2028-04-17&#x27;,&#x27;2028-05-01&#x27;,&#x27;2028-05-29&#x27;,&#x27;2028-08-28&#x27;,&#x27;2028-12-25&#x27;,&#x27;2028-12-26&#x27;];
+const isWork=d=&gt;{const w=d.getDay();return w!==0&amp;&amp;w!==6&amp;&amp;!BANK_HOL.includes(ymd(d))};
+const COL_DAYS=()=&gt;(st.settings||{}).collectDays||4;
+/* last day in the machine: the Nth working day, counting the day of the text if it is a working day */
+function wdUntil(from,n){let d=pd(from),k=0;for(let i=0;i&lt;40;i++){if(isWork(d)){k++;if(k&gt;=n)return ymd(d)}d=addD(d,1)}return ymd(d)}
+function wdLeft(until){const today=ymd(new Date());if(today&gt;until)return -1;let d=pd(today),n=0;while(ymd(d)&lt;=until){if(isWork(d))n++;d=addD(d,1)}return n}
+function wdList(until){const out=[];let d=pd(ymd(new Date()));while(ymd(d)&lt;=until){if(isWork(d))out.push(ymd(d));d=addD(d,1)}return out}
+function findCode(s){s=String(s||&#x27;&#x27;);let m=s.match(/(?:code|pin)\s*(?:is|:|-|=)?\s*([A-Z0-9]{4,10})\b/i);if(m)return m[1].toUpperCase();
+  const re=/(?&lt;![0-9])([0-9]{4,10})(?![0-9])/g;while((m=re.exec(s))){if(!/^0[0-9]{9,10}$/.test(m[1]))return m[1]}return &#x27;&#x27;}
+const colGet=()=&gt;(st.settings||{}).collect||null;
+const colTime=()=&gt;(st.settings||{}).collectTime||&#x27;09:00&#x27;;
+function colLabel(){const ph=(st.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name);return ph?ph.name:&#x27;the pharmacy&#x27;}
+function colPush(){if(!(window.AndroidApp&amp;&amp;AndroidApp.setCollect))return;const c=colGet();
+  AndroidApp.setCollect(c?JSON.stringify({code:c.code||&#x27;&#x27;,until:c.until,label:colLabel(),time:colTime()}):&#x27;&#x27;)}
+/* calendar: one short entry each machine day + one for the first day inside the shop; the chosen guest is invited */
+function colCal(){const c=colGet();if(!c||!window.AndroidApp||!PR.cal||!PR.cal.on)return;
+  const ph=(st.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(&#x27;, &#x27;):&#x27;&#x27;,who=PR.list.length&gt;1&amp;&amp;activeP()?&#x27; (&#x27;+activeP().name+&#x27;)&#x27;:&#x27;&#x27;;
+  const days=wdList(c.until);
+  days.forEach((d,i)=&gt;calAdd(&#x27;col:&#x27;+c.readyAt+&#x27;:&#x27;+d,&#x27;Collect tablets&#x27;+who+(c.code?&#x27;: code &#x27;+c.code:&#x27;&#x27;)+(i===days.length-1?&#x27; (LAST day in the machine)&#x27;:&#x27;&#x27;),d,colTime(),15,loc,
+    &#x27;Waiting in the collection machine at the shop front until &#x27;+niceS(pd(c.until))+&#x27;. Type the code into the machine.&#x27;+(c.names?&#x27; Ready: &#x27;+c.names:&#x27;&#x27;)));
+  let s=addD(pd(c.until),1);while(!isWork(s))s=addD(s,1);
+  calAdd(&#x27;col:&#x27;+c.readyAt+&#x27;:shop&#x27;,&#x27;Tablets now INSIDE &#x27;+colLabel()+who+&#x27;: ask at the counter&#x27;,ymd(s),colTime(),15,loc,&#x27;The collection machine has handed them back. They keep them inside the shop.&#x27;)}
+function colCalClear(c){if(!c||!window.AndroidApp||!AndroidApp.deleteEvent)return;PR.calIds=PR.calIds||{};
+  for(const k of Object.keys(PR.calIds))if(k.startsWith(&#x27;col:&#x27;+c.readyAt+&#x27;:&#x27;)){try{AndroidApp.deleteEvent(String(PR.calIds[k]))}catch(e){}delete PR.calIds[k]}psave()}
+/* a ready text (read by the phone, or pasted) starts the collection */
+function colStart(o,S){S=S||st;const keep=st;st=S;try{
+  const named=[];for(const x of st.orders)if([&#x27;requested&#x27;,&#x27;approved&#x27;,&#x27;part&#x27;,&#x27;ready&#x27;].includes(x.status)){if(x.status!==&#x27;ready&#x27;){x.status=&#x27;ready&#x27;;x.readyAt=o.readyAt}const it=st.items.find(i=&gt;i.id===x.item);if(it)named.push(paName(it))}
+  st.settings.collect={code:o.code||&#x27;&#x27;,readyAt:o.readyAt,until:o.until||wdUntil(ymd(new Date(o.readyAt)),COL_DAYS()),names:named.join(&#x27;, &#x27;),src:o.src||&#x27;text&#x27;};
+  stamp(st);
+  if(S===keep){save();colPush();colCal()}
+}finally{st=keep}}
+function colDone(silent){const c=colGet();if(!c)return;delete st.settings.collect;save();colPush();colCalClear(c);
+  if(!silent)banner(&#x27;Marked as collected. Now tick what was in the bag.&#x27;);go(&#x27;recv&#x27;)}
+function pollCollected(){if(!(window.AndroidApp&amp;&amp;AndroidApp.takeCollected))return;const t=AndroidApp.takeCollected();
+  const c=colGet();if(t&amp;&amp;c){delete st.settings.collect;save();colCalClear(c);banner(&#x27;Collected (from the notification). Now tick what was in the bag.&#x27;);go(&#x27;recv&#x27;)}}
+function colCopy(){const c=colGet();if(!c||!c.code)return;try{navigator.clipboard.writeText(c.code).then(()=&gt;banner(&#x27;Code copied: &#x27;+c.code),()=&gt;banner(&#x27;Could not copy. The code is &#x27;+c.code,true))}catch(e){banner(&#x27;The code is &#x27;+c.code,true)}}
+function colTimeSet(v){if(!/^\d\d:\d\d$/.test(v))return;st.settings.collectTime=v;save();colPush();banner(&#x27;Saved: daily reminder at &#x27;+v)}
+function colCard(){const c=colGet();if(!c)return &#x27;&#x27;;const left=wdLeft(c.until);
+  const tone=left&lt;0?&#x27;var(--warn)&#x27;:left&lt;=1?&#x27;var(--bad)&#x27;:&#x27;var(--ok)&#x27;;
+  const msg=left&lt;0?&#x27;&lt;b&gt;Now inside the shop.&lt;/b&gt; The machine has handed them back. Go into &#x27;+esc(colLabel())+&#x27; and ask at the counter: they keep them there.&#x27;
+    :left&lt;=1?&#x27;&lt;b style=&quot;color:var(--bad)&quot;&gt;LAST DAY in the collection machine&lt;/b&gt; (&#x27;+niceS(pd(c.until))+&#x27;). After today you have to go inside the shop.&#x27;
+    :&#x27;In the collection machine at the shop front until &lt;b&gt;&#x27;+niceS(pd(c.until))+&#x27;&lt;/b&gt; (&#x27;+left+&#x27; working days left).&#x27;;
+  return &#x27;&lt;div class=&quot;card&quot; style=&quot;border:2px solid &#x27;+tone+&#x27;&quot;&gt;&lt;b style=&quot;font-size:18px&quot;&gt;Ready to collect&lt;/b&gt;&#x27;
+   +(c.code&amp;&amp;left&gt;=0?&#x27;&lt;div style=&quot;text-align:center;margin:10px 0&quot;&gt;&lt;div class=&quot;mute&quot;&gt;Code for the machine&lt;/div&gt;&lt;div style=&quot;font-size:42px;font-weight:800;letter-spacing:6px&quot;&gt;&#x27;+esc(c.code)+&#x27;&lt;/div&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;colCopy()&quot;&gt;Copy code&lt;/button&gt;&lt;/div&gt;&#x27;:(c.code?&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin:6px 0&quot;&gt;Old machine code: &#x27;+esc(c.code)+&#x27;&lt;/div&gt;&#x27;:&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin:6px 0&quot;&gt;No code was found in the text.&lt;/div&gt;&#x27;))
+   +&#x27;&lt;div style=&quot;margin:6px 0&quot;&gt;&#x27;+msg+&#x27;&lt;/div&gt;&#x27;+(c.names?&#x27;&lt;div class=&quot;mute&quot;&gt;Ordered: &#x27;+esc(c.names)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)
+   +&#x27;&lt;button class=&quot;btn&quot; style=&quot;background:var(--ok)&quot; onclick=&quot;colDone()&quot;&gt;I have collected them&lt;/button&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:6px&quot;&gt;&#x27;+(window.AndroidApp?&#x27;A reminder shows every day at &#x27;:&#x27;Daily reminder time (phone app and calendar): &#x27;)+&#x27;&lt;input type=&quot;time&quot; value=&quot;&#x27;+colTime()+&#x27;&quot; style=&quot;width:auto;display:inline-block;padding:2px 6px&quot; onchange=&quot;colTimeSet(this.value)&quot;&gt; until someone taps &quot;collected&quot;.&lt;/div&gt;&lt;/div&gt;&#x27;}
+function colAlert(){const c=colGet();if(!c)return [];const left=wdLeft(c.until);
+  return [{lvl:left&lt;=1?&#x27;bad&#x27;:&#x27;warn&#x27;,t:left&lt;0?&#x27;Tablets are inside the shop: ask at the counter&#x27;:&#x27;Collect your tablets&#x27;+(c.code?&#x27; (code &#x27;+c.code+&#x27;)&#x27;:&#x27;&#x27;),m:left&lt;0?&#x27;The collection machine handed them back after &#x27;+niceS(pd(c.until))+&#x27;.&#x27;:&#x27;In the machine until &#x27;+niceS(pd(c.until))+(left&lt;=1?&#x27; (last day)&#x27;:&#x27;&#x27;)+&#x27;. Tap Home, then &quot;I have collected them&quot;.&#x27;,sort:2,col:1}]}
+/* paste or type the text (another phone, or a text the phone missed) */
+function pasteSheet(){
+  $(&#x27;sheetBody&#x27;).innerHTML=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;Ready to collect text&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot;&gt;Paste the pharmacy\&#x27;s text here (press and hold, Paste). The app picks out the code for the collection machine and reminds you every day until it is collected.&lt;/div&gt;&#x27;
+   +&#x27;&lt;textarea id=&quot;pt_txt&quot; rows=&quot;5&quot; style=&quot;width:100%&quot; placeholder=&quot;Your prescription is ready to collect...&quot; oninput=&quot;$(\&#x27;pt_code\&#x27;).value=findCode(this.value)&quot;&gt;&lt;/textarea&gt;&#x27;
+   +&#x27;&lt;label&gt;Code for the machine&lt;/label&gt;&lt;input id=&quot;pt_code&quot; placeholder=&quot;e.g. 123456&quot; style=&quot;font-size:22px;letter-spacing:3px&quot;&gt;&#x27;
+   +&#x27;&lt;label&gt;Day the text came&lt;/label&gt;&lt;input type=&quot;date&quot; id=&quot;pt_day&quot; value=&quot;&#x27;+ymd(new Date())+&#x27;&quot;&gt;&#x27;
+   +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;pasteSave()&quot;&gt;Save: ready to collect&lt;/button&gt;&#x27;;
+  $(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+function pasteSave(){const code=($(&#x27;pt_code&#x27;).value||&#x27;&#x27;).trim().toUpperCase(),day=$(&#x27;pt_day&#x27;).value||ymd(new Date());
+  const old=colGet();if(old)colCalClear(old);
+  colStart({code,readyAt:pd(day).getTime()+12*36e5,until:wdUntil(day,COL_DAYS()),src:&#x27;paste&#x27;});closeSheet();
+  banner(&#x27;Saved: ready to collect&#x27;+(code?&#x27;, code &#x27;+code:&#x27;&#x27;)+&#x27;. In the machine until &#x27;+niceS(pd(colGet().until)));render()}
+/* ---- pillboxes (7-day, morning + evening): filling them moves tablets from the bottles into the boxes ---- */
+function pbUntil(){let u=null;for(const e of st.events)if(e.type===&#x27;pillbox&#x27;&amp;&amp;(!u||e.to&gt;u))u=e.to;return u}
+function pbDosesLeft(it,now){
+  const u=pbUntil();if(!u)return 0;const today=ymd(now);if(u&lt;today)return 0;
+  const S=st.settings,amT=S.amTime||&#x27;08:00&#x27;,pmT=S.pmTime||&#x27;21:30&#x27;,hm=String(now.getHours()).padStart(2,&#x27;0&#x27;)+&#x27;:&#x27;+String(now.getMinutes()).padStart(2,&#x27;0&#x27;);
+  let n=0;for(let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());ymd(d)&lt;=u;d=addD(d,1)){const ds=ymd(d);
+    if(!(ds===today&amp;&amp;hm&gt;=amT)&amp;&amp;!isMissed(it,ds,&#x27;am&#x27;))n+=it.am||0;if(!(ds===today&amp;&amp;hm&gt;=pmT)&amp;&amp;!isMissed(it,ds,&#x27;pm&#x27;))n+=it.pm||0}
+  if(it.unit===&#x27;box&#x27;)return 0;
+  return Math.max(0,Math.min(n,(sim(it,now).total)||0));
+}
+let PB=null;
+function pbStart(src){const u=pbUntil(),today=ymd(new Date());PB={n:2,src:src||&#x27;uk&#x27;,from:(u&amp;&amp;u&gt;=today)?ymd(addD(pd(u),1)):today};pbDraw()}
+function pbBump(d){PB.n=Math.max(1,Math.min(8,PB.n+d));pbDraw()}
+function pbDraw(){
+  const to=ymd(addD(pd(PB.from),PB.n*7-1)),days=PB.n*7,now=new Date();
+  const rows=st.items.filter(it=&gt;it.unit!==&#x27;box&#x27;&amp;&amp;((it.am||0)+(it.pm||0))&gt;0).map(it=&gt;{const need=days*((it.am||0)+(it.pm||0)),r=sim(it,now),bottles=Math.max(0,((PB&amp;&amp;PB.src===&#x27;fv&#x27;)?r.fv:r.uk)-(PB&amp;&amp;PB.src===&#x27;fv&#x27;?0:pbDosesLeft(it,now)));
+    return &#x27;&lt;div class=&quot;row&quot; style=&quot;margin:4px 0&quot;&gt;&lt;span&gt;&#x27;+esc(paName(it))+&#x27;&lt;/span&gt;&lt;span class=&quot;&#x27;+(need&gt;bottles?&#x27;pill p-bad&#x27;:&#x27;mute&#x27;)+&#x27;&quot;&gt;&#x27;+qtyTxt(it,need)+(need&gt;bottles?&#x27; (only &#x27;+qtyTxt(it,bottles)+&#x27; left!)&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;);
+  $(&#x27;sheetBody&#x27;).innerHTML=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;&#x27;+(PB.src===&#x27;fv&#x27;?&#x27;Pillboxes from the 24B stash&#x27;:&#x27;I filled my pillboxes&#x27;)+&#x27;&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;
+   +(PB.src===&#x27;fv&#x27;?&#x27;&lt;div class=&quot;mute&quot; style=&quot;color:var(--warn)&quot;&gt;These tablets come out of your EMERGENCY STASH at 24B and become part of your normal supply.&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;mute&quot;&gt;Each pillbox is 7 days, morning and evening. Tell the app how many you have just filled: it takes those tablets out of your bottles, so the bottle count stays right. Your total does not change: the tablets have only moved.&lt;/div&gt;&#x27;
+   +&#x27;&lt;label&gt;How many pillboxes did you fill?&lt;/label&gt;&lt;div style=&quot;display:flex;align-items:center;gap:12px&quot;&gt;&lt;button class=&quot;btn sec&quot; style=&quot;width:64px;margin:0;font-size:24px&quot; onclick=&quot;pbBump(-1)&quot;&gt;−&lt;/button&gt;&lt;div style=&quot;flex:1;text-align:center;font-size:30px;font-weight:800&quot;&gt;&#x27;+PB.n+&#x27;&lt;/div&gt;&lt;button class=&quot;btn sec&quot; style=&quot;width:64px;margin:0;font-size:24px&quot; onclick=&quot;pbBump(1)&quot;&gt;+&lt;/button&gt;&lt;/div&gt;&#x27;
+   +&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;&#x27;+days+&#x27; days: &#x27;+niceS(pd(PB.from))+&#x27; to &#x27;+niceS(pd(to))+&#x27;&lt;/b&gt;&lt;div class=&quot;mute&quot; style=&quot;margin:4px 0 8px&quot;&gt;Taken out of your &#x27;+(PB.src===&#x27;fv&#x27;?&#x27;24B stash&#x27;:&#x27;bottles&#x27;)+&#x27;:&lt;/div&gt;&#x27;+rows+&#x27;&lt;/div&gt;&#x27;
+   +&#x27;&lt;label&gt;First day in these boxes&lt;/label&gt;&lt;input type=&quot;date&quot; value=&quot;&#x27;+PB.from+&#x27;&quot; onchange=&quot;PB.from=this.value;pbDraw()&quot;&gt;&#x27;
+   +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;pbSave()&quot;&gt;Save: I filled &#x27;+PB.n+&#x27; pillbox&#x27;+(PB.n===1?&#x27;&#x27;:&#x27;es&#x27;)+&#x27;&lt;/button&gt;&#x27;;
+  $(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+function pbSave(){const to=ymd(addD(pd(PB.from),PB.n*7-1));
+  if(PB.src===&#x27;fv&#x27;){const now=new Date(),at=lts(now),days=PB.n*7;for(const it of st.items){if(it.unit===&#x27;box&#x27;)continue;const need=days*((it.am||0)+(it.pm||0)),r=sim(it,now),q=Math.min(need,Math.max(0,r.fv));if(q&gt;0)st.events.push({id:uid(),type:&#x27;move&#x27;,item:it.id,from:&#x27;fv&#x27;,qty:q,at,date:ymd(now)})}}
+  st.events.push({id:uid(),type:&#x27;pillbox&#x27;,from:PB.from,to,boxes:PB.n,at:lts(new Date())});save();closeSheet();banner(&#x27;Saved: &#x27;+PB.n+&#x27; pillbox&#x27;+(PB.n===1?&#x27;&#x27;:&#x27;es&#x27;)+&#x27; filled, up to &#x27;+niceS(pd(to)));render()}
+function pbAlert(){const u=pbUntil();if(!u)return [];const left=Math.round((pd(u)-pd(ymd(new Date())))/864e5);if(left&gt;1)return [];
+  return [{lvl:&#x27;warn&#x27;,t:left&lt;0?&#x27;Your pillboxes are empty&#x27;:&#x27;Fill your pillboxes &#x27;+(left===0?&#x27;today&#x27;:&#x27;tomorrow&#x27;),m:&#x27;They were filled up to &#x27;+niceS(pd(u))+&#x27;. When you fill them, tap Home, then &quot;I filled my pillboxes&quot;.&#x27;,sort:5,pb:1}]}
+/* ---- missed a dose: one tap ---- */
+function missedSheet(){
+  $(&#x27;sheetBody&#x27;).innerHTML=&#x27;&lt;div class=&quot;row&quot;&gt;&lt;h2 style=&quot;margin:0&quot;&gt;I missed a dose&lt;/h2&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;closeSheet()&quot;&gt;Close&lt;/button&gt;&lt;/div&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot;&gt;Forgot your tablets? Tell the app, and it puts those tablets back in your count (they are still in the pillbox or bottle).&lt;/div&gt;&#x27;
+   +&#x27;&lt;button class=&quot;btn&quot; onclick=&quot;missedSave(0,\&#x27;am\&#x27;)&quot;&gt;This morning&lt;/button&gt;&lt;button class=&quot;btn&quot; onclick=&quot;missedSave(-1,\&#x27;pm\&#x27;)&quot;&gt;Last night&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;missedSave(0,\&#x27;pm\&#x27;)&quot;&gt;This evening&lt;/button&gt;&#x27;
+   +&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:10px&quot;&gt;Only one tablet, or an older date? Use the Log tab.&lt;/div&gt;&#x27;;
+  $(&#x27;sheet&#x27;).className=&#x27;sheet show&#x27;;
+}
+function missedSave(off,slot){const d=ymd(addD(new Date(),off));st.events.push({id:uid(),type:&#x27;missed&#x27;,item:&#x27;all&#x27;,date:d,slot});save();closeSheet();banner(&#x27;Saved: missed the &#x27;+(slot===&#x27;am&#x27;?&#x27;morning&#x27;:&#x27;evening&#x27;)+&#x27; dose on &#x27;+niceS(pd(d)));render()}
+/* ---- Home: start from what just happened in real life ---- */
+function vHome(A,R,now){
+  const u=pbUntil(),today=ymd(now),pbl=u?Math.round((pd(u)-pd(today))/864e5):null;
+  const ord=A.filter(a=&gt;a.cal&amp;&amp;a.cal.kind===&#x27;order&#x27;),ready=st.orders.filter(o=&gt;o.status===&#x27;ready&#x27;),waiting=st.orders.filter(o=&gt;o.status===&#x27;requested&#x27;||o.status===&#x27;approved&#x27;);
+  const big=(ic,title,sub,fn,tone)=&gt;&#x27;&lt;button class=&quot;card&quot; onclick=&quot;&#x27;+fn+&#x27;&quot; style=&quot;display:flex;gap:14px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--ink);font:inherit;white-space:normal;&#x27;+(tone?&#x27;border-color:&#x27;+tone:&#x27;&#x27;)+&#x27;&quot;&gt;&lt;span style=&quot;font-size:30px;width:40px;text-align:center&quot;&gt;&#x27;+ic+&#x27;&lt;/span&gt;&lt;span style=&quot;flex:1&quot;&gt;&lt;b style=&quot;font-size:17px&quot;&gt;&#x27;+title+&#x27;&lt;/b&gt;&lt;span class=&quot;mute&quot; style=&quot;display:block;font-size:14px;margin-top:2px&quot;&gt;&#x27;+sub+&#x27;&lt;/span&gt;&lt;/span&gt;&lt;span style=&quot;font-size:22px;color:var(--mute)&quot;&gt;›&lt;/span&gt;&lt;/button&gt;&#x27;;
+  let h=colCard()+tipCard();
+  h+=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;b&gt;Today&lt;/b&gt;&lt;div class=&quot;mute&quot; style=&quot;margin-top:4px&quot;&gt;&#x27;
+   +(u?(pbl&lt;0?&#x27;Pillboxes: empty since &#x27;+niceS(pd(u)):&#x27;Pillboxes: filled up to &#x27;+niceS(pd(u))+&#x27; (&#x27;+(pbl===0?&#x27;last day today&#x27;:pbl+&#x27; day&#x27;+(pbl===1?&#x27;&#x27;:&#x27;s&#x27;)+&#x27; left&#x27;)+&#x27;)&#x27;):&#x27;Pillboxes: not recorded yet&#x27;)+&#x27;&lt;br&gt;&#x27;
+   +(ord.length?&#x27;To order: &#x27;+ord.map(a=&gt;esc(a.cal.name)).join(&#x27;, &#x27;):&#x27;Nothing needs ordering now&#x27;)+&#x27;&lt;br&gt;&#x27;
+   +(ready.length?&#x27;&lt;b style=&quot;color:var(--ok)&quot;&gt;Ready to collect at the pharmacy: &#x27;+ready.map(o=&gt;esc(paName(st.items.find(i=&gt;i.id===o.item)||{name:&#x27;?&#x27;}))).join(&#x27;, &#x27;)+&#x27;&lt;/b&gt;&#x27;:waiting.length?&#x27;Waiting for the surgery or pharmacy: &#x27;+waiting.length+&#x27; tablet&#x27;+(waiting.length===1?&#x27;&#x27;:&#x27;s&#x27;):&#x27;No orders on the way&#x27;)
+   +&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+  h+=&#x27;&lt;h2&gt;What just happened?&lt;/h2&gt;&#x27;;
+  h+=big(&#x27;🏥&#x27;,&#x27;I picked up tablets from the pharmacy&#x27;,&#x27;Tick what was in the bag against what you ordered. Anything missing is remembered as &quot;still owed&quot;.&#x27;,&quot;go(&#x27;recv&#x27;)&quot;,ready.length?&#x27;var(--ok)&#x27;:&#x27;&#x27;);
+  if(!colGet())h+=big(&#x27;✉&#x27;,&#x27;I got a &quot;ready to collect&quot; text&#x27;,&#x27;Paste or type it: the app picks out the code for the machine and reminds you every day until it is collected.&#x27;,&#x27;pasteSheet()&#x27;,&#x27;&#x27;);
+  h+=big(&#x27;💊&#x27;,&#x27;I filled my pillboxes&#x27;,&#x27;Say how many 7-day boxes you filled. The tablets come out of your bottles.&#x27;,&#x27;pbStart()&#x27;,pbl!==null&amp;&amp;pbl&lt;=1?&#x27;var(--warn)&#x27;:&#x27;&#x27;);
+  h+=big(&#x27;⏭&#x27;,&#x27;I missed a dose&#x27;,&#x27;Forgot this morning or last night? One tap puts them back in the count.&#x27;,&#x27;missedSheet()&#x27;,&#x27;&#x27;);
+  h+=big(&#x27;✚&#x27;,&#x27;Order tablets&#x27;,&#x27;The app lists what is running low and helps you send it to the surgery.&#x27;,&#x27;orderStart()&#x27;,ord.length?&#x27;var(--bad)&#x27;:&#x27;&#x27;);
+  {const on=stashOnNow();h+=big(&#x27;🏝&#x27;,&#x27;24B emergency stash&#x27;,on?&#x27;IN USE NOW: your doses come out of the stash. Tap to switch back.&#x27;:&#x27;Tablets kept at 24B for emergencies. Switch to it, fill pillboxes from it, or count it.&#x27;,&quot;go(&#x27;stash&#x27;)&quot;,on?&#x27;var(--bad)&#x27;:&#x27;&#x27;)}
+  h+=big(&#x27;✓&#x27;,&#x27;Count my tablets (stock check)&#x27;,&#x27;Every few months: check the real numbers match the app.&#x27;,&quot;go(&#x27;check&#x27;)&quot;,stockDue()?&#x27;var(--warn)&#x27;:&#x27;&#x27;);
+  if(window.AndroidApp&amp;&amp;!PR.sms)h+=big(&#x27;✉&#x27;,&#x27;Let the app read the pharmacy\&#x27;s texts&#x27;,&#x27;Then &quot;ready to collect&quot; texts show here and you get a notification. Tap to switch it on (the phone asks for permission).&#x27;,&#x27;setSms(true)&#x27;,&#x27;var(--acc)&#x27;);
+  h+=&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin:10px 4px&quot;&gt;Everything else (your full list, alerts, orders, settings) is in the tabs at the bottom.&lt;/div&gt;&#x27;;
+  return h;
 }
 const skipped=it=&gt;!!(it.skipUntil&amp;&amp;it.skipUntil&gt;ymd(new Date()));
 const SKIP_DAYS=[7,14,30,60,90];
@@ -631,21 +959,22 @@ function computeAlerts(now){
       const r=sim(it,to);
       if(r.out||(r.runOut&amp;&amp;Math.floor((r.runOut-to)/DAY)&lt;=S.lead+S.margin))bad.push(it.name.replace(/ \(.*/,&#x27;&#x27;));
     }
-    if(bad.length)A.push({lvl:days&lt;=5?&#x27;bad&#x27;:&#x27;warn&#x27;,t:&#x27;Before you leave for 24B (&#x27;+niceS(from)+&#x27;)&#x27;,m:&#x27;These would be low or empty when you get back on &#x27;+niceS(to)+&#x27;: &#x27;+bad.join(&#x27;, &#x27;)+&#x27;. Order and collect them at Day Lewis before you go.&#x27;,sort:days-1000,cal:{kind:&#x27;trip&#x27;,day:ymd(addD(from,-3)),key:&#x27;trip:&#x27;+t.from+&#x27;:&#x27;+bad.join(&#x27;,&#x27;).length,names:bad}});
+    if(bad.length)A.push({lvl:days&lt;=5?&#x27;bad&#x27;:&#x27;warn&#x27;,t:&#x27;Before you leave for 24B (&#x27;+niceS(from)+&#x27;)&#x27;,m:&#x27;These would be low or empty when you get back on &#x27;+niceS(to)+&#x27;: &#x27;+bad.join(&#x27;, &#x27;)+&#x27;. Order and collect them at &#x27;+phName()+&#x27; before you go.&#x27;,sort:days-1000,cal:{kind:&#x27;trip&#x27;,day:ymd(addD(from,-3)),key:&#x27;trip:&#x27;+t.from+&#x27;:&#x27;+bad.join(&#x27;,&#x27;).length,names:bad}});
   }
   for(const o of st.orders){
     const it=st.items.find(i=&gt;i.id===o.item);if(!it)continue;
     /* rejected orders: see rejectAlerts() (can be dismissed) */
-    if(o.status===&#x27;part&#x27;){const owed=o.qty-(o.recv||0);A.push({lvl:&#x27;warn&#x27;,t:&#x27;Still owed: &#x27;+it.name,m:&#x27;Day Lewis gave &#x27;+qtyTxt(it,o.recv||0)+&#x27; of &#x27;+qtyTxt(it,o.qty)+&#x27;. &#x27;+qtyTxt(it,owed)+&#x27; still owed from the order of &#x27;+niceS(pd(o.date))+&#x27;.&#x27;,item:o.item,sort:40});continue}
+    if(o.status===&#x27;part&#x27;){const owed=o.qty-(o.recv||0);A.push({lvl:&#x27;warn&#x27;,t:&#x27;Still owed: &#x27;+it.name,m:phName(true)+&#x27; gave &#x27;+qtyTxt(it,o.recv||0)+&#x27; of &#x27;+qtyTxt(it,o.qty)+&#x27;. &#x27;+qtyTxt(it,owed)+&#x27; still owed from the order of &#x27;+niceS(pd(o.date))+&#x27;.&#x27;,item:o.item,sort:40});continue}
+    if(o.status===&#x27;ready&#x27;&amp;&amp;colGet())continue;
     if(o.status===&#x27;ready&#x27;){A.push({lvl:&#x27;warn&#x27;,t:&#x27;Ready to collect: &#x27;+it.name,m:&#x27;The pharmacy says it is ready (&#x27;+(o.readyAt?niceS(new Date(o.readyAt)):&#x27;today&#x27;)+&#x27;). Collect it, then tap Receive.&#x27;,item:o.item,sort:30});continue}
-    if(o.status===&#x27;approved&#x27;||o.status===&#x27;requested&#x27;)A.push({lvl:&#x27;info&#x27;,t:(o.status===&#x27;approved&#x27;?&#x27;Approved: &#x27;:&#x27;Requested: &#x27;)+it.name,m:&#x27;Expected about &#x27;+niceS(pd(o.expected))+&#x27; (collect at Day Lewis, Andover).&#x27;,item:o.item,sort:50});
+    if(o.status===&#x27;approved&#x27;||o.status===&#x27;requested&#x27;)A.push({lvl:&#x27;info&#x27;,t:(o.status===&#x27;approved&#x27;?&#x27;Approved: &#x27;:&#x27;Requested: &#x27;)+it.name,m:&#x27;Expected about &#x27;+(o.expected?niceS(pd(o.expected)):&#x27;not known&#x27;)+&#x27; (collect at &#x27;+phName()+&#x27;).&#x27;,item:o.item,sort:50});
   }
   A.sort((a,b)=&gt;a.sort-b.sort);
   return {A,R};
 }
 
 /* ---------- views ---------- */
-let tab=&#x27;stock&#x27;;
+let tab=&#x27;home&#x27;;
 const $=id=&gt;document.getElementById(id);
 function qtyTxt(it,q){
   if(it.unit===&#x27;box&#x27;){return (Math.round(q*10)/10)+&#x27; boxes (&#x27;+Math.round(q*30)+&#x27; days)&#x27;}
@@ -669,8 +998,8 @@ function vStock(A,R,now){
     const lo=lastOrderDate(it,r);
     h+=&#x27;&lt;div class=&quot;card&quot; onclick=&quot;openItem(\&#x27;&#x27;+it.id+&#x27;\&#x27;)&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+it.name+&#x27;&lt;/span&gt;&lt;span class=&quot;pill p-&#x27;+cls+&#x27;&quot;&gt;&#x27;+(r.out?&#x27;OUT&#x27;:dl===null?&#x27;plenty&#x27;:dl+&#x27; days&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;
      +&#x27;&lt;div class=&quot;bar&quot;&gt;&lt;i style=&quot;width:&#x27;+pct+&#x27;%;background:&#x27;+col+&#x27;&quot;&gt;&lt;/i&gt;&lt;/div&gt;&#x27;+(whyShow(it)?&#x27;&lt;div class=&quot;mute&quot; style=&quot;font-size:13px;margin:-2px 0 4px&quot;&gt;&#x27;+esc(whyShow(it))+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)
-     +&#x27;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;big&quot;&gt;&#x27;+qtyTxt(it,r.total)+&#x27;&lt;/span&gt;&lt;span class=&quot;mute&quot;&gt;&#x27;+(r.runOut?&#x27;runs out &#x27;+niceS(r.runOut):&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;
-     +&#x27;&lt;div class=&quot;mute&quot;&gt;&#x27;+(it.onlyAsk?&#x27;only when I ask · &#x27;:&#x27;&#x27;)+(skipped(it)?&#x27;skipped until &#x27;+niceS(pd(it.skipUntil))+&#x27; · &#x27;:&#x27;&#x27;)+(it.src===&#x27;pa&#x27;&amp;&amp;lo?&#x27;order by &#x27;+niceS(lo)+&#x27; · &#x27;:&#x27;&#x27;)+(r.fv&gt;0.001?&#x27;UK &#x27;+qtyTxt(it,r.uk)+&#x27; · 24B &#x27;+qtyTxt(it,r.fv):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
+     +&#x27;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;big&quot;&gt;&#x27;+qtyTxt(it,r.total)+(pbDosesLeft(it,now)&gt;0?&#x27; &lt;span class=&quot;mute&quot; style=&quot;font-size:13px;font-weight:500&quot;&gt;(&#x27;+qtyTxt(it,Math.max(0,r.uk-pbDosesLeft(it,now)))+&#x27; in bottles, &#x27;+qtyTxt(it,pbDosesLeft(it,now))+&#x27; in pillboxes)&lt;/span&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;span class=&quot;mute&quot;&gt;&#x27;+(r.runOut?&#x27;runs out &#x27;+niceS(r.runOut):&#x27;&#x27;)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;
+     +&#x27;&lt;div class=&quot;mute&quot;&gt;&#x27;+(it.onlyAsk?&#x27;only when I ask · &#x27;:&#x27;&#x27;)+(skipped(it)?&#x27;skipped until &#x27;+niceS(pd(it.skipUntil))+&#x27; · &#x27;:&#x27;&#x27;)+(it.src===&#x27;pa&#x27;&amp;&amp;lo?&#x27;order by &#x27;+niceS(lo)+&#x27; · &#x27;:&#x27;&#x27;)+(r.fv&gt;0.001?&#x27;normal &#x27;+qtyTxt(it,r.uk)+&#x27; · 24B stash &#x27;+qtyTxt(it,r.fv):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;/div&gt;&#x27;;
   }
   return h+&#x27;&lt;button class=&quot;btn sec&quot; onclick=&quot;editItem(null)&quot;&gt;＋ Add a tablet&lt;/button&gt;&#x27;;
 }
@@ -694,12 +1023,15 @@ function vLog(){
 function evText(e){
   const it=e.item===&#x27;all&#x27;?&#x27;All&#x27;:(st.items.find(i=&gt;i.id===e.item)||{name:e.item}).name;
   const d=e.date?niceS(pd(e.date)):&#x27;&#x27;;
+  if(e.type===&#x27;pillbox&#x27;)return (e.at||&#x27;&#x27;).slice(0,10)+&#x27; · filled &#x27;+e.boxes+&#x27; pillbox&#x27;+(e.boxes===1?&#x27;&#x27;:&#x27;es&#x27;)+&#x27; (&#x27;+e.from+&#x27; to &#x27;+e.to+&#x27;)&#x27;;
+  if(e.type===&#x27;stash&#x27;)return (e.at||&#x27;&#x27;).slice(0,10)+&#x27; · switched to the 24B emergency stash&#x27;;
+  if(e.type===&#x27;stashoff&#x27;)return (e.at||&#x27;&#x27;).slice(0,10)+&#x27; · back on the normal supply&#x27;;
   if(e.type===&#x27;missed&#x27;)return d+&#x27; · missed &#x27;+({am:&#x27;morning&#x27;,pm:&#x27;evening&#x27;,both:&#x27;both doses&#x27;})[e.slot]+&#x27; · &#x27;+it;
-  if(e.type===&#x27;delivery&#x27;)return d+&#x27; · received &#x27;+e.qty+&#x27; · &#x27;+it;
-  if(e.type===&#x27;recount&#x27;)return niceS(new Date(e.at))+&#x27; · recount &#x27;+e.qty+&#x27; (&#x27;+(e.loc===&#x27;fv&#x27;?&#x27;24B&#x27;:&#x27;UK&#x27;)+&#x27;) · &#x27;+it;
+  if(e.type===&#x27;delivery&#x27;)return d+&#x27; · &#x27;+(e.loc===&#x27;fv&#x27;?&#x27;added to the 24B stash &#x27;:&#x27;received &#x27;)+e.qty+&#x27; · &#x27;+it;
+  if(e.type===&#x27;recount&#x27;)return niceS(new Date(e.at))+&#x27; · recount &#x27;+e.qty+&#x27; (&#x27;+(e.loc===&#x27;fv&#x27;?&#x27;24B stash&#x27;:&#x27;normal&#x27;)+&#x27;) · &#x27;+it;
   if(e.type===&#x27;extra&#x27;)return d+&#x27; · took extra &#x27;+e.qty+&#x27; · &#x27;+it;
   if(e.type===&#x27;pause&#x27;)return niceS(pd(e.from))+&#x27; to &#x27;+niceS(pd(e.to))+&#x27; · paused · &#x27;+it;
-  if(e.type===&#x27;move&#x27;)return d+&#x27; · moved &#x27;+e.qty+&#x27; &#x27;+(e.from===&#x27;fv&#x27;?&#x27;24B → UK&#x27;:&#x27;UK → 24B&#x27;)+&#x27; · &#x27;+it;
+  if(e.type===&#x27;move&#x27;)return d+&#x27; · moved &#x27;+e.qty+&#x27; &#x27;+(e.from===&#x27;fv&#x27;?&#x27;24B stash → normal&#x27;:&#x27;normal → 24B stash&#x27;)+&#x27; · &#x27;+it;
   return JSON.stringify(e);
 }
 function logType(){
@@ -736,11 +1068,11 @@ function delEv(id){st.events=st.events.filter(e=&gt;e.id!==id);save();banner(&#x
 function vOrders(A,R,now){
   const T=thr();
   const need=st.items.filter(i=&gt;i.src===&#x27;pa&#x27;&amp;&amp;R[i.id].daysLeft!==null&amp;&amp;R[i.id].daysLeft&lt;=T+14&amp;&amp;!st.orders.find(o=&gt;o.item===i.id&amp;&amp;isOpen(o)));
-  let h=&#x27;&lt;button class=&quot;btn&quot; style=&quot;margin-top:12px&quot; onclick=&quot;go(\&#x27;recv\&#x27;)&quot;&gt;⬇ Bulk receipt: bags from the pharmacy&lt;/button&gt;&lt;h2&gt;To order (Patient Access → Day Lewis, Andover)&lt;/h2&gt;&#x27;;
+  let h=&#x27;&lt;button class=&quot;btn&quot; style=&quot;margin-top:12px&quot; onclick=&quot;orderStart()&quot;&gt;✚ Order tablets&lt;/button&gt;&lt;button class=&quot;btn sec&quot; onclick=&quot;go(\&#x27;recv\&#x27;)&quot;&gt;⬇ Bulk receipt: bags from the pharmacy&lt;/button&gt;&lt;h2&gt;To order (Patient Access → &#x27;+phName()+&#x27;)&lt;/h2&gt;&#x27;;
   h+=need.length?need.map(i=&gt;&#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+i.name+&#x27;&lt;/span&gt;&lt;span class=&quot;mute&quot;&gt;&#x27;+R[i.id].daysLeft+&#x27; days&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Issue &#x27;+i.issue+&#x27; · allowed from &#x27;+(i.next?niceS(pd(i.next)):&#x27;now&#x27;)+&#x27;&lt;/div&gt;&lt;button class=&quot;btn sm&quot; style=&quot;margin-top:8px&quot; onclick=&quot;markOrdered(\&#x27;&#x27;+i.id+&#x27;\&#x27;)&quot;&gt;I ordered it&lt;/button&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;Nothing due yet.&lt;/div&gt;&#x27;;
   const open=st.orders.filter(o=&gt;o.status!==&#x27;collected&#x27;&amp;&amp;o.status!==&#x27;cancelled&#x27;);
   h+=&#x27;&lt;h2&gt;Open orders&lt;/h2&gt;&#x27;;
-  h+=open.length?open.map(o=&gt;{const it=st.items.find(i=&gt;i.id===o.item);return &#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+it.name+&#x27;&lt;/span&gt;&lt;span class=&quot;pill p-&#x27;+(o.status===&#x27;rejected&#x27;?&#x27;bad&#x27;:&#x27;warn&#x27;)+&#x27;&quot;&gt;&#x27;+o.status+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Ordered &#x27;+niceS(pd(o.date))+&#x27; · expected &#x27;+niceS(pd(o.expected))+&#x27; · ordered &#x27;+qtyTxt(it,o.qty)+(o.recv?&#x27; · received &#x27;+qtyTxt(it,o.recv)+&#x27; · OWED &#x27;+qtyTxt(it,Math.max(0,o.qty-o.recv)):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;grid2&quot; style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;approved\&#x27;)&quot;&gt;Approved&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;rejected\&#x27;)&quot;&gt;Rejected&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;ready\&#x27;)&quot;&gt;Ready to collect&lt;/button&gt;&lt;button class=&quot;btn sm&quot; onclick=&quot;recvItem(\&#x27;&#x27;+o.item+&#x27;\&#x27;)&quot;&gt;Receive&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;cancelled\&#x27;)&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;No open orders.&lt;/div&gt;&#x27;;
+  h+=open.length?open.map(o=&gt;{const it=st.items.find(i=&gt;i.id===o.item);if(!it)return &#x27;&#x27;;return &#x27;&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;name&quot;&gt;&#x27;+it.name+&#x27;&lt;/span&gt;&lt;span class=&quot;pill p-&#x27;+(o.status===&#x27;rejected&#x27;?&#x27;bad&#x27;:&#x27;warn&#x27;)+&#x27;&quot;&gt;&#x27;+o.status+&#x27;&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;mute&quot;&gt;Ordered &#x27;+niceS(pd(o.date))+&#x27; · expected &#x27;+(o.expected?niceS(pd(o.expected)):&#x27;not known&#x27;)+&#x27; · ordered &#x27;+qtyTxt(it,o.qty)+(o.recv?&#x27; · received &#x27;+qtyTxt(it,o.recv)+&#x27; · OWED &#x27;+qtyTxt(it,Math.max(0,o.qty-o.recv)):&#x27;&#x27;)+&#x27;&lt;/div&gt;&lt;div class=&quot;grid2&quot; style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;approved\&#x27;)&quot;&gt;Approved&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;rejected\&#x27;)&quot;&gt;Rejected&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;ready\&#x27;)&quot;&gt;Ready to collect&lt;/button&gt;&lt;button class=&quot;btn sm&quot; onclick=&quot;recvItem(\&#x27;&#x27;+o.item+&#x27;\&#x27;)&quot;&gt;Receive&lt;/button&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;setOrder(&#x27;+o.id+&#x27;,\&#x27;cancelled\&#x27;)&quot;&gt;Cancel&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;}).join(&#x27;&#x27;):&#x27;&lt;div class=&quot;card mute&quot;&gt;No open orders.&lt;/div&gt;&#x27;;
   return h;
 }
 function markOrdered(id){const it=st.items.find(i=&gt;i.id===id);const d=new Date();st.orders.push({id:uid(),item:id,date:ymd(d),expected:ymd(addD(d,st.settings.lead)),qty:it.issue,status:&#x27;requested&#x27;});save();banner(&#x27;Order noted: &#x27;+it.name);render()}
@@ -1096,7 +1428,7 @@ async function welcomeCreate(){
   try{
     PR.list.push(p);PR.active=id;psave();st=loadState(id);
     if(pin){waitOn(&#x27;Creating and backing up your list...&#x27;);await makeShared(p,pin);waitOff()}
-    banner(pin?&#x27;Created and backed up. Remember your PIN.&#x27;:&#x27;Created on this device only. Add a PIN in Settings to back it up.&#x27;);tab=&#x27;stock&#x27;;render();
+    banner(pin?&#x27;Created and backed up. Remember your PIN.&#x27;:&#x27;Created on this device only. Add a PIN in Settings to back it up.&#x27;);tab=&#x27;stock&#x27;;render();if(!st.items.length)setTimeout(setupStart,400);
   }catch(e){
     waitOff();PR.list=PR.list.filter(x=&gt;x.id!==id);PR.active=PR.list[0]?PR.list[0].id:null;psave();st=PR.active?loadState(PR.active):fix(JSON.parse(JSON.stringify(EMPTY)));
     banner(PINERR[e.code]||(&#x27;Could not create: &#x27;+errTxt(e)),true);render();
@@ -1167,7 +1499,7 @@ async function setLock(on){
 function needLock(){return !!PR.lock&amp;&amp;!SOS_MODE&amp;&amp;!!PR.list.find(p=&gt;p.ph)&amp;&amp;!sessionStorage.getItem(&#x27;tablets.unlocked&#x27;)}
 function showLock(){
   const L=document.getElementById(&#x27;lock&#x27;);L.hidden=false;
-  L.innerHTML=&#x27;&lt;div class=&quot;lockbox&quot;&gt;&lt;h2&gt;Tablets&lt;/h2&gt;&lt;p class=&quot;mute&quot;&gt;Type your PIN&lt;/p&gt;&lt;input id=&quot;lp&quot; type=&quot;password&quot; inputmode=&quot;numeric&quot; maxlength=&quot;4&quot; autocomplete=&quot;off&quot;&gt;&lt;button class=&quot;btn&quot; onclick=&quot;tryUnlock()&quot;&gt;Open&lt;/button&gt;&lt;/div&gt;&#x27;;
+  L.innerHTML=&#x27;&lt;div class=&quot;lockbox&quot;&gt;&lt;h2&gt;Tablets &lt;span style=&quot;font-size:13px;font-weight:500;color:var(--mute)&quot;&gt;v&#x27;+APP_VER+&#x27;&lt;/span&gt;&lt;/h2&gt;&lt;p class=&quot;mute&quot;&gt;Type your PIN&lt;/p&gt;&lt;input id=&quot;lp&quot; type=&quot;password&quot; inputmode=&quot;numeric&quot; maxlength=&quot;4&quot; autocomplete=&quot;off&quot;&gt;&lt;button class=&quot;btn&quot; onclick=&quot;tryUnlock()&quot;&gt;Open&lt;/button&gt;&lt;/div&gt;&#x27;;
   setTimeout(()=&gt;{const i=document.getElementById(&#x27;lp&#x27;);if(i)i.focus()},100);
 }
 async function tryUnlock(){
@@ -1180,8 +1512,8 @@ window.addEventListener(&#x27;online&#x27;,()=&gt;syncAll());
 window.addEventListener(&#x27;offline&#x27;,()=&gt;{PR.list.forEach(p=&gt;{if(p.space)p.state=&#x27;offline&#x27;});paintSync()});
 document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden)syncAll()});
 setInterval(()=&gt;{if(!document.hidden)syncAll()},60000);
-setTimeout(()=&gt;{paintSync();syncAll();pushSenders();pollSms();calSync()},600);
-document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden){pollSms();calSync()}});
+setTimeout(()=&gt;{paintSync();syncAll();pushSenders();pollSms();pollCollected();colPush();calSync();setTimeout(helperStatuses,4000)},600);
+document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidden){pollSms();pollCollected();calSync()}});
 
 /* ---------- people: header chips, welcome, alerts for everyone, settings cards ---------- */
 function chips(){
@@ -1202,7 +1534,7 @@ function ackOrder(id){const o=st.orders.find(x=&gt;x.id===id);if(o){o.ack=Date.n
 function stockAlert(){return stockDue()?[{lvl:&#x27;warn&#x27;,t:&#x27;Stock check due&#x27;,m:&#x27;Count your tablets in the Check tab, so the numbers stay right.&#x27;,sort:900}]:[]}
 function allAlerts(now,mine){
   const multi=PR.list.length&gt;1,me=activeP();
-  let out=mine.concat(rejectAlerts(),stockAlert()).map(a=&gt;({...a,who:multi&amp;&amp;me?me.name:&#x27;&#x27;}));
+  let out=mine.concat(stashAlerts(new Date()),colAlert(),pbAlert(),rejectAlerts(),stockAlert()).map(a=&gt;({...a,who:multi&amp;&amp;me?me.name:&#x27;&#x27;}));
   if(PR.showOthers!==false){
     for(const p of PR.list){
       if(p.id===PR.active)continue;
@@ -1216,7 +1548,7 @@ function allAlerts(now,mine){
 function vAlerts(A){
   const rd=(PR.ready||[]).map((r,i)=&gt;&#x27;&lt;div class=&quot;alert&quot;&gt;&lt;b&gt;Pharmacy text received&lt;/b&gt;&#x27;+esc(r.sender)+&#x27; texted on &#x27;+esc(niceS(new Date(r.t)))+&#x27;. &#x27;+(r.named&amp;&amp;r.named.length?&#x27;Ready: &#x27;+esc(r.named.join(&#x27;, &#x27;))+&#x27;. &#x27;:&#x27;&#x27;)+&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;PR.ready.splice(&#x27;+i+&#x27;,1);psave();render(true)&quot;&gt;Dismiss&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
   if(!A.length)return rd+&#x27;&lt;div class=&quot;card&quot;&gt;All good. Nothing needs doing.&lt;/div&gt;&#x27;;
-  return rd+A.map(a=&gt;&#x27;&lt;div class=&quot;alert &#x27;+a.lvl+&#x27;&quot;&gt;&lt;b&gt;&#x27;+(a.who?&#x27;&lt;span class=&quot;pill p-acc&quot;&gt;&#x27;+esc(a.who)+&#x27;&lt;/span&gt; &#x27;:&#x27;&#x27;)+a.t+&#x27;&lt;/b&gt;&#x27;+a.m+(a.diab?&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&#x27;+diabLinks(a.diab)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+(a.ack&amp;&amp;!a.who?&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;ackOrder(\&#x27;&#x27;+a.ack+&#x27;\&#x27;)&quot;&gt;OK, got it&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
+  return rd+A.map(a=&gt;&#x27;&lt;div class=&quot;alert &#x27;+a.lvl+&#x27;&quot;&gt;&lt;b&gt;&#x27;+(a.who?&#x27;&lt;span class=&quot;pill p-acc&quot;&gt;&#x27;+esc(a.who)+&#x27;&lt;/span&gt; &#x27;:&#x27;&#x27;)+a.t+&#x27;&lt;/b&gt;&#x27;+a.m+(a.diab?&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&#x27;+diabLinks(a.diab)+&#x27;&lt;/div&gt;&#x27;:&#x27;&#x27;)+(a.cal&amp;&amp;a.cal.kind===&#x27;order&#x27;&amp;&amp;!a.who?&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm&quot; style=&quot;width:auto&quot; onclick=&quot;orderStart()&quot;&gt;Order now&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+(a.ack&amp;&amp;!a.who?&#x27;&lt;div style=&quot;margin-top:8px&quot;&gt;&lt;button class=&quot;btn sm sec&quot; onclick=&quot;ackOrder(\&#x27;&#x27;+a.ack+&#x27;\&#x27;)&quot;&gt;OK, got it&lt;/button&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;/div&gt;&#x27;).join(&#x27;&#x27;);
 }
 function render(keepScroll){
   const now=new Date();
@@ -1226,9 +1558,9 @@ function render(keepScroll){
   const ALL=allAlerts(now,A);
   subLine();chips();
   const nBad=ALL.filter(a=&gt;a.lvl===&#x27;bad&#x27;).length;
-  const tabs=[[&#x27;stock&#x27;,&#x27;▤&#x27;,&#x27;Stock&#x27;],[&#x27;alerts&#x27;,&#x27;⚠&#x27;,&#x27;Alerts&#x27;+(nBad?&#x27;&lt;span class=&quot;dot&quot;&gt;&#x27;+nBad+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)],[&#x27;recv&#x27;,&#x27;⬇&#x27;,&#x27;Receive&#x27;],[&#x27;log&#x27;,&#x27;✎&#x27;,&#x27;Log&#x27;],[&#x27;orders&#x27;,&#x27;✚&#x27;,&#x27;Orders&#x27;],[&#x27;check&#x27;,&#x27;✓&#x27;,&#x27;Check&#x27;+(stockDue()?&#x27;&lt;span class=&quot;dot&quot;&gt;!&lt;/span&gt;&#x27;:&#x27;&#x27;)],[&#x27;set&#x27;,&#x27;⚙&#x27;,&#x27;Settings&#x27;]];
+  const tabs=[[&#x27;home&#x27;,&#x27;⌂&#x27;,&#x27;Home&#x27;],[&#x27;stock&#x27;,&#x27;▤&#x27;,&#x27;Stock&#x27;],[&#x27;alerts&#x27;,&#x27;⚠&#x27;,&#x27;Alerts&#x27;+(nBad?&#x27;&lt;span class=&quot;dot&quot;&gt;&#x27;+nBad+&#x27;&lt;/span&gt;&#x27;:&#x27;&#x27;)],[&#x27;recv&#x27;,&#x27;⬇&#x27;,&#x27;Receive&#x27;],[&#x27;log&#x27;,&#x27;✎&#x27;,&#x27;Log&#x27;],[&#x27;orders&#x27;,&#x27;✚&#x27;,&#x27;Orders&#x27;],[&#x27;check&#x27;,&#x27;✓&#x27;,&#x27;Check&#x27;+(stockDue()?&#x27;&lt;span class=&quot;dot&quot;&gt;!&lt;/span&gt;&#x27;:&#x27;&#x27;)],[&#x27;set&#x27;,&#x27;⚙&#x27;,&#x27;Settings&#x27;]];
   $(&#x27;nav&#x27;).innerHTML=tabs.map(t=&gt;&#x27;&lt;button class=&quot;&#x27;+(tab===t[0]?&#x27;on&#x27;:&#x27;&#x27;)+&#x27;&quot; onclick=&quot;go(\&#x27;&#x27;+t[0]+&#x27;\&#x27;)&quot;&gt;&lt;span class=&quot;ic&quot;&gt;&#x27;+t[1]+&#x27;&lt;/span&gt;&#x27;+t[2]+&#x27;&lt;/button&gt;&#x27;).join(&#x27;&#x27;);
-  $(&#x27;main&#x27;).innerHTML=({stock:vStock,alerts:()=&gt;vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet})[tab](A,R,now);
+  $(&#x27;main&#x27;).innerHTML=({stock:vStock,alerts:()=&gt;vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet,home:vHome,stash:vStash})[tab](A,R,now);
   if(tab===&#x27;log&#x27;)logType();
   if(keepScroll!==true)window.scrollTo(0,0);
 }
@@ -1273,7 +1605,7 @@ function upPh(i,k,v){st.settings.pharmacies[i][k]=v;save();pushSenders();banner(
 function addPh(){st.settings.pharmacies.push({name:&#x27;&#x27;,town:&#x27;&#x27;,phone:&#x27;&#x27;,sender:&#x27;&#x27;,use:true});save();banner(&#x27;Pharmacy added: fill it in&#x27;);render(true)}
 function delPh(i){st.settings.pharmacies.splice(i,1);save();banner(&#x27;Pharmacy removed&#x27;);render(true)}
 function permState(){try{return window.AndroidApp&amp;&amp;AndroidApp.perms?JSON.parse(AndroidApp.perms()):{}}catch(e){return {}}}
-function pharmSenders(){const s=[];for(const p of PR.list){const S=loadState(p.id);for(const ph of S.settings.pharmacies||[])if(ph.use&amp;&amp;ph.sender&amp;&amp;!s.includes(ph.sender))s.push(ph.sender)}return s}
+function pharmSenders(){const s=[];for(const p of PR.list){const S=loadState(p.id);for(const ph of S.settings.pharmacies||[])if(ph.use){for(const v of [ph.sender,ph.name,(ph.name||&#x27;&#x27;).split(&#x27; &#x27;).slice(0,2).join(&#x27; &#x27;)])if(v&amp;&amp;!s.includes(v))s.push(v)}}return s}
 function pushSenders(){if(window.AndroidApp&amp;&amp;AndroidApp.setSmsSenders)AndroidApp.setSmsSenders(JSON.stringify(PR.sms?pharmSenders():[]))}
 function setSms(on){
   PR.sms=on;psave();
@@ -1292,7 +1624,7 @@ function vAbout(){
   let h=&#x27;&lt;div class=&quot;card&quot;&gt;&lt;h2 style=&quot;margin-top:0&quot;&gt;About Tablets&lt;/h2&gt;&#x27;+row(&#x27;Version&#x27;,(a.versionName||APP_VER)+(a.versionCode?&#x27; (release &#x27;+a.versionCode+&#x27;)&#x27;:&#x27;&#x27;))+row(&#x27;Released&#x27;,APP_DATE)+row(&#x27;Build&#x27;,BUILD);
   if(a.model){h+=row(&#x27;Phone&#x27;,a.maker+&#x27; &#x27;+a.model)+row(&#x27;Android&#x27;,a.android+&#x27; (API &#x27;+a.sdk+&#x27;)&#x27;)+row(&#x27;Installed&#x27;,a.installed)+row(&#x27;Last updated&#x27;,a.updated)}
   else{const ios=/iPhone|iPad|iPod/.test(ua),m=ua.match(/(?:OS|Android) ([\d_.]+)/);h+=row(&#x27;Device&#x27;,ios?&#x27;iPhone / iPad (web app)&#x27;:/Android/.test(ua)?&#x27;Android (web)&#x27;:&#x27;Computer (web)&#x27;)+(m?row(&#x27;System version&#x27;,m[1].replace(/_/g,&#x27;.&#x27;)):&#x27;&#x27;)}
-  return h+row(&#x27;Server&#x27;,API.replace(&#x27;https://&#x27;,&#x27;&#x27;))+&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;Quote these when you ask for help.&lt;/div&gt;&lt;/div&gt;&#x27;;
+  return h+row(&#x27;Server&#x27;,API.replace(&#x27;https://&#x27;,&#x27;&#x27;))+(window.AndroidApp&amp;&amp;AndroidApp.checkUpdates?&#x27;&lt;button class=&quot;btn sec&quot; style=&quot;margin-top:10px&quot; onclick=&quot;AndroidApp.checkUpdates()&quot;&gt;Check for updates&lt;/button&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;mute&quot; style=&quot;margin-top:8px&quot;&gt;Quote these when you ask for help.&lt;/div&gt;&lt;/div&gt;&#x27;;
 }
 function vPhoneOnly(){
   const ps=permState(),A=IS_ANDROID;
@@ -1320,8 +1652,8 @@ function pollSms(){
       const ph=(S.settings.pharmacies||[]).find(x=&gt;x.use&amp;&amp;x.name);if(ph&amp;&amp;!pharm)pharm=[ph.name,ph.town].filter(Boolean).join(&#x27;, &#x27;);
       if(ch){stamp(S);p.dirty=true;persistState(S,p.id)}
     }
-    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named}]).slice(-5);
-    calAdd(&#x27;ready:&#x27;+e.t,&#x27;Collect tablets: &#x27;+(pharm||e.sender),ymd(new Date()),&#x27;ready&#x27;,30,pharm,named.length?(&#x27;Ready: &#x27;+named.join(&#x27;, &#x27;)):&#x27;The pharmacy sent a ready text.&#x27;);
+    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named,code:e.code||findCode(e.body)}]).slice(-5);
+    {const old=colGet();if(old)colCalClear(old);const code=e.code||findCode(e.body);colStart({code,readyAt:e.t,until:wdUntil(ymd(new Date(e.t)),COL_DAYS()),src:&#x27;text&#x27;})}
   }
   psave();syncSoon();render(true);
 }
@@ -1332,7 +1664,7 @@ function calAdd(key,title,day,time,dur,loc,desc){
   let hm=time;
   if(time===&#x27;ready&#x27;||time===&#x27;slot&#x27;){const s=AndroidApp.findSlot(day,dur,7);if(s){day=s.slice(0,10);hm=s.slice(11)}else hm=&#x27;09:00&#x27;}
   const r=AndroidApp.addEvent(title,day,hm,dur,loc||&#x27;&#x27;,desc||&#x27;&#x27;,PR.cal.invite||&#x27;&#x27;,PR.cal.account||&#x27;&#x27;);
-  if(String(r).startsWith(&#x27;ok&#x27;)){PR.calDone[key]=Date.now();psave()}
+  if(String(r).startsWith(&#x27;ok&#x27;)){PR.calDone[key]=Date.now();PR.calIds=PR.calIds||{};PR.calIds[key]=String(r).slice(3);psave()}
   else if(!calAdd.warned){calAdd.warned=1;banner(&#x27;Calendar: &#x27;+r,true)}
 }
 function calSync(){
@@ -1516,6 +1848,13 @@ document.addEventListener(&#x27;visibilitychange&#x27;,()=&gt;{if(!document.hidd
   }
   tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
 })();
+</script>
+<script>
+/* at-a-glance tiles: open the Summary tab at the matching short flow */
+document.querySelectorAll('.glance button').forEach(b => b.addEventListener('click', () => {
+  const tab = document.querySelector('.tabs [data-t="sum"]'); if (tab) tab.click();
+  setTimeout(() => { const f = document.querySelectorAll('#sum .flowsec figure')[+b.dataset.flow]; if (f) f.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 60);
+}));
 </script>
 
 </body></html>

@@ -64,6 +64,7 @@ main{padding:0 16px}
 .mute{color:var(--mute);font-size:13px}
 .bar{height:8px;border-radius:5px;background:var(--line);margin:8px 0 6px;overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:5px}
+.oline{position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--line);overflow:hidden}.oline>i{display:block;height:100%}.oline.out{height:7px;background:none;border:2px solid var(--bad)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:650}
 .p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}
 .alert{border-left:5px solid var(--warn);background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -101,7 +102,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-10a',APP_VER='2.2.0',APP_DATE='10 December 2026';
+const BUILD='2026-12-15a',APP_VER='2.3.0',APP_DATE='15 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -384,6 +385,19 @@ function orderCandidates(){
     const due=(r.out||(r.daysLeft!==null&&r.daysLeft<=T))&&!open&&!it.onlyAsk&&!(skipped(it)&&!(r.out||(r.daysLeft!==null&&r.daysLeft<=10)));
     return {it,r,open,due,early:it.next&&it.next>ymd(addD(now,7))}}).sort((a,b)=>(b.due-a.due)||((a.r.daysLeft??9999)-(b.r.daysLeft??9999)));
 }
+/* the thin line on each Order tablets card. Display only: every figure comes from sim() and the reorder settings.
+   red = run out, or not enough left to cover a normal delivery (lead + margin); orange = inside the reorder limit thr(); green = fine;
+   grey = nothing to order (already ordered, skipped, "only when I ask") or no daily dose. A full line = one normal supply (it.issue). */
+function orderHave(r){return stashOnNow()?r.total:r.uk}
+function unitTxt(it,q){const n=Math.round(q*10)/10,u=it.unit||'tablet';return n+' '+(u==='ml'||n===1?u:u==='box'?'boxes':u+'s')}
+function orderLine(c){
+  const it=c.it,r=c.r,S=st.settings,q=orderHave(r),d=r.daysLeft,full=it.issue||it.pack||0,none=r.out||q<=1e-9;
+  const quiet=!!c.open||it.onlyAsk||(skipped(it)&&!(d!==null&&d<=10));
+  const cls=none?'out':quiet||!r.perDay?'grey':d!==null&&d<=S.lead+S.margin?'bad':d!==null&&d<=thr()?'warn':'ok';
+  const txt=none?'You have run out':unitTxt(it,q)+(!r.perDay?', no daily dose':d===null?', plenty':d<1?', less than a day left':', '+d+' day'+(d===1?'':'s')+' left');
+  return {cls,txt,pct:none?0:full?Math.max(6,Math.min(100,q/full*100)):100};
+}
+function orderLineBar(l){return l.cls==='out'?'<span class="oline out" aria-hidden="true"></span>':'<span class="oline" aria-hidden="true"><i style="width:'+l.pct.toFixed(1)+'%;background:var(--'+(l.cls==='grey'?'mute':l.cls)+')"></i></span>'}
 function orderStart(){helperCheck().then(()=>{if(GO&&GO.step===1)orderDraw()});GO={step:1,tick:{}};for(const c of orderCandidates())GO.tick[c.it.id]=c.due;orderDraw()}
 function orderTick(id,v){GO.tick[id]=v;}
 function orderNames(){return st.items.filter(it=>GO.tick[it.id]).map(paName)}
@@ -410,8 +424,8 @@ function orderDraw(){
   let h='<div class="row"><h2 style="margin:0">Order tablets</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>';
   if(GO.step===1){
     const cs=orderCandidates();
-    h+='<div class="mute">Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.</div>';
-    for(const c of cs){const id=c.it.id;h+='<label class="card" style="display:flex;gap:12px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:24px;height:24px;margin:2px 0 0" '+(GO.tick[id]?'checked':'')+' onchange="orderTick(\''+id+'\',this.checked)"><span style="flex:1"><b>'+esc(paName(c.it))+'</b><span class="mute" style="display:block">'+(c.open?'Already ordered '+niceS(pd(c.open.date)):c.r.out?'You have run out':c.r.daysLeft!==null?c.r.daysLeft+' days left':'plenty')+(whyShort(c.it)?' · '+esc(whyShort(c.it)):'')+'</span>'+(c.early?'<span style="display:block;color:var(--warn);font-weight:600">Too early? Next issue '+niceS(pd(c.it.next))+'</span>':'')+'</span></label>'}
+    h+='<div class="mute">Ticked = needs ordering now. Untick anything you do not want. You order them in Patient Access, then come back here.</div><div class="mute" style="margin-top:4px">The line shows what you have left: green = fine, orange = getting close, red = order immediately, grey = nothing to order.</div>';
+    for(const c of cs){const id=c.it.id,l=orderLine(c);h+='<label class="card" style="position:relative;overflow:hidden;padding-bottom:17px;display:flex;gap:12px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:24px;height:24px;margin:2px 0 0" '+(GO.tick[id]?'checked':'')+' onchange="orderTick(\''+id+'\',this.checked)"><span style="flex:1"><b>'+esc(paName(c.it))+'</b><span class="mute" style="display:block">'+(c.open?'Already ordered '+niceS(pd(c.open.date))+' · ':'')+l.txt+(c.it.onlyAsk?' · only when I ask':'')+(whyShort(c.it)?' · '+esc(whyShort(c.it)):'')+'</span>'+(c.early?'<span style="display:block;color:var(--warn);font-weight:600">Too early? Next issue '+niceS(pd(c.it.next))+'</span>':'')+'</span>'+orderLineBar(l)+'</label>'}
     const ANDR=!!(window.AndroidApp&&AndroidApp.paOrder);
     h+=ANDR?'<button class="btn" onclick="GO.step=\'andr\';orderDraw()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':(HELPER?'<button class="btn" onclick="autoStart()">Order automatically</button><button class="btn sec" onclick="orderOpenPA()">Open Patient Access myself</button>':'<button class="btn sec" onclick="orderCopy()">Copy the list</button><button class="btn" onclick="orderOpenPA()">Open Patient Access to order them</button>');
   }else if(GO.step==='andr'){const n=orderNames();
@@ -559,7 +573,7 @@ const colTime=()=>(st.settings||{}).collectTime||'09:00';
 function colLabel(){const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);return ph?ph.name:'the pharmacy'}
 function colPush(){if(!(window.AndroidApp&&AndroidApp.setCollect))return;const c=colGet();
   AndroidApp.setCollect(c?JSON.stringify({code:c.code||'',until:c.until,label:colLabel(),time:colTime()}):'')}
-/* calendar: one short entry each machine day + one for the first day inside the shop; guests (Helene) are invited */
+/* calendar: one short entry each machine day + one for the first day inside the shop; the chosen guest is invited */
 function colCal(){const c=colGet();if(!c||!window.AndroidApp||!PR.cal||!PR.cal.on)return;
   const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(', '):'',who=PR.list.length>1&&activeP()?' ('+activeP().name+')':'';
   const days=wdList(c.until);
@@ -594,7 +608,7 @@ function colCard(){const c=colGet();if(!c)return '';const left=wdLeft(c.until);
    +'<div class="mute" style="margin-top:6px">'+(window.AndroidApp?'A reminder shows every day at ':'Daily reminder time (phone app and calendar): ')+'<input type="time" value="'+colTime()+'" style="width:auto;display:inline-block;padding:2px 6px" onchange="colTimeSet(this.value)"> until someone taps "collected".</div></div>'}
 function colAlert(){const c=colGet();if(!c)return [];const left=wdLeft(c.until);
   return [{lvl:left<=1?'bad':'warn',t:left<0?'Tablets are inside the shop: ask at the counter':'Collect your tablets'+(c.code?' (code '+c.code+')':''),m:left<0?'The collection machine handed them back after '+niceS(pd(c.until))+'.':'In the machine until '+niceS(pd(c.until))+(left<=1?' (last day)':'')+'. Tap Home, then "I have collected them".',sort:2,col:1}]}
-/* paste or type the text (Helene's phone, or a text the phone missed) */
+/* paste or type the text (another phone, or a text the phone missed) */
 function pasteSheet(){
   $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">Ready to collect text</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
    +'<div class="mute">Paste the pharmacy\'s text here (press and hold, Paste). The app picks out the code for the collection machine and reminds you every day until it is collected.</div>'
