@@ -107,7 +107,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>
 'use strict';
-const BUILD='2026-12-15f',APP_VER='2.5.2',APP_DATE='15 December 2026';
+const BUILD='2026-12-18a',APP_VER='2.5.3',APP_DATE='18 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -666,13 +666,34 @@ const COL_DAYS=()=>(st.settings||{}).collectDays||4;
 function wdUntil(from,n){let d=pd(from),k=0;for(let i=0;i<40;i++){if(isWork(d)){k++;if(k>=n)return ymd(d)}d=addD(d,1)}return ymd(d)}
 function wdLeft(until){const today=ymd(new Date());if(today>until)return -1;let d=pd(today),n=0;while(ymd(d)<=until){if(isWork(d))n++;d=addD(d,1)}return n}
 function wdList(until){const out=[];let d=pd(ymd(new Date()));while(ymd(d)<=until){if(isWork(d))out.push(ymd(d));d=addD(d,1)}return out}
-function findCode(s){s=String(s||'');let m=s.match(/(?:code|pin)\s*(?:is|:|-|=)?\s*([A-Z0-9]{4,10})\b/i);if(m)return m[1].toUpperCase();
-  const re=/(?<![0-9])([0-9]{4,10})(?![0-9])/g;while((m=re.exec(s))){if(!/^0[0-9]{9,10}$/.test(m[1]))return m[1]}return ''}
+/* the machine code in a pharmacy text, also when written in groups (12 34 56 78, 1234-5678). Links, phone numbers and years are ignored. Keep equal to CollectAlarm.findCode */
+function findCode(s){s=String(s||'').replace(/\u00a0/g,' ').replace(/\S+\.\S*\/\S*/g,' ').replace(/(?<!\d)(?:\+44 ?|0)(?:\d[ -]?){8,9}\d(?!\d)/g,' ');
+  const G='\\d{4}[ -]{1,2}\\d{4}|\\d{3}[ -]{1,2}\\d{3}|\\d{2}(?:[ -]{1,2}\\d{2}){2,3}|\\d(?:[ -]\\d){3,7}',S='(?!20[23]\\d(?!\\d))\\d{4,10}',tidy=x=>x.replace(/[ -]/g,'').toUpperCase();
+  const w=/\b(?:code|pin)\b/gi;let m,r;
+  while((m=w.exec(s))){const t=s.slice(w.lastIndex,w.lastIndex+60);
+    if((r=t.match(/^[\s:=#"'-]*(?:is\b[\s:"']*)?((?=[a-z]*\d)(?=\d*[a-z])[a-z0-9]{4,10})\b/i)))return tidy(r[1]);
+    if((r=t.match(new RegExp('(?<!\\d)(?:'+G+'|\\d{2}[ -]{1,2}\\d{2}|'+S+')(?!\\d)'))))return tidy(r[0])}
+  r=s.match(new RegExp('(?<!\\d)(?:'+G+'|'+S+')(?!\\d)'));return r?tidy(r[0]):''}
 const colGet=()=>(st.settings||{}).collect||null;
 const colTime=()=>(st.settings||{}).collectTime||'09:00';
 function colLabel(){const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name);return ph?ph.name:'the pharmacy'}
 function colPush(){if(!(window.AndroidApp&&AndroidApp.setCollect))return;const c=colGet();
-  AndroidApp.setCollect(c?JSON.stringify({code:c.code||'',until:c.until,label:colLabel(),time:colTime()}):'')}
+  AndroidApp.setCollect(c?JSON.stringify({code:c.code||'',txt:c.code?'':c.txt||'',until:c.until,label:colLabel(),time:colTime()}):'')}
+/* phone: the daily reminder and the calendar follow the saved collection, also when it was changed on another copy */
+function colFollow(){if(!window.AndroidApp)return;const c=colGet();if(!c&&PR.colP!==PR.active)return;
+  const sig=c?JSON.stringify([c.code,c.until,c.readyAt,c.txt||'',colTime()]):'';if(PR.colSig===sig)return;
+  if(PR.colAt)colCalClear({readyAt:PR.colAt});if(c)colCalClear(c);
+  PR.colSig=sig;PR.colAt=c?c.readyAt:0;PR.colP=c?PR.active:'';psave();colPush();colCal()}
+/* one pharmacy text. A reminder (same code) keeps its last day; a text without a code never wipes one; "no longer available" = now inside the shop */
+function colRead(t,body){body=String(body||'');const old=colGet(),code=findCode(body),yest=ymd(addD(new Date(t),-1)),live=old&&ymd(addD(pd(old.until),14))>=ymd(new Date(t));
+  const txt=code?'':body.trim().slice(0,300);
+  if(/no longer (?:available|in\b)/i.test(body)){if(live){if(old.until>yest)old.until=yest;if(!old.code)old.txt=txt;save();return false}
+    colStart({code:'',txt,readyAt:t,until:yest,src:'text'});return true}
+  if(live&&(code?code===old.code:true)){if(!old.code)old.txt=txt;save();return false}
+  if(live&&!old.code&&ymd(new Date(old.readyAt))===ymd(new Date(t))){old.code=code;delete old.txt;save();return false}
+  colStart({code,txt,readyAt:t,until:wdUntil(ymd(new Date(t)),COL_DAYS()),src:'text'});return true}
+function colSetCode(v){const c=colGet();v=findCode('code '+v)||String(v||'').replace(/[\s-]/g,'').toUpperCase();if(!c||!/^[A-Z0-9]{3,12}$/.test(v)){banner('Type the code from the text',true);return}
+  c.code=v;delete c.txt;save();colFollow();banner('Saved: code '+v);render()}
 /* calendar: one short entry each machine day + one for the first day inside the shop; the chosen guest is invited */
 function colCal(){const c=colGet();if(!c||!window.AndroidApp||!PR.cal||!PR.cal.on)return;
   const ph=(st.settings.pharmacies||[]).find(x=>x.use&&x.name),loc=ph?[ph.name,ph.town].filter(Boolean).join(', '):'',who=PR.list.length>1&&activeP()?' ('+activeP().name+')':'';
@@ -682,27 +703,28 @@ function colCal(){const c=colGet();if(!c||!window.AndroidApp||!PR.cal||!PR.cal.o
   let s=addD(pd(c.until),1);while(!isWork(s))s=addD(s,1);
   calAdd('col:'+c.readyAt+':shop','Tablets now INSIDE '+colLabel()+who+': ask at the counter',ymd(s),colTime(),15,loc,'The collection machine has handed them back. They keep them inside the shop.')}
 function colCalClear(c){if(!c||!window.AndroidApp||!AndroidApp.deleteEvent)return;PR.calIds=PR.calIds||{};
-  for(const k of Object.keys(PR.calIds))if(k.startsWith('col:'+c.readyAt+':')){try{AndroidApp.deleteEvent(String(PR.calIds[k]))}catch(e){}delete PR.calIds[k]}psave()}
+  for(const k of Object.keys(PR.calIds))if(k.startsWith('col:'+c.readyAt+':')){try{AndroidApp.deleteEvent(String(PR.calIds[k]))}catch(e){}delete PR.calIds[k];delete PR.calDone[k]}psave()}
 /* a ready text (read by the phone, or pasted) starts the collection */
 function colStart(o,S){S=S||st;const keep=st;st=S;try{
   const named=[];for(const x of st.orders)if(['requested','approved','part','ready'].includes(x.status)){if(x.status!=='ready'){x.status='ready';x.readyAt=o.readyAt}const it=st.items.find(i=>i.id===x.item);if(it)named.push(paName(it))}
-  st.settings.collect={code:o.code||'',readyAt:o.readyAt,until:o.until||wdUntil(ymd(new Date(o.readyAt)),COL_DAYS()),names:named.join(', '),src:o.src||'text'};
+  st.settings.collect={code:o.code||'',txt:o.code?'':o.txt||'',readyAt:o.readyAt,until:o.until||wdUntil(ymd(new Date(o.readyAt)),COL_DAYS()),names:named.join(', '),src:o.src||'text'};
   stamp(st);
-  if(S===keep){save();colPush();colCal()}
+  if(S===keep){save();colFollow()}
 }finally{st=keep}}
 function colDone(silent){const c=colGet();if(!c)return;delete st.settings.collect;save();colPush();colCalClear(c);
   if(!silent)banner('Marked as collected. Now tick what was in the bag.');go('recv')}
 function pollCollected(){if(!(window.AndroidApp&&AndroidApp.takeCollected))return;const t=AndroidApp.takeCollected();
   const c=colGet();if(t&&c){delete st.settings.collect;save();colCalClear(c);banner('Collected (from the notification). Now tick what was in the bag.');go('recv')}}
 function colCopy(){const c=colGet();if(!c||!c.code)return;try{navigator.clipboard.writeText(c.code).then(()=>banner('Code copied: '+c.code),()=>banner('Could not copy. The code is '+c.code,true))}catch(e){banner('The code is '+c.code,true)}}
-function colTimeSet(v){if(!/^\d\d:\d\d$/.test(v))return;st.settings.collectTime=v;save();colPush();banner('Saved: daily reminder at '+v)}
+function colTimeSet(v){if(!/^\d\d:\d\d$/.test(v))return;st.settings.collectTime=v;save();colFollow();banner('Saved: daily reminder at '+v)}
 function colCard(){const c=colGet();if(!c)return '';const left=wdLeft(c.until);
   const tone=left<0?'var(--warn)':left<=1?'var(--bad)':'var(--ok)';
   const msg=left<0?'<b>Now inside the shop.</b> The machine has handed them back. Go into '+esc(colLabel())+' and ask at the counter: they keep them there.'
     :left<=1?'<b style="color:var(--bad)">LAST DAY in the collection machine</b> ('+niceS(pd(c.until))+'). After today you have to go inside the shop.'
     :'In the collection machine at the shop front until <b>'+niceS(pd(c.until))+'</b> ('+left+' working days left).';
   return '<div class="card" style="border:2px solid '+tone+'"><b style="font-size:18px">Ready to collect</b>'
-   +(c.code&&left>=0?'<div style="text-align:center;margin:10px 0"><div class="mute">Code for the machine</div><div style="font-size:42px;font-weight:800;letter-spacing:6px">'+esc(c.code)+'</div><button class="btn sm sec" onclick="colCopy()">Copy code</button></div>':(c.code?'<div class="mute" style="margin:6px 0">Old machine code: '+esc(c.code)+'</div>':'<div class="mute" style="margin:6px 0">No code was found in the text.</div>'))
+   +(c.code&&left>=0?'<div style="text-align:center;margin:10px 0"><div class="mute">Code for the machine</div><div style="font-size:42px;font-weight:800;letter-spacing:6px">'+esc(c.code)+'</div><button class="btn sm sec" onclick="colCopy()">Copy code</button></div>':(c.code?'<div class="mute" style="margin:6px 0">Old machine code: '+esc(c.code)+'</div>':(c.txt?'<div class="mute" style="margin:6px 0 2px">The text says:</div><div style="font-size:18px">'+esc(c.txt)+'</div>':'<div class="mute" style="margin:6px 0">No code was found in the text.</div>')
+    +(left>=0?'<div style="display:flex;gap:8px;margin:8px 0"><input id="col_code" placeholder="Code from the text" inputmode="numeric" style="flex:1"><button class="btn sm" onclick="colSetCode($(\'col_code\').value)">Save code</button></div>':'')))
    +'<div style="margin:6px 0">'+msg+'</div>'+(c.names?'<div class="mute">Ordered: '+esc(c.names)+'</div>':'')
    +'<button class="btn" style="background:var(--ok)" onclick="colDone()">I have collected them</button>'
    +'<div class="mute" style="margin-top:6px">'+(window.AndroidApp?'A reminder shows every day at ':'Daily reminder time (phone app and calendar): ')+'<input type="time" value="'+colTime()+'" style="width:auto;display:inline-block;padding:2px 6px" onchange="colTimeSet(this.value)"> until someone taps "collected".</div></div>'}
@@ -720,7 +742,7 @@ function pasteSheet(){
 }
 function pasteSave(){const code=($('pt_code').value||'').trim().toUpperCase(),day=$('pt_day').value||ymd(new Date());
   const old=colGet();if(old)colCalClear(old);
-  colStart({code,readyAt:pd(day).getTime()+12*36e5,until:wdUntil(day,COL_DAYS()),src:'paste'});closeSheet();
+  colStart({code,txt:code?'':($('pt_txt').value||'').trim().slice(0,300),readyAt:pd(day).getTime()+12*36e5,until:wdUntil(day,COL_DAYS()),src:'paste'});closeSheet();
   banner('Saved: ready to collect'+(code?', code '+code:'')+'. In the machine until '+niceS(pd(colGet().until)));render()}
 /* ---- pillboxes (7-day, morning + evening): filling them moves tablets from the bottles into the boxes ---- */
 function pbUntil(){let u=null;for(const e of st.events)if(e.type==='pillbox'&&(!u||e.to>u))u=e.to;return u}
@@ -1255,7 +1277,7 @@ function mergeDoc(L,R){
 }
 let syncTimer=null;
 function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(syncAll,1500)}
-async function syncAll(){for(const p of PR.list)await syncProfile(p);paintSync()}
+async function syncAll(){for(const p of PR.list)await syncProfile(p);paintSync();colFollow()}
 function typing(){const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)}
 async function syncProfile(p){
   if(!p.space||p.busy)return;
@@ -1547,6 +1569,7 @@ function pollSms(){
   let ev=[];try{ev=JSON.parse(AndroidApp.takeSmsEvents()||'[]')}catch(e){}
   if(!ev.length)return;
   for(const e of ev){
+    if(!colRead(e.t,e.body))continue;   // a reminder or a follow-up of a collection already waiting
     let named=[],pharm='';
     for(const p of PR.list){
       const S=loadState(p.id);let ch=false;
@@ -1554,10 +1577,9 @@ function pollSms(){
       const ph=(S.settings.pharmacies||[]).find(x=>x.use&&x.name);if(ph&&!pharm)pharm=[ph.name,ph.town].filter(Boolean).join(', ');
       if(ch){stamp(S);p.dirty=true;persistState(S,p.id)}
     }
-    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named,code:e.code||findCode(e.body)}]).slice(-5);
-    {const old=colGet();if(old)colCalClear(old);const code=e.code||findCode(e.body);colStart({code,readyAt:e.t,until:wdUntil(ymd(new Date(e.t)),COL_DAYS()),src:'text'})}
+    PR.ready=(PR.ready||[]).concat([{t:e.t,sender:e.sender,pharm,named,code:findCode(e.body)}]).slice(-5);
   }
-  psave();syncSoon();render(true);
+  colFollow();psave();syncSoon();render(true);
 }
 function calDone(k){return !!PR.calDone[k]}
 function calAdd(key,title,day,time,dur,loc,desc){
@@ -1570,6 +1592,7 @@ function calAdd(key,title,day,time,dur,loc,desc){
   else if(!calAdd.warned){calAdd.warned=1;banner('Calendar: '+r,true)}
 }
 function calSync(){
+  colFollow();
   if(!window.AndroidApp||!PR.cal||!PR.cal.on||!permState().cal)return;
   const now=new Date(),today=ymd(now),multi=PR.list.length>1;
   for(const k of Object.keys(PR.calDone))if(Date.now()-PR.calDone[k]>60*864e5)delete PR.calDone[k];
