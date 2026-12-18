@@ -107,7 +107,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>
 'use strict';
-const BUILD='2026-12-18a',APP_VER='2.5.3',APP_DATE='18 December 2026';
+const BUILD='2026-12-18b',APP_VER='2.5.4',APP_DATE='18 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -681,7 +681,7 @@ function colPush(){if(!(window.AndroidApp&&AndroidApp.setCollect))return;const c
   AndroidApp.setCollect(c?JSON.stringify({code:c.code||'',txt:c.code?'':c.txt||'',until:c.until,label:colLabel(),time:colTime()}):'')}
 /* phone: the daily reminder and the calendar follow the saved collection, also when it was changed on another copy */
 function colFollow(){if(!window.AndroidApp)return;const c=colGet();if(!c&&PR.colP!==PR.active)return;
-  const sig=c?JSON.stringify([c.code,c.until,c.readyAt,c.txt||'',colTime()]):'';if(PR.colSig===sig)return;
+  const sig=c?JSON.stringify([c.code,c.until,c.readyAt,c.txt||'',colTime(),!!(PR.cal&&PR.cal.on&&permState().cal)]):'';if(PR.colSig===sig)return;
   if(PR.colAt)colCalClear({readyAt:PR.colAt});if(c)colCalClear(c);
   PR.colSig=sig;PR.colAt=c?c.readyAt:0;PR.colP=c?PR.active:'';psave();colPush();colCal()}
 /* one pharmacy text. A reminder (same code) keeps its last day; a text without a code never wipes one; "no longer available" = now inside the shop */
