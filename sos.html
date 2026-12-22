@@ -111,7 +111,7 @@ a.lnk{color:var(--acc);font-weight:600}
 <script>window.__SOS=1;
 'use strict';
 document.addEventListener('wheel',e=>{const t=document.activeElement;if(t&&t.type==='number'&&e.target===t)t.blur()},{passive:true});
-const BUILD='2026-12-22e',APP_VER='2.5.9',APP_DATE='22 December 2026';
+const BUILD='2026-12-22f',APP_VER='2.6.0',APP_DATE='22 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -219,8 +219,16 @@ function inFV(day,slot){
 function isPaused(it,ds){return st.events.some(e=>e.type==='pause'&&(e.item==='all'||e.item===it.id)&&ds>=e.from&&ds<=e.to)}
 function isMissed(it,ds,slot){return st.events.some(e=>e.type==='missed'&&(e.item==='all'||e.item===it.id)&&e.date===ds&&(e.slot==='both'||e.slot===slot))}
 
+/* dose on a day: the item's own dose, changed by 'dose' events (kind change|start|stop, from YYYY-MM-DD) */
+function doseFn(it){
+  const ch=st.events.filter(e=>e.type==='dose'&&e.item===it.id).sort((a,b)=>a.from.localeCompare(b.from)||String(a.at||'').localeCompare(String(b.at||'')));
+  const st0=ch.filter(e=>e.kind==='start').map(e=>e.from).sort()[0]||'';
+  return ds=>{if(st0&&ds<st0)return {am:0,pm:0};let d={am:it.am||0,pm:it.pm||0};for(const e of ch){if(e.from>ds)break;d=e.kind==='stop'?{am:0,pm:0}:{am:+e.am||0,pm:+e.pm||0}}return d};
+}
+const doseAt=(it,ds)=>doseFn(it)(ds||ymd(new Date()));
 /* simulate one item. Returns stock at `now` (per place) and the moment it runs out. */
 function sim(it,now){
+  const dz=doseFn(it);
   const t0=new Date(it.from&&it.from>st.baseAt?it.from:st.baseAt);
   const pools={uk:st.baselines[it.id]||0,fv:0};
   const pts=[];
@@ -244,7 +252,7 @@ function sim(it,now){
     const els=[];
     for(const p of pts)if(p.t>=day&&p.t<addD(day,1)&&p.t>=t0)els.push({t:p.t,kind:'pt',e:p.e});
     for(const slot of ['am','pm']){
-      const amt=it[slot];if(!amt)continue;
+      const amt=dz(ds)[slot];if(!amt)continue;
       const t=slotT(day,slot);if(t<=t0)continue;
       els.push({t,kind:'dose',slot,amt});
     }
@@ -268,7 +276,7 @@ function sim(it,now){
   if(!snap){snap={uk:pools.uk,fv:pools.fv};shortNow=short}
   const out=shortNow;
   const total=snap.uk+snap.fv;
-  const perDay=(it.am||0)+(it.pm||0);
+  const dn=dz(ymd(now)),perDay=(dn.am||0)+(dn.pm||0);
   return {uk:snap.uk,fv:snap.fv,total,runOut,out,perDay,daysLeft:runOut?Math.floor((runOut-now)/DAY):null};
 }
 function thr(){const s=st.settings;return s.lead+s.gap+s.margin}
@@ -318,10 +326,27 @@ function stockDue(){if(!stockEvery())return false;const d=stockDueDate();return 
 function scLoc(){return 'uk'}
 function scStart(where){
   const now=new Date(),loc=where||scLoc();SC={loc,rows:{}};
-  for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);const bs=scBox(it),bx=bs?Math.floor((exp+1e-6)/bs):0;SC.rows[it.id]={exp,cnt:exp,ok:false,bx,lo:Math.round((exp-bx*bs)*10)/10}}
+  for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);SC.rows[it.id]={exp,cnt:exp,ok:false,bx:0,lo:0,part:0}}
+  const L=pbSlotsLeft();SC.pbM=loc==='uk'?L.m:0;SC.pbE=loc==='uk'?L.e:0;for(const it of st.items){const x=SC.rows[it.id];scSplit(it,x);scCalc(it,x)}
 }
 const scBox=it=>it.unit==='box'||it.unit==='ml'||it.real?0:(it.pack||0);
-function scRe(id){const it=st.items.find(i=>i.id===id),x=SC.rows[id];x.cnt=Math.round((x.bx*scBox(it)+x.lo)*10)/10;x.ok=true;render(true)}
+const isLiq=it=>it.unit==='ml'&&(it.pack||0)>0;
+function scPill(it){if(!SC||SC.loc!=='uk'||it.unit==='ml'||it.unit==='box'||it.real)return 0;const d=doseAt(it);return Math.round((SC.pbM*(d.am||0)+SC.pbE*(d.pm||0))*10)/10}
+function scSplit(it,x){const rest=Math.max(0,x.exp-scPill(it));
+  if(isLiq(it)){const b=rest/it.pack;x.bx=Math.floor(b+1e-6);x.part=Math.round((b-x.bx)*4)/4;if(x.part>=1){x.bx++;x.part=0}return}
+  const bs=scBox(it);x.bx=bs?Math.floor((rest+1e-6)/bs):0;x.lo=Math.round((rest-x.bx*bs)*10)/10}
+function scCalc(it,x){if(isLiq(it)&&!x.lq){x.cnt=x.exp;return}x.cnt=Math.round((isLiq(it)?(x.bx+(x.part||0))*it.pack:scPill(it)+x.bx*scBox(it)+(+x.lo||0))*10)/10}
+function scRe(id){const it=st.items.find(i=>i.id===id),x=SC.rows[id];x.lq=true;scCalc(it,x);x.ok=true;render(true)}
+function scPart(id,q){SC.rows[id].part=q;scRe(id)}
+/* how many mornings / evenings are still in the pillboxes, from the last fill or check */
+function pbSlotsLeft(){const u=pbUntil(),now=new Date();let m=0,e=0;if(!u)return {m,e};
+  for(let d=sod(now);ymd(d)<=u;d=addD(d,1)){if(slotT(d,'am')>now)m++;if(slotT(d,'pm')>now)e++}return {m,e}}
+/* the date the pillboxes are filled up to, given mornings and evenings left from now */
+function pbToFrom(m,e){const now=new Date();let last=null,mm=m,ee=e;
+  for(let d=sod(now);(mm>0||ee>0);d=addD(d,1)){if(slotT(d,'am')>now&&mm>0){mm--;last=d}if(slotT(d,'pm')>now&&ee>0){ee--;last=d}}
+  return last?ymd(last):ymd(addD(now,-1))}
+function scPb(k,d,v){const key=k==='m'?'pbM':'pbE';SC[key]=Math.max(0,Math.min(28,Math.round(v!==undefined?typeNum(v):(SC[key]+d))));SC.pbSet=true;
+  for(const it of st.items){const x=SC.rows[it.id];if(!x.ok)scSplit(it,x);scCalc(it,x)}render(true)}
 function scBump(id,d,k){const x=SC.rows[id];k=k||'lo';x[k]=Math.max(0,Math.round(((+x[k]||0)+d)*10)/10);scRe(id)}
 function scPack(id,v){const it=st.items.find(i=>i.id===id),n=Math.round(typeNum(v));if(!it||!n||n===it.pack)return render(true);it.pack=n;save();banner('Saved: 1 box of '+it.name.replace(/ \(.*/,'')+' = '+n);scRe(id)}
 function scPut(id,k,v){SC.rows[id][k]=Math.round(typeNum(v)*10)/10;scRe(id)}
@@ -340,6 +365,7 @@ function scSave(){
   const at=lts(new Date()),diffs=[];
   for(const it of st.items){const x=SC.rows[it.id];if(!x||!x.ok)continue;
     if(Math.abs(x.cnt-x.exp)>0.001){st.events.push({id:uid(),type:'recount',item:it.id,loc:SC.loc,qty:x.cnt,at});diffs.push(it.name.replace(/ \(.*/,'')+' '+(x.cnt>x.exp?'+':'')+(Math.round((x.cnt-x.exp)*10)/10))}}
+  if(SC.loc==='uk'&&SC.pbSet)st.events.push({id:uid(),type:'pillbox',src:'check',from:ymd(new Date()),to:pbToFrom(SC.pbM,SC.pbE),boxes:0,m:SC.pbM,e:SC.pbE,at});
   if(SC.loc==='fv')st.settings.lastStashCheck=ymd(new Date());else st.settings.lastStockCheck=ymd(new Date());save();
   const n=Object.values(SC.rows).filter(x=>x.ok).length;SC=null;
   banner(diffs.length?('Stock check saved. Different: '+diffs.join(', ')):'Stock check saved: '+n+' checked, all as expected');render();
@@ -349,17 +375,27 @@ function vCheck(){
   const last=(st.settings||{}).lastStockCheck,dd=stockDueDate();
   let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Count bottles, boxes AND what is already in the pillboxes. For each medicine put the full boxes and the loose tablets (− / + or tap the number to type). Tap ✓ if it matches. '
    +(last?'Last check: '+niceS(pd(last))+'.':'Never checked yet.')+(stockEvery()?' Next one due: '+(dd?niceS(dd):'now')+'.':' Reminders are off (Settings).')+'</div>'
-   +'<button class="btn sec" onclick="scAll()">Everything matches</button></div>';
+   +'<button class="btn sec" onclick="scAll()">Everything matches</button></div>'
+   +(SC.loc==='uk'?(()=>{const pb=(k,lab,v)=>'<div style="margin-top:8px"><div style="font-weight:700;font-size:14px">'+lab+'</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px"><button class="btn sec" style="width:54px;margin:0;padding:10px 0;font-size:17px" onclick="scPb(\''+k+'\',-1)">−1</button><input type="number" step="1" min="0" inputmode="numeric" aria-label="'+lab+', tap to type" value="'+v+'" onfocus="this.select()" onchange="scPb(\''+k+'\',0,this.value)" style="flex:1;margin:0;text-align:center;font-size:20px;font-weight:700;padding:6px 2px"><button class="btn sec" style="width:54px;margin:0;padding:10px 0;font-size:17px" onclick="scPb(\''+k+'\',1)">+1</button></div></div>';
+     return '<div class="card" style="border-color:var(--acc)"><h2 style="margin-top:0">1. Pillboxes first</h2><div class="mute">How many mornings and how many evenings are still filled in your pillboxes? The app adds those tablets to each medicine by itself (not liquids). Then count only what is OUTSIDE the pillboxes below.</div>'
+      +pb('m','Mornings still filled',SC.pbM)+pb('e','Evenings still filled',SC.pbE)
+      +'<div class="mute" style="margin-top:8px">Pillboxes then filled up to <b>'+niceS(pd(pbToFrom(SC.pbM,SC.pbE)))+'</b>'+(SC.pbSet?'':' (from your last fill; change it if it is different)')+'.</div></div><h2>2. Count the rest</h2>'})():'');
   const items=[...st.items].sort((a,b)=>a.name.localeCompare(b.name));
   for(const it of items){const x=SC.rows[it.id],diff=Math.round((x.cnt-x.exp)*10)/10;
     h+='<div class="card" style="'+(x.ok?'border-color:var(--ok)':'')+'"><div class="row"><span class="name">'+esc(it.name)+'</span>'+(x.ok?'<span class="pill p-ok">'+(diff?((diff>0?'+':'')+diff):'✓ matches')+'</span>':'')+'</div>'
      +(whyShow(it)?'<div class="mute" style="font-size:13px">'+esc(whyShow(it))+'</div>':'')
      +'<div class="mute" style="margin-top:4px">Should have <b>'+qtyTxt(it,x.exp)+'</b></div>'
-     +(()=>{const bs=scBox(it),id=it.id,b=(k,d,t)=>'<button class="btn sec" style="width:54px;margin:0;padding:10px 0;font-size:17px" onclick="scBump(\''+id+'\','+d+',\''+k+'\')">'+t+'</button>',
+     +(()=>{const bs=scBox(it),id=it.id,liq=isLiq(it),pill=scPill(it),b=(k,d,t)=>'<button class="btn sec" style="width:54px;margin:0;padding:10px 0;font-size:17px" onclick="scBump(\''+id+'\','+d+',\''+k+'\')">'+t+'</button>',
         line=(k,lab,v)=>'<div style="margin-top:8px"><div style="font-weight:700;font-size:14px">'+lab+'</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px">'+b(k,-1,'−1')
-         +'<input type="number" step="any" min="0" inputmode="decimal" aria-label="'+lab+', tap to type" value="'+v+'" onfocus="this.select()" onchange="scPut(\''+id+'\',\''+k+'\',this.value)" style="flex:1;margin:0;text-align:center;font-size:20px;font-weight:700;padding:6px 2px">'+b(k,1,'+1')+'</div></div>';
-        return (bs?'<div class="mute" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px">Box size: <input type="number" min="1" step="1" inputmode="numeric" aria-label="'+esc(looseWord(it))+' in one box" value="'+bs+'" onfocus="this.select()" onchange="scPack(\''+id+'\',this.value)" style="width:80px;margin:0;padding:4px;text-align:center;font-weight:700"> '+looseWord(it)+' in one box ✎</div>'+line('bx','Full boxes',x.bx):'')+line('lo',bs?'Loose '+looseWord(it):'How many '+looseWord(it),x.lo)
-         +'<div style="text-align:center;margin-top:8px;font-size:17px">'+(bs?x.bx+' × '+bs+' + '+x.lo+' = ':'Total: ')+'<b>'+qtyTxt(it,x.cnt)+'</b></div>'})()
+         +'<input type="number" step="any" min="0" inputmode="decimal" aria-label="'+lab+', tap to type" value="'+v+'" onfocus="this.select()" onchange="scPut(\''+id+'\',\''+k+'\',this.value)" style="flex:1;margin:0;text-align:center;font-size:20px;font-weight:700;padding:6px 2px">'+b(k,1,'+1')+'</div></div>',
+        size=(w)=>'<div class="mute" style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px">'+w+' size: <input type="number" min="1" step="1" inputmode="numeric" aria-label="'+esc(looseWord(it))+' in one '+w.toLowerCase()+'" value="'+it.pack+'" onfocus="this.select()" onchange="scPack(\''+id+'\',this.value)" style="width:80px;margin:0;padding:4px;text-align:center;font-weight:700"> '+looseWord(it)+' in one '+w.toLowerCase()+' ✎</div>';
+        if(liq){const Q=[[0,'none'],[.25,'¼'],[.5,'½'],[.75,'¾']],fr={0:'',0.25:' ¼',0.5:' ½',0.75:' ¾'};
+          return size('Bottle')+line('bx','Full bottles',x.bx)
+           +'<div style="margin-top:8px"><div style="font-weight:700;font-size:14px">Part bottle</div><div style="display:flex;gap:6px;margin-top:3px">'+Q.map(q=>'<button class="btn'+((x.part||0)===q[0]?'':' sec')+'" style="flex:1;margin:0;padding:10px 0" onclick="scPart(\''+id+'\','+q[0]+')">'+q[1]+'</button>').join('')+'</div></div>'
+           +'<div style="text-align:center;margin-top:8px;font-size:17px">'+x.bx+(fr[x.part||0]||'')+' bottle'+(x.bx+(x.part||0)===1?'':'s')+' = <b>'+qtyTxt(it,x.cnt)+'</b></div>'}
+        return (pill>0?'<div style="margin-top:8px;font-size:15px">In the pillboxes: <b>'+qtyTxt(it,pill)+'</b> <span class="mute">(from step 1)</span></div>':'')
+         +(bs?size('Box')+line('bx','Full boxes',x.bx):'')+line('lo',bs?'Loose '+looseWord(it)+(pill>0?' (outside the pillboxes)':''):'How many '+looseWord(it),x.lo)
+         +'<div style="text-align:center;margin-top:8px;font-size:17px">'+(pill>0?pill+' + ':'')+(bs?x.bx+' × '+bs+' + '+x.lo+' = ':'Total: ')+'<b>'+qtyTxt(it,x.cnt)+'</b></div>'})()
      +'<button class="btn" style="margin:8px 0 0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓ This is right</button></div>';
   }
   const done=Object.values(SC.rows).filter(x=>x.ok).length;
@@ -763,13 +799,13 @@ function pasteSave(){const code=($('pt_code').value||'').trim().toUpperCase(),da
   colStart({code,txt:code?'':($('pt_txt').value||'').trim().slice(0,300),readyAt:pd(day).getTime()+12*36e5,until:wdUntil(day,COL_DAYS()),src:'paste'});closeSheet();
   banner('Saved: ready to collect'+(code?', code '+code:'')+'. In the machine until '+niceS(pd(colGet().until)));render()}
 /* ---- pillboxes (7-day, morning + evening): filling them moves tablets from the bottles into the boxes ---- */
-function pbUntil(){let u=null;for(const e of st.events)if(e.type==='pillbox'&&(!u||e.to>u))u=e.to;return u}
+function pbUntil(){let u=null,at='';for(const e of st.events)if(e.type==='pillbox'&&String(e.at||'')>=at){at=String(e.at||'');u=e.to}return u}
 function pbDosesLeft(it,now){
   const u=pbUntil();if(!u)return 0;const today=ymd(now);if(u<today)return 0;
   const S=st.settings,amT=S.amTime||'08:00',pmT=S.pmTime||'21:30',hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   let n=0;for(let d=new Date(now.getFullYear(),now.getMonth(),now.getDate());ymd(d)<=u;d=addD(d,1)){const ds=ymd(d);
-    if(!(ds===today&&hm>=amT)&&!isMissed(it,ds,'am'))n+=it.am||0;if(!(ds===today&&hm>=pmT)&&!isMissed(it,ds,'pm'))n+=it.pm||0}
-  if(it.unit==='box')return 0;
+    const dd=doseAt(it,ds);if(!(ds===today&&hm>=amT)&&!isMissed(it,ds,'am'))n+=dd.am||0;if(!(ds===today&&hm>=pmT)&&!isMissed(it,ds,'pm'))n+=dd.pm||0}
+  if(it.unit==='box'||it.unit==='ml')return 0;
   return Math.max(0,Math.min(n,(sim(it,now).total)||0));
 }
 let PB=null;
@@ -958,6 +994,8 @@ function vLog(){
 function evText(e){
   const it=e.item==='all'?'All':(st.items.find(i=>i.id===e.item)||{name:e.item}).name;
   const d=e.date?niceS(pd(e.date)):'';
+  if(e.type==='pillbox'&&e.src==='check')return (e.at||'').slice(0,10)+' · stock check: pillboxes had '+e.m+' morning'+(e.m===1?'':'s')+' and '+e.e+' evening'+(e.e===1?'':'s')+' left (filled up to '+e.to+')';
+  if(e.type==='dose'){const it=st.items.find(i=>i.id===e.item);return 'from '+e.from+' · '+(it?it.name:'?')+': '+doseWords(e)}
   if(e.type==='pillbox')return (e.at||'').slice(0,10)+' · filled '+e.boxes+' pillbox'+(e.boxes===1?'':'es')+' ('+e.from+' to '+e.to+')';
   if(e.type==='stash')return (e.at||'').slice(0,10)+' · switched to the 24B emergency stash';
   if(e.type==='stashoff')return (e.at||'').slice(0,10)+' · back on the normal supply';
@@ -1025,10 +1063,30 @@ function vTrips(){
 function upTrip(i,k,v){st.trips[i][k]=v;save();banner('Trip saved');render()}
 function delTrip(i){st.trips.splice(i,1);save();banner('Trip removed');render()}
 function addTrip(){const d=ymd(addD(new Date(),30));st.trips.push({from:d,to:ymd(addD(new Date(),44))});st.trips.sort((a,b)=>a.from.localeCompare(b.from));save();banner('Trip added: set the dates');render()}
+/* ---- dosage changes by date ---- */
+const doseWords=e=>e.kind==='stop'?'stop':(e.kind==='start'?'start, ':'')+(+e.am||0)+' in the morning, '+(+e.pm||0)+' in the evening';
+let DC=null;
+function doseSheet(id){const it=st.items.find(i=>i.id===id)||st.items[0];if(!it)return;const d=doseAt(it,ymd(addD(new Date(),1)));
+  DC=DC&&DC.item===it.id?DC:{item:it.id,kind:'change',from:ymd(addD(new Date(),1)),am:d.am,pm:d.pm};
+  const list=st.events.filter(e=>e.type==='dose').sort((a,b)=>a.from.localeCompare(b.from)),today=ymd(new Date());
+  $('sheetBody').innerHTML='<div class="row"><h2 style="margin:0">Dosage change</h2><button class="btn sm sec" onclick="closeSheet()">Close</button></div>'
+   +'<div class="mute">Told to take a different amount from a certain day, to start a medicine or to stop one? The count uses the old dose up to that day and the new one after it.</div>'
+   +'<label>Medicine</label><select onchange="DC=null;doseSheet(this.value)">'+st.items.map(i=>'<option value="'+i.id+'"'+(i.id===it.id?' selected':'')+'>'+esc(i.name)+'</option>').join('')+'</select>'
+   +'<div class="mute" style="margin-top:4px">Now: '+doseWords(Object.assign({kind:'change'},doseAt(it,today)))+'</div>'
+   +'<label>What happens</label><div style="display:flex;gap:6px">'+[['change','New dose'],['start','Start'],['stop','Stop']].map(k=>'<button class="btn'+(DC.kind===k[0]?'':' sec')+'" style="flex:1;margin:0" onclick="DC.kind=\''+k[0]+'\';doseSheet(\''+it.id+'\')">'+k[1]+'</button>').join('')+'</div>'
+   +'<label>From (the first day of the change; can be in the past)</label><input type="date" value="'+DC.from+'" onchange="DC.from=this.value">'
+   +(DC.kind==='stop'?'':'<div class="grid2"><div><label>Morning</label><input type="number" step="any" min="0" inputmode="decimal" value="'+DC.am+'" onchange="DC.am=typeNum(this.value)"></div><div><label>Evening</label><input type="number" step="any" min="0" inputmode="decimal" value="'+DC.pm+'" onchange="DC.pm=typeNum(this.value)"></div></div>')
+   +'<button class="btn" onclick="doseSave()">Save the change</button>'
+   +'<h3>Past and coming changes</h3>'+(list.length?list.map(e=>{const i2=st.items.find(i=>i.id===e.item);return '<div class="card"><div class="row"><span class="name">'+esc(i2?i2.name:'?')+'</span><span class="pill p-'+(e.from>today?'acc':'ok')+'">'+(e.from>today?'from ':'since ')+niceS(pd(e.from))+'</span></div><div class="mute">'+doseWords(e)+'</div><button class="btn sm sec" onclick="doseDel('+e.id+')">Undo / remove</button></div>'}).join(''):'<div class="mute">None yet.</div>');
+  $('sheet').className='sheet show'}
+function doseSave(){if(!DC||!/^\d{4}-\d{2}-\d{2}$/.test(DC.from||''))return banner('Pick the date first',true);const it=st.items.find(i=>i.id===DC.item);
+  st.events.push({id:uid(),type:'dose',item:DC.item,kind:DC.kind,from:DC.from,am:DC.kind==='stop'?0:+DC.am||0,pm:DC.kind==='stop'?0:+DC.pm||0,at:lts(new Date())});save();
+  banner('Saved: '+it.name.replace(/ \(.*/,'')+' '+doseWords(st.events[st.events.length-1])+' from '+niceS(pd(DC.from)));DC=null;doseSheet(it.id);render(true)}
+function doseDel(id){st.events=st.events.filter(e=>e.id!==id);save();banner('Removed');doseSheet((DC&&DC.item)||'');render(true)}
 function vSet(){
   const s=st.settings;
   const f=(k,l)=>'<label>'+l+'</label><input type="number" value="'+s[k]+'" onchange="upSet(\''+k+'\',+this.value)">';
-  return vProfile()+vSecurity()+(typeof sosCard==='function'?sosCard():'')+vPharm()+vPhoneOnly()+'<div class="card"><h2 style="margin-top:0">For my doctor</h2><div class="mute">One list of your tablets, doses and what each is for.</div><button class="btn" onclick="showDoctor()">Show list for my doctor</button></div>'
+  return '<div class="card"><h2 style="margin-top:0">Dosage change</h2><div class="mute">A new dose from a certain day, or start or stop a medicine. The count and order dates follow it.</div><button class="btn" onclick="DC=null;doseSheet()">Change a dose</button></div>'+vProfile()+vSecurity()+(typeof sosCard==='function'?sosCard():'')+vPharm()+vPhoneOnly()+'<div class="card"><h2 style="margin-top:0">For my doctor</h2><div class="mute">One list of your tablets, doses and what each is for.</div><button class="btn" onclick="showDoctor()">Show list for my doctor</button></div>'
    +'<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute">A quick count now and then, in case tablets were lost or the numbers drifted.</div><label>Remind me to do a stock check</label><select onchange="setStockEvery(this.value)">'+[[0,'Never'],[1,'Every month'],[3,'Every 3 months'],[6,'Every 6 months'],[12,'Every year']].map(o=>'<option value="'+o[0]+'"'+(stockEvery()===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><button class="btn sec" onclick="go(\'check\')">Do a stock check now</button></div>'
    +'<div class="card"><h2 style="margin-top:0">After I order</h2><div class="mute">What happens when an order has been sent (from the laptop or here).</div>'
    +[['show','Show a summary: what I ordered, when to collect, when to come back'],['calCollect','Put the collection reminder in my calendar (Android)'],['calNext','Put the next order reminder in my calendar (Android)']].map(x=>'<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-weight:500"><input type="checkbox" style="width:auto;margin-top:4px" '+(ao()[x[0]]?'checked':'')+' onchange="setAfter(\''+x[0]+'\',this.checked)"><span>'+x[1]+'</span></label>').join('')+'</div>'+vAbout()+'<div class="card"><h2 style="margin-top:0">Reorder rule</h2><div class="mute">Order when days left ≤ delivery + days to next check + spare = <b>'+thr()+'</b></div>'+f('lead','Delivery days (Patient Access → Day Lewis)')+f('gap','Days until the next ordering run')+f('margin','Spare days')+f('buyLow','Supplements bought in the UK: warn when days left ≤')+f('preTripDays','Warn this many days before leaving the UK')+'</div>'
