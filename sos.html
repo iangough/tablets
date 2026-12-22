@@ -107,7 +107,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-18b',APP_VER='2.5.4',APP_DATE='18 December 2026';
+const BUILD='2026-12-22a',APP_VER='2.5.5',APP_DATE='22 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -316,7 +316,15 @@ function scStart(where){
   const now=new Date(),loc=where||scLoc();SC={loc,rows:{}};
   for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);SC.rows[it.id]={exp,cnt:exp,ok:false}}
 }
-function scBump(id,d){const x=SC.rows[id];x.cnt=Math.max(0,Math.round((x.cnt+d)*10)/10);x.ok=true;render(true)}
+function scBump(id,d){const x=SC.rows[id];x.cnt=Math.max(0,Math.round((x.cnt+d)*10)/10);x.ok=true;x.bx=x.lo='';render(true)}
+/* type a count: boxes and/or loose tablets; total = boxes x box size + loose */
+const looseWord=it=>it.real?'items':it.unit==='ml'?'ml':it.unit==='box'?'boxes':(it.unit||'tablet')+'s';
+const typeNum=v=>{const q=parseFloat(String(v||'').replace(',','.'));return q>0?q:0};
+function typeBoxes(pre,id,it,bx,lo,fn){const box=it.unit==='box'?0:(it.pack||0);
+  const f=(k,v,lab,ph)=>'<div style="flex:1"><div class="mute" style="font-size:13px">'+lab+'</div><input id="'+pre+k+'_'+id+'" type="number" step="any" min="0" inputmode="decimal" value="'+(v===''||v==null?'':v)+'" placeholder="'+ph+'" onclick="event.stopPropagation()" onchange="'+fn+'(\''+id+'\')" style="margin:2px 0 0"></div>';
+  return '<div style="display:flex;gap:10px;align-items:flex-end;margin-top:8px">'+(box>0?f('bx',bx,'Boxes (1 box = '+unitTxt(it,box)+')','0')+'<div style="padding-bottom:12px;font-weight:700">+</div>':'')+f('lo',lo,box>0?'Loose '+looseWord(it):'Type the number of '+looseWord(it),'0')+'</div>'}
+function typedTotal(pre,id,it){const g=k=>{const e=document.getElementById(pre+k+'_'+id);return e?e.value:''};const box=it.unit==='box'?0:(it.pack||0);const bx=g('bx'),lo=g('lo');return {bx,lo,q:Math.round((typeNum(bx)*box+typeNum(lo))*1000)/1000}}
+function scType(id){const it=st.items.find(i=>i.id===id),x=SC.rows[id],t=typedTotal('sc',id,it);x.bx=t.bx;x.lo=t.lo;x.cnt=Math.round(t.q*10)/10;x.ok=true;render(true)}
 function scOk(id){SC.rows[id].ok=true;render(true)}
 function scAll(){for(const k in SC.rows)SC.rows[k].ok=true;render(true)}
 function scSave(){
@@ -330,7 +338,7 @@ function scSave(){
 function vCheck(){
   if(!SC)scStart();
   const last=(st.settings||{}).lastStockCheck,dd=stockDueDate();
-  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Tap ✓ if it matches, or use − and + to correct it. '
+  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Count bottles, boxes AND what is already in the pillboxes. Tap ✓ if it matches, use − and +, or type the boxes and loose tablets. '
    +(last?'Last check: '+niceS(pd(last))+'.':'Never checked yet.')+(stockEvery()?' Next one due: '+(dd?niceS(dd):'now')+'.':' Reminders are off (Settings).')+'</div>'
    +'<button class="btn sec" onclick="scAll()">Everything matches</button></div>';
   const items=[...st.items].sort((a,b)=>(SC.rows[a.id].ok-SC.rows[b.id].ok)||a.name.localeCompare(b.name));
@@ -342,7 +350,8 @@ function vCheck(){
      +'<button class="btn sec" style="width:56px;margin:0;font-size:22px" onclick="scBump(\''+it.id+'\',-1)">−</button>'
      +'<div style="flex:1;text-align:center;font-size:22px;font-weight:700">'+qtyTxt(it,x.cnt)+'</div>'
      +'<button class="btn sec" style="width:56px;margin:0;font-size:22px" onclick="scBump(\''+it.id+'\',1)">+</button>'
-     +'<button class="btn" style="width:70px;margin:0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓</button></div></div>';
+     +'<button class="btn" style="width:70px;margin:0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓</button></div>'
+     +typeBoxes('sc',it.id,it,x.bx,x.lo,'scType')+'</div>';
   }
   const done=Object.values(SC.rows).filter(x=>x.ok).length;
   return h+'<div class="card"><div class="mute">'+done+' of '+st.items.length+' checked. Only checked tablets are saved.</div><button class="btn" onclick="scSave()">Save stock check</button></div>';
@@ -1115,15 +1124,16 @@ function recvList(){const w=st.items.filter(i=>openFor(i.id)),r=st.items.filter(
 const U=it=>it.unit==='box'?'box':it.unit==='ml'?'ml':it.unit;
 function recvItem(id){const L=recvList();rcIdx=Math.max(0,L.findIndex(i=>i.id===id));go('recv')}
 function rcPersist(){const p=activeP();if(p)persistState(st,p.id)}
-function rcAdd(id,n){const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);rcPersist();render(true)}
+function rcAdd(id,n){if(st.rcT)delete st.rcT[id];const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);rcPersist();render(true)}
 let holdT=null,holdI=null,holdN=0;
-function rcBump(id,n){const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);const e=document.getElementById('stv');if(e)e.textContent=(Math.round(st.rc[id]*10)/10)}
+function rcBump(id,n){if(st.rcT)delete st.rcT[id];const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);const e=document.getElementById('stv');if(e)e.textContent=(Math.round(st.rc[id]*10)/10)}
 function rcHold(ev,id,d){
   ev.preventDefault();rcStop(true);holdN=0;rcBump(id,d);
   holdT=setTimeout(()=>{holdI=setInterval(()=>{holdN++;rcBump(id,d*(holdN>12?5:1))},holdN>12?60:110)},420);
 }
 function rcStop(quiet){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;if(!quiet){rcPersist();render(true)}}
 function rcSet(id,v){const q=parseFloat(v);st.rc[id]=q>0?q:0;rcPersist();render(true)}
+function rcType(id){const it=st.items.find(i=>i.id===id),t=typedTotal('rc',id,it);st.rcT=st.rcT||{};st.rcT[id]={bx:t.bx,lo:t.lo};st.rc[id]=t.q;rcPersist();render(true)}
 function rcGo(d){const n=recvList().length+1;rcIdx=(rcIdx+d+n)%n;render(true)}
 function vRecv(){
   const L=recvList();if(rcIdx>L.length)rcIdx=0;
@@ -1155,10 +1165,10 @@ function vRecv(){
    +'<div class="mute" style="text-align:center">'+(it.real?'':it.unit==='ml'?'ml':it.unit==='box'?'boxes':'')+' '+(box>0?'· '+(Math.round(got/box*100)/100)+' boxes':'')+'</div>'
    +'<div class="grid2" style="margin-top:10px"><button class="btn" onclick="rcAdd(\''+it.id+'\','+box+')">+ 1 box ('+box+')</button><button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(box/2)+')">+ ½ box</button></div>'
    +'<button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(-box)+')">− 1 box</button>'
-   +'<label>Or type the exact number</label><input type="number" step="any" inputmode="decimal" value="'+(got||'')+'" onchange="rcSet(\''+it.id+'\',this.value)" placeholder="e.g. 15">'
+   +'<label>Or type what came: boxes and/or loose '+looseWord(it)+'</label>'+typeBoxes('rc',it.id,it,(st.rcT||{})[it.id]?st.rcT[it.id].bx:'',(st.rcT||{})[it.id]?st.rcT[it.id].lo:(got||''),'rcType')
    +navb+'<div style="height:70px"></div>';
 }
-function rcClear(){st.rc={};save();banner('Cleared');rcIdx=0;render(true)}
+function rcClear(){st.rc={};st.rcT={};save();banner('Cleared');rcIdx=0;render(true)}
 function saveReceipt(){
   const L=recvList();const lines=[];const rid=uid();const today=ymd(new Date());const msgs=[];
   for(const it of L){
@@ -1169,7 +1179,7 @@ function saveReceipt(){
     lines.push({item:it.id,qty:q,order:oid,prev:prevStatus});
   }
   if(!lines.length)return banner('Nothing entered',true);
-  st.receipts.push({id:rid,date:today,lines});st.rc={};rcIdx=0;save();
+  st.receipts.push({id:rid,date:today,lines});st.rc={};st.rcT={};rcIdx=0;save();
   banner('Saved '+lines.length+' items into stock. '+msgs.join(' · '));render(true);
 }
 function undoReceipt(rid){
