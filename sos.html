@@ -80,6 +80,7 @@ nav button{flex:1;border:0;background:none;color:var(--mute);padding:10px 2px 12
 nav button.on{color:var(--acc)}
 nav button{min-width:0;white-space:nowrap;position:relative}nav .tl{display:block;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:440px){nav button{font-size:12px;padding:9px 1px 11px}}
+@media (max-width:440px){nav button{white-space:normal}nav .tl{white-space:normal;line-height:1.1}}
 nav .ic{display:block;width:max-content;margin:0 auto;position:relative;font-size:20px}
 nav .dot{position:absolute;left:calc(100% - 6px);top:-5px;min-width:1.7em;height:1.7em;line-height:1.7em;text-align:center;background:#c93434;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:0 .35em}
 label{display:block;margin:10px 0 4px;font-weight:600;font-size:14px}
@@ -107,7 +108,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-22b',APP_VER='2.5.6',APP_DATE='22 December 2026';
+const BUILD='2026-12-22c',APP_VER='2.5.7',APP_DATE='22 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -314,9 +315,12 @@ function stockDue(){if(!stockEvery())return false;const d=stockDueDate();return 
 function scLoc(){return 'uk'}
 function scStart(where){
   const now=new Date(),loc=where||scLoc();SC={loc,rows:{}};
-  for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);SC.rows[it.id]={exp,cnt:exp,ok:false}}
+  for(const it of st.items){const r=sim(it,now);const exp=Math.max(0,Math.round(((loc==='fv'?r.fv:r.uk)||0)*10)/10);const bs=scBox(it),bx=bs?Math.floor((exp+1e-6)/bs):0;SC.rows[it.id]={exp,cnt:exp,ok:false,bx,lo:Math.round((exp-bx*bs)*10)/10}}
 }
-function scBump(id,d){const x=SC.rows[id];x.cnt=Math.max(0,Math.round((x.cnt+d)*10)/10);x.ok=true;x.bx=x.lo='';render(true)}
+const scBox=it=>it.unit==='box'||it.unit==='ml'||it.real?0:(it.pack||0);
+function scRe(id){const it=st.items.find(i=>i.id===id),x=SC.rows[id];x.cnt=Math.round((x.bx*scBox(it)+x.lo)*10)/10;x.ok=true;render(true)}
+function scBump(id,d,k){const x=SC.rows[id];k=k||'lo';x[k]=Math.max(0,Math.round(((+x[k]||0)+d)*10)/10);scRe(id)}
+function scPut(id,k,v){SC.rows[id][k]=Math.round(typeNum(v)*10)/10;scRe(id)}
 /* type a count: boxes and/or loose tablets; total = boxes x box size + loose */
 const looseWord=it=>it.real?'items':it.unit==='ml'?'ml':it.unit==='box'?'boxes':(it.unit||'tablet')+'s';
 const typeNum=v=>{const q=parseFloat(String(v||'').replace(',','.'));return q>0?q:0};
@@ -339,20 +343,20 @@ function scSave(){
 function vCheck(){
   if(!SC)scStart();
   const last=(st.settings||{}).lastStockCheck,dd=stockDueDate();
-  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Count bottles, boxes AND what is already in the pillboxes. Tap ✓ if it matches, use − and +, or type the boxes and loose tablets. '
+  let h='<div class="card"><h2 style="margin-top:0">Stock check</h2><div class="mute"><div style="display:flex;gap:8px;margin:6px 0"><button class="btn sm'+(SC.loc==='fv'?' sec':'')+'" onclick="SC=null;scStart(\'uk\');render()">My normal supply</button><button class="btn sm'+(SC.loc==='fv'?'':' sec')+'" onclick="SC=null;scStart(\'fv\');render()">24B emergency stash</button></div>Count '+(SC.loc==='fv'?'the emergency stash at 24B':'your normal supply (bottles and pillboxes)')+'. Count bottles, boxes AND what is already in the pillboxes. For each medicine put the full boxes and the loose tablets (− / + or tap the number to type). Tap ✓ if it matches. '
    +(last?'Last check: '+niceS(pd(last))+'.':'Never checked yet.')+(stockEvery()?' Next one due: '+(dd?niceS(dd):'now')+'.':' Reminders are off (Settings).')+'</div>'
    +'<button class="btn sec" onclick="scAll()">Everything matches</button></div>';
-  const items=[...st.items].sort((a,b)=>(SC.rows[a.id].ok-SC.rows[b.id].ok)||a.name.localeCompare(b.name));
+  const items=[...st.items].sort((a,b)=>a.name.localeCompare(b.name));
   for(const it of items){const x=SC.rows[it.id],diff=Math.round((x.cnt-x.exp)*10)/10;
     h+='<div class="card" style="'+(x.ok?'border-color:var(--ok)':'')+'"><div class="row"><span class="name">'+esc(it.name)+'</span>'+(x.ok?'<span class="pill p-ok">'+(diff?((diff>0?'+':'')+diff):'✓ matches')+'</span>':'')+'</div>'
      +(whyShow(it)?'<div class="mute" style="font-size:13px">'+esc(whyShow(it))+'</div>':'')
      +'<div class="mute" style="margin-top:4px">Should have <b>'+qtyTxt(it,x.exp)+'</b></div>'
-     +'<div style="display:flex;align-items:center;gap:6px;margin-top:8px">'
-     +'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',-1)">−1</button>'+'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',-0.1)">−0.1</button>'
-     +'<div style="flex:1;text-align:center"><input type="number" step="any" min="0" inputmode="decimal" aria-label="Count, tap to type" value="'+(Math.round(x.cnt*10)/10)+'" onfocus="this.select()" onchange="scSetN(\''+it.id+'\',this.value)" style="width:100%;margin:0;text-align:center;font-size:22px;font-weight:700;padding:6px 2px"><div class="mute" style="font-size:12px">'+looseWord(it)+' · tap to type</div></div>'
-     +'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',0.1)">+0.1</button>'+'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',1)">+1</button>'+'</div>'
-     +'<button class="btn" style="margin:8px 0 0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓ This is right</button>'
-     +typeBoxes('sc',it.id,it,x.bx,x.lo,'scType')+'</div>';
+     +(()=>{const bs=scBox(it),id=it.id,b=(k,d,t)=>'<button class="btn sec" style="width:54px;margin:0;padding:10px 0;font-size:17px" onclick="scBump(\''+id+'\','+d+',\''+k+'\')">'+t+'</button>',
+        line=(k,lab,v)=>'<div style="margin-top:8px"><div style="font-weight:700;font-size:14px">'+lab+'</div><div style="display:flex;align-items:center;gap:8px;margin-top:3px">'+b(k,-1,'−1')
+         +'<input type="number" step="any" min="0" inputmode="decimal" aria-label="'+lab+', tap to type" value="'+v+'" onfocus="this.select()" onchange="scPut(\''+id+'\',\''+k+'\',this.value)" style="flex:1;margin:0;text-align:center;font-size:20px;font-weight:700;padding:6px 2px">'+b(k,1,'+1')+'</div></div>';
+        return (bs?line('bx','Full boxes (1 box = '+unitTxt(it,bs)+')',x.bx):'')+line('lo',bs?'Loose '+looseWord(it):'How many '+looseWord(it),x.lo)
+         +'<div style="text-align:center;margin-top:8px;font-size:17px">'+(bs?x.bx+' × '+bs+' + '+x.lo+' = ':'Total: ')+'<b>'+qtyTxt(it,x.cnt)+'</b></div>'})()
+     +'<button class="btn" style="margin:8px 0 0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓ This is right</button></div>';
   }
   const done=Object.values(SC.rows).filter(x=>x.ok).length;
   return h+'<div class="card"><div class="mute">'+done+' of '+st.items.length+' checked. Only checked tablets are saved.</div><button class="btn" onclick="scSave()">Save stock check</button></div>';
@@ -1492,7 +1496,7 @@ function render(keepScroll){
   const ALL=allAlerts(now,A);
   subLine();chips();
   const nBad=ALL.filter(a=>a.lvl==='bad').length;
-  const tabs=[['home','⌂','Home'],['stock','▤','Stock'],['alerts','⚠','Alerts',nBad],['recv','⬇','Receive'],['orders','✚','Orders']];
+  const tabs=[['home','⌂','Home'],['stock','▤','Stock'],['alerts','⚠','Alerts',nBad],['recv','⬇','Receive'],['orders','✚','Orders'],['check','✓','Stock check']];
   $('nav').innerHTML=tabs.map(t=>'<button class="'+(tab===t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"'+(t[3]?' aria-label="'+t[2]+', '+t[3]+' need you"':'')+'><span class="ic">'+t[1]+(t[3]?'<span class="dot">'+(t[3]>99?'99+':t[3])+'</span>':'')+'</span><span class="tl">'+t[2]+'</span></button>').join('');
   menuDraw();
   $('main').innerHTML=({stock:vStock,alerts:()=>vAlerts(ALL),log:vLog,orders:vOrders,recv:vRecv,check:vCheck,set:vSet,home:vHome,stash:vStash})[tab](A,R,now);
