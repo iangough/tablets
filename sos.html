@@ -107,7 +107,7 @@ a.lnk{color:var(--acc);font-weight:600}
 
 <script>window.__SOS=1;
 'use strict';
-const BUILD='2026-12-22a',APP_VER='2.5.5',APP_DATE='22 December 2026';
+const BUILD='2026-12-22b',APP_VER='2.5.6',APP_DATE='22 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -325,6 +325,7 @@ function typeBoxes(pre,id,it,bx,lo,fn){const box=it.unit==='box'?0:(it.pack||0);
   return '<div style="display:flex;gap:10px;align-items:flex-end;margin-top:8px">'+(box>0?f('bx',bx,'Boxes (1 box = '+unitTxt(it,box)+')','0')+'<div style="padding-bottom:12px;font-weight:700">+</div>':'')+f('lo',lo,box>0?'Loose '+looseWord(it):'Type the number of '+looseWord(it),'0')+'</div>'}
 function typedTotal(pre,id,it){const g=k=>{const e=document.getElementById(pre+k+'_'+id);return e?e.value:''};const box=it.unit==='box'?0:(it.pack||0);const bx=g('bx'),lo=g('lo');return {bx,lo,q:Math.round((typeNum(bx)*box+typeNum(lo))*1000)/1000}}
 function scType(id){const it=st.items.find(i=>i.id===id),x=SC.rows[id],t=typedTotal('sc',id,it);x.bx=t.bx;x.lo=t.lo;x.cnt=Math.round(t.q*10)/10;x.ok=true;render(true)}
+function scSetN(id,v){const x=SC.rows[id];x.cnt=Math.round(typeNum(v)*10)/10;x.ok=true;x.bx=x.lo='';render(true)}
 function scOk(id){SC.rows[id].ok=true;render(true)}
 function scAll(){for(const k in SC.rows)SC.rows[k].ok=true;render(true)}
 function scSave(){
@@ -346,11 +347,11 @@ function vCheck(){
     h+='<div class="card" style="'+(x.ok?'border-color:var(--ok)':'')+'"><div class="row"><span class="name">'+esc(it.name)+'</span>'+(x.ok?'<span class="pill p-ok">'+(diff?((diff>0?'+':'')+diff):'✓ matches')+'</span>':'')+'</div>'
      +(whyShow(it)?'<div class="mute" style="font-size:13px">'+esc(whyShow(it))+'</div>':'')
      +'<div class="mute" style="margin-top:4px">Should have <b>'+qtyTxt(it,x.exp)+'</b></div>'
-     +'<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'
-     +'<button class="btn sec" style="width:56px;margin:0;font-size:22px" onclick="scBump(\''+it.id+'\',-1)">−</button>'
-     +'<div style="flex:1;text-align:center;font-size:22px;font-weight:700">'+qtyTxt(it,x.cnt)+'</div>'
-     +'<button class="btn sec" style="width:56px;margin:0;font-size:22px" onclick="scBump(\''+it.id+'\',1)">+</button>'
-     +'<button class="btn" style="width:70px;margin:0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓</button></div>'
+     +'<div style="display:flex;align-items:center;gap:6px;margin-top:8px">'
+     +'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',-1)">−1</button>'+'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',-0.1)">−0.1</button>'
+     +'<div style="flex:1;text-align:center"><input type="number" step="any" min="0" inputmode="decimal" aria-label="Count, tap to type" value="'+(Math.round(x.cnt*10)/10)+'" onfocus="this.select()" onchange="scSetN(\''+it.id+'\',this.value)" style="width:100%;margin:0;text-align:center;font-size:22px;font-weight:700;padding:6px 2px"><div class="mute" style="font-size:12px">'+looseWord(it)+' · tap to type</div></div>'
+     +'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',0.1)">+0.1</button>'+'<button class="btn sec" style="width:52px;margin:0;padding:10px 0;font-size:16px" onclick="scBump(\''+it.id+'\',1)">+1</button>'+'</div>'
+     +'<button class="btn" style="margin:8px 0 0;background:var(--ok)" onclick="scOk(\''+it.id+'\')">✓ This is right</button>'
      +typeBoxes('sc',it.id,it,x.bx,x.lo,'scType')+'</div>';
   }
   const done=Object.values(SC.rows).filter(x=>x.ok).length;
@@ -1126,13 +1127,13 @@ function recvItem(id){const L=recvList();rcIdx=Math.max(0,L.findIndex(i=>i.id===
 function rcPersist(){const p=activeP();if(p)persistState(st,p.id)}
 function rcAdd(id,n){if(st.rcT)delete st.rcT[id];const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);rcPersist();render(true)}
 let holdT=null,holdI=null,holdN=0;
-function rcBump(id,n){if(st.rcT)delete st.rcT[id];const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);const e=document.getElementById('stv');if(e)e.textContent=(Math.round(st.rc[id]*10)/10)}
+function rcBump(id,n){if(st.rcT)delete st.rcT[id];const cur=st.rc[id]||0;st.rc[id]=Math.max(0,Math.round((cur+n)*1000)/1000);const e=document.getElementById('stv');if(e){e.value=(Math.round(st.rc[id]*10)/10);e.textContent=e.value}}
 function rcHold(ev,id,d){
   ev.preventDefault();rcStop(true);holdN=0;rcBump(id,d);
   holdT=setTimeout(()=>{holdI=setInterval(()=>{holdN++;rcBump(id,d*(holdN>12?5:1))},holdN>12?60:110)},420);
 }
 function rcStop(quiet){clearTimeout(holdT);clearInterval(holdI);holdT=holdI=null;if(!quiet){rcPersist();render(true)}}
-function rcSet(id,v){const q=parseFloat(v);st.rc[id]=q>0?q:0;rcPersist();render(true)}
+function rcSet(id,v){if(st.rcT)delete st.rcT[id];const q=typeNum(v);st.rc[id]=q>0?q:0;rcPersist();render(true)}
 function rcType(id){const it=st.items.find(i=>i.id===id),t=typedTotal('rc',id,it);st.rcT=st.rcT||{};st.rcT[id]={bx:t.bx,lo:t.lo};st.rc[id]=t.q;rcPersist();render(true)}
 function rcGo(d){const n=recvList().length+1;rcIdx=(rcIdx+d+n)%n;render(true)}
 function vRecv(){
@@ -1160,11 +1161,11 @@ function vRecv(){
   return dots(rcIdx)
    +'<div style="text-align:center"><div class="big" style="font-size:24px">'+it.name+'</div><div class="mute">one box = '+qtyTxt(it,box)+'</div></div>'
    +status
-   +'<div class="mute" style="text-align:center;margin-top:6px">Received now (tap − or + for one at a time, hold to go faster)</div>'
-   +'<div class="stepper"><button class="stp" aria-label="one less" onpointerdown="rcHold(event,\''+it.id+'\',-1)" onpointerup="rcStop()" onpointerleave="rcStop()" onpointercancel="rcStop()">−</button><div class="stv" id="stv">'+(Math.round(got*10)/10)+'</div><button class="stp" aria-label="one more" onpointerdown="rcHold(event,\''+it.id+'\',1)" onpointerup="rcStop()" onpointerleave="rcStop()" onpointercancel="rcStop()">+</button></div>'
+   +'<div class="mute" style="text-align:center;margin-top:6px">Received now (tap − or + for one at a time, hold to go faster, or tap the number to type it)</div>'
+   +'<div class="stepper"><button class="stp" aria-label="one less" onpointerdown="rcHold(event,\''+it.id+'\',-1)" onpointerup="rcStop()" onpointerleave="rcStop()" onpointercancel="rcStop()">−</button><input class="stv" id="stv" type="number" step="any" min="0" inputmode="decimal" aria-label="Received, tap to type" value="'+(Math.round(got*10)/10)+'" onfocus="this.select()" onchange="rcSet(\''+it.id+'\',this.value)" style="width:150px;margin:0;padding:0;background:transparent;border:0;color:var(--ink)"><button class="stp" aria-label="one more" onpointerdown="rcHold(event,\''+it.id+'\',1)" onpointerup="rcStop()" onpointerleave="rcStop()" onpointercancel="rcStop()">+</button></div>'
    +'<div class="mute" style="text-align:center">'+(it.real?'':it.unit==='ml'?'ml':it.unit==='box'?'boxes':'')+' '+(box>0?'· '+(Math.round(got/box*100)/100)+' boxes':'')+'</div>'
    +'<div class="grid2" style="margin-top:10px"><button class="btn" onclick="rcAdd(\''+it.id+'\','+box+')">+ 1 box ('+box+')</button><button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(box/2)+')">+ ½ box</button></div>'
-   +'<button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(-box)+')">− 1 box</button>'
+   +'<div class="grid2"><button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(-box)+')">− 1 box</button><button class="btn sec" onclick="rcAdd(\''+it.id+'\','+(Math.round(box*0.1*1000)/1000)+')">+ 0.1 box</button></div>'
    +'<label>Or type what came: boxes and/or loose '+looseWord(it)+'</label>'+typeBoxes('rc',it.id,it,(st.rcT||{})[it.id]?st.rcT[it.id].bx:'',(st.rcT||{})[it.id]?st.rcT[it.id].lo:(got||''),'rcType')
    +navb+'<div style="height:70px"></div>';
 }
