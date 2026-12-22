@@ -111,7 +111,7 @@ a.lnk{color:var(--acc);font-weight:600}
 <script>window.__SOS=1;
 'use strict';
 document.addEventListener('wheel',e=>{const t=document.activeElement;if(t&&t.type==='number'&&e.target===t)t.blur()},{passive:true});
-const BUILD='2026-12-22g',APP_VER='2.6.1',APP_DATE='22 December 2026';
+const BUILD='2026-12-22h',APP_VER='2.6.2',APP_DATE='22 December 2026';
 document.getElementById('appver').textContent='v'+APP_VER;
 const KEY='tablets.v1';
 const DAY=864e5;
@@ -1247,9 +1247,14 @@ function vRecv(){
     const lines=L.filter(i=>(st.rc[i.id]||0)>0);
     let h='<h2 style="margin-top:6px">Check and save</h2>';
     h+=lines.length?lines.map(i=>{const o=openFor(i.id);const got=st.rc[i.id];let s='';if(o){const rem=o.qty-(o.recv||0)-got;s=rem>0.0001?'<span class="pill p-warn">still owed '+qtyTxt(i,rem)+'</span>':'<span class="pill p-ok">order complete</span>'}else s='<span class="pill p-warn">no open order</span>';return '<div class="card"><div class="row"><span class="name">'+i.name+'</span>'+s+'</div><div class="big">+'+qtyTxt(i,got)+'</div></div>'}).join(''):'<div class="card mute">Nothing entered yet. Use Back to tap boxes.</div>';
-    h+='<button class="btn" onclick="saveReceipt()">Save receipt (add to stock)</button><button class="btn sec" onclick="rcClear()">Clear everything entered</button>';
+    if(lines.length){const lastCk=st.events.filter(e=>e.type==='recount'&&(e.loc||'uk')==='uk'&&lines.some(i=>i.id===e.item)).map(e=>String(e.at||'')).sort().pop()||'',
+        od=lines.map(i=>{const o=openFor(i.id);return o?String(o.date||''):''}).filter(Boolean).sort().pop()||'',after=lastCk&&od&&lastCk.slice(0,10)>=od.slice(0,10);
+      h+='<div class="card" style="'+(after?'border-color:var(--warn)':'')+'">'+(after?'<div style="font-weight:700;margin-bottom:6px">You did a stock check on '+niceS(pd(lastCk.slice(0,10)))+', after ordering these. Did you already count them?</div>':'')
+       +'<label style="display:flex;align-items:center;gap:10px;margin:0;font-size:16px;font-weight:700"><input type="checkbox" style="width:26px;height:26px;margin:0" '+(st.rcCounted?'checked':'')+' onchange="st.rcCounted=this.checked;save();render(true)"> Already counted in my stock check</label>'
+       +'<div class="mute" style="margin-top:4px">Ticked: the orders are closed (or still owed) as usual, but nothing is added to stock, so your count stays as it is.</div></div>'}
+    h+='<button class="btn" onclick="saveReceipt()">'+(st.rcCounted?'Save receipt (stock not changed)':'Save receipt (add to stock)')+'</button><button class="btn sec" onclick="rcClear()">Clear everything entered</button>';
     const last=[...st.receipts].reverse().slice(0,3);
-    if(last.length)h+='<h2>Recent receipts</h2>'+last.map(r=>'<div class="card"><div class="row"><span class="name">'+niceS(pd(r.date))+'</span><button class="btn sm sec" onclick="undoReceipt('+r.id+')">Undo</button></div><div class="mute">'+r.lines.map(l=>{const it=st.items.find(i=>i.id===l.item);return it.name.replace(/ \(.*/,'')+' +'+Math.round(l.qty*10)/10}).join(', ')+'</div></div>').join('');
+    if(last.length)h+='<h2>Recent receipts</h2>'+last.map(r=>'<div class="card"><div class="row"><span class="name">'+niceS(pd(r.date))+(r.counted?' <span class="pill p-acc">already counted</span>':'')+'</span><button class="btn sm sec" onclick="undoReceipt('+r.id+')">Undo</button></div><div class="mute">'+r.lines.map(l=>{const it=st.items.find(i=>i.id===l.item);return it.name.replace(/ \(.*/,'')+' +'+Math.round(l.qty*10)/10}).join(', ')+'</div></div>').join('');
     return dots(rcIdx)+h+navb+'<div style="height:70px"></div>';
   }
   const it=L[rcIdx],o=openFor(it.id),got=st.rc[it.id]||0,box=it.pack;
@@ -1273,17 +1278,17 @@ function vRecv(){
 }
 function rcClear(){st.rc={};st.rcT={};save();banner('Cleared');rcIdx=0;render(true)}
 function saveReceipt(){
-  const L=recvList();const lines=[];const rid=uid();const today=ymd(new Date());const msgs=[];
+  const L=recvList();const lines=[];const rid=uid();const today=ymd(new Date());const msgs=[];const counted=!!st.rcCounted;
   for(const it of L){
     const q=st.rc[it.id]||0;if(q<=0)continue;
-    st.events.push({id:uid(),type:'delivery',item:it.id,date:today,at:lts(new Date()),qty:q,loc:'uk',rid});
+    if(!counted)st.events.push({id:uid(),type:'delivery',item:it.id,date:today,at:lts(new Date()),qty:q,loc:'uk',rid});
     const o=openFor(it.id);let oid=null,prevStatus=null;
     if(o){oid=o.id;prevStatus=o.status;o.recv=(o.recv||0)+q;if(o.recv>=o.qty-1e-6){o.status='collected';o.done=today;msgs.push(it.name.replace(/ \(.*/,'')+' complete')}else{o.status='part';msgs.push(it.name.replace(/ \(.*/,'')+' owed '+Math.round((o.qty-o.recv)*10)/10)}}
     lines.push({item:it.id,qty:q,order:oid,prev:prevStatus});
   }
   if(!lines.length)return banner('Nothing entered',true);
-  st.receipts.push({id:rid,date:today,lines});st.rc={};st.rcT={};rcIdx=0;save();
-  banner('Saved '+lines.length+' items into stock. '+msgs.join(' · '));render(true);
+  st.receipts.push(Object.assign({id:rid,date:today,lines},counted?{counted:true}:{}));st.rc={};st.rcT={};delete st.rcCounted;rcIdx=0;save();
+  banner((counted?'Saved: '+lines.length+' items collected, stock not changed (already counted). ':'Saved '+lines.length+' items into stock. ')+msgs.join(' · '));render(true);
 }
 function undoReceipt(rid){
   const r=st.receipts.find(x=>x.id===rid);if(!r)return;
